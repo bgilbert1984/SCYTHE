@@ -67,7 +67,7 @@ Each stage writes a hash-pinned intermediate and a small report, and nothing run
 | 4 | a **new narrowband dwell-capture declaration** (frequencies, dwell, gain, site, bands, tool versions, hash). **Held**: only if 3B passes and a candidate justifies it | yes, naming the digest, as for every run |
 | 5 | local transcription of slice 4 captures, for candidates with an authorization record only | yes, per candidate |
 | 6 | publish tier 0 and 1 tables; tier 2 only after review and counsel | yes |
-| 7 | optional: a terminated-input capture near 403.2 MHz to test the instrument-origin hypothesis (section 8) | yes: the normal capture authorization applies even though it fits an existing class (a load-fitted canary-style set) |
+| 7 | a terminated-input capture near 403.2 MHz to test the instrument-origin hypothesis (section 8): **done** (`muk12502_load_20261128`, 2026-11-28; line present with the load fitted). Remaining controls: the 417.600 and 422.400 MHz lines of the same clock family, and a different host or USB path | yes: the normal capture authorization applies even though it fits an existing class (a load-fitted canary-style set) |
 
 ## 6. Validation before anything unknown is run
 - Prove the chain end to end on sources whose content is public: a broadcast FM station (the bridge already sees two near 99.9 and 100.7 MHz) and a NOAA weather radio channel (162.4-162.55 MHz, clean English). The pipeline must recover
@@ -95,8 +95,8 @@ dropped out and none was added: 425.0095 MHz, 425.0250 MHz and 448.0830 MHz each
 
 **Results for all 9 runs.** 169 distinct RF-fixed frequencies; 143 appear in one run only and are not treated as persistent. The other 26: 19 site-local persistent (18 at hwy99, 1 at muk12502; Highway 99 has four runs, so counts partly reflect the number of runs), 5 multi-site partial, 1 consistent with internal mixing and 1 multi-run single-site with the others unclear.
 
-- **403.200 MHz: consistent with internal mixing, not confirmed.** It is RF-fixed and present in all 9 runs at all five venues, up to 33 dB, and equals 14 x 28.8 MHz, the receiver's reference-clock frequency. That is a strong instrument-origin hypothesis. It is not confirmed: no terminated-input measurement covers it
-  (the 2026-11-27 load-fitted set's lowest tuning reaches only about 402.5 MHz and its next starts near 405.9 MHz). The classifier cannot output a confirmed origin; INSTRUMENT_ORIGIN_CONFIRMED and EXTERNAL_RF_CONFIRMED are reserved for a controlled discrimination test or independent evidence of external origin.
+- **403.200 MHz: consistent with internal mixing, not confirmed.** It is RF-fixed and present in all 9 runs at all five venues, up to 33 dB, and equals 14 x 28.8 MHz, the receiver's reference-clock frequency. That is a strong instrument-origin hypothesis. A terminated-input measurement now exists (`muk12502_load_20261128`, `docs/521_LOAD_FITTED_MUK12502_403MHZ_EVIDENCE.md`):
+  with the antenna off and the load fitted, the line is present at 33-36 dB at the same absolute frequency from centres spanning 1.6 MHz, so it does not come through the antenna port. That supports a receiver- or host-side origin; it does not separate the receiver from the host and USB path, and it is one set at one venue. The classifier's label is unchanged here. The classifier cannot output a confirmed origin; INSTRUMENT_ORIGIN_CONFIRMED and EXTERNAL_RF_CONFIRMED are reserved for a controlled discrimination test or independent evidence of external origin.
 - **A clock-like comb, as a hypothesis.** Of the 26 persistent lines, three sit within 2 kHz of a multiple of 4.8 MHz (28.8 MHz / 6): 403.200, 417.600 and 422.400 MHz; three of a multiple of 3.2 MHz (28.8 MHz / 9): 403.200, 422.400 and 448.000 MHz; and four of a whole MHz: 405.002, 426.002, 448.000 and 450.002 MHz.
   Chance would give well under one in each case. A clock-derived comb from the receiver, the host or something nearby fits, and the pass cannot separate those.
 - **452.050 and 464.906 MHz** appear at three venues but not all (452.050: 6 of 8 observing runs, up to 38 dB; 464.906: 4 of 8). Neither is on the clock combs above. A wide-area source, a harmonic product or a repeater pair would all do this; the pass cannot say which.
@@ -142,7 +142,7 @@ Persistent lines, all 9 runs (single-run lines are in the results file):
 2. Tier 2 (transcripts of broadcast and amateur-band content): wanted in the public dataset, or kept local?
 3. Counsel review before any tier 2 publication: who, and by when?
 4. Should rotating/hopping detection come before demodulation work (recommended)?
-5. Is a terminated-input capture near 403.2 MHz (a few minutes with the load fitted) wanted to test the instrument-origin hypothesis?
+5. The terminated-input capture near 403.2 MHz is done (section 8). Should the 417.600 and 422.400 MHz lines be tested the same way, and does the owner consider the result enough to upgrade the 403.200 MHz label? (The classifier cannot emit a confirmed origin; any change to its vocabulary is a separate decision.)
 
 ## 10. Corrections after the review of PR #516
 | ID | finding | status | what changed |
