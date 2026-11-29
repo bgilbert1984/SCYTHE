@@ -13,6 +13,12 @@ neighbours); every member frequency and run is kept, and an association that is 
 proximity is a potential association, not proof of signal identity.
 Output is frequency, persistence and SNR: no audio and no content.
 
+Load-fitted controls: the same detector is applied to the 29.0 dB load-fitted canary sets (50 ohm load, antenna off), keeping each
+capture's SNR-over-floor spectrum. For every classified frequency the `controls` command measures it in every load-fitted capture
+that can observe it: LOAD_PRESENT if it shows in most of them (it does not come through the antenna), LOAD_ABSENT if it shows in
+almost none (it depends on the antenna), LOAD_AMBIGUOUS otherwise and LOAD_UNOBSERVED when fewer than three captures can observe it.
+These are control states recorded next to the class; they never change the class and never confirm an origin.
+
 Integrity: the dataset revision must be a full commit sha; captures.parquet is fetched at that revision and any local copy must
 match it byte for byte; every window must be exactly 8,388,608 bytes and match the sha256 in the manifest; reads use an isolated
 temporary cache (the shared Hugging Face cache is never touched). A detection document is accepted only if its visit records
@@ -20,9 +26,10 @@ themselves reconcile with the authoritative manifest (one verified record per ma
 expected run inventory is present with no duplicates, and the document's own hash matches. Provenance is checked against the
 records, never trusted on its own.
 
-usage: persistence_pass.py detect OUT_DIR --revision SHA [--captures PATH] [--sets a,b] [--local-root ~/s521_runs | --remote-only] [--workers 3]
+usage: persistence_pass.py detect OUT_DIR --revision SHA [--captures PATH] [--sets a,b] [--local-root ~/s521_runs | --remote-only | --mirror-root DIR] [--controls] [--workers 3]
        persistence_pass.py aggregate OUT_DIR [--captures PATH] [--sets a,b]
        persistence_pass.py classify OUT_DIR --results PATH [--captures PATH] [--sets a,b]
+       persistence_pass.py controls OUT_DIR --controls-dir DIR --results PATH [--captures PATH] [--sets a,b]
 """
 import argparse
 import hashlib
@@ -37,7 +44,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 REPO_ID = "bgilbert1984/scythe-uhf-rtl-sdr-evidence"
-ANALYSIS_SCHEMA_VERSION = 2
+ANALYSIS_SCHEMA_VERSION = 3
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 EXPECTED_BYTES = 8_388_608       # one window: 4,194,304 complex samples
 FS = 2_048_000.0
@@ -60,6 +67,13 @@ REF_TOL_HZ = 2_000.0
 GROUP_MAX_DIAMETER_HZ = 3_000.0  # a cluster of lines from different runs spans at most this much (not a chain of neighbours)
 PRESENCE_TOL_BINS = 2            # 1 kHz bins either side of a cluster searched for a run's qualified line
 F_LO, F_HI = 398e6, 472e6        # aggregation range
+PRESENT_DB = 6.0                 # a load-fitted capture shows a line when its peak over the floor within +-3 kHz is at least this
+ABSENT_DB = 3.0                  # ... and clearly lacks it below this (controls 50 kHz away read 0.1-0.6 dB)
+CONTROL_PRESENT_FRACTION = 0.6   # LOAD_PRESENT: at least this fraction of the observing load-fitted captures show the line
+CONTROL_ABSENT_FRACTION = 0.8    # LOAD_ABSENT: at least this fraction clearly lack it
+CONTROL_MIN_CAPTURES = 3         # fewer observing captures than this is LOAD_UNOBSERVED
+CONTROL_SEARCH_HZ = 3_000.0
+SPECTRUM_DECIMALS = 1
 LOCAL_DIRS = {
     "run_20261122_harbourpointe_r2": "antenna_on_harbourpointe_20261122_r2",
     "run_20261124_hwy99_ofinnigans": "antenna_on_ofinnigans_20261124",
@@ -71,7 +85,9 @@ CONFIG = {"nfft": NFFT, "edge_hz": EDGE_HZ, "dc_guard_hz": DC_GUARD_HZ, "canary_
           "floor_half_bins": FLOOR_HALF, "detect_db": DETECT_DB, "max_width_bins": MAX_WIDTH_BINS, "clip_max_pct": CLIP_MAX_PCT,
           "min_cover": MIN_COVER, "min_persist": MIN_PERSIST, "quiet_persist": QUIET_PERSIST, "min_spread_hz": MIN_SPREAD_HZ,
           "ref_hz": REF_HZ, "ref_tol_hz": REF_TOL_HZ, "group_max_diameter_hz": GROUP_MAX_DIAMETER_HZ, "presence_tol_bins": PRESENCE_TOL_BINS,
-          "expected_bytes": EXPECTED_BYTES}
+          "expected_bytes": EXPECTED_BYTES, "present_db": PRESENT_DB, "absent_db": ABSENT_DB, "control_present_fraction": CONTROL_PRESENT_FRACTION,
+          "control_absent_fraction": CONTROL_ABSENT_FRACTION, "control_min_captures": CONTROL_MIN_CAPTURES, "control_search_hz": CONTROL_SEARCH_HZ,
+          "spectrum_decimals": SPECTRUM_DECIMALS}
 
 
 class IntegrityError(Exception):
@@ -145,11 +161,18 @@ def eligible_offsets(off):
     return (a < EDGE_HZ) & (a > DC_GUARD_HZ) & (np.abs(a - CANARY_HZ) > CANARY_GUARD_HZ)
 
 
+def snr_over_floor(raw):
+    """The 4096-bin power spectrum of one window in dB over its running-median floor (500 Hz bins, centre at bin NFFT/2)."""
+    db = psd_db(raw)
+    return db - running_median(db, FLOOR_HALF)
+
+
 def detect_lines(raw):
     """Return [(offset_hz, snr_db)] of narrow lines in one window."""
-    db = psd_db(raw)
-    floor = running_median(db, FLOOR_HALF)
-    snr = db - floor
+    return lines_from_snr(snr_over_floor(raw))
+
+
+def lines_from_snr(snr):
     off = (np.arange(NFFT) - NFFT // 2) * BIN_HZ
     ok = eligible_offsets(off)
     out = []
@@ -177,9 +200,12 @@ def validate_window(raw, expected_sha):
         raise IntegrityError("window sha256 differs from the dataset metadata")
 
 
-def read_window(set_id, rel, local_root, revision):
-    sub = rel.split(f"data/runs/{set_id}/", 1)[1]
+def read_window(set_id, rel, local_root, revision, mirror_root=None):
+    if mirror_root:                                          # a verified local copy of the pinned dataset revision
+        with open(os.path.join(mirror_root, rel), "rb") as fh:
+            return fh.read()
     if local_root and set_id in LOCAL_DIRS:
+        sub = rel.split(f"/{set_id}/", 1)[1]
         with open(os.path.join(local_root, LOCAL_DIRS[set_id], sub), "rb") as fh:
             return fh.read()
     from huggingface_hub import hf_hub_download
@@ -190,21 +216,36 @@ def read_window(set_id, rel, local_root, revision):
 
 
 def one_visit(job):
-    set_id, rel, centre, delta, pos, local_root, expected_sha, revision = job
+    set_id, rel, centre, delta, pos, local_root, expected_sha, revision, *extra = job
+    mirror_root = extra[0] if extra else None
+    with_spectrum = bool(extra[1]) if len(extra) > 1 else False
     base = {"set_id": set_id, "position": pos, "centre_hz": centre, "retune_delta_hz": delta}
     try:
-        raw = read_window(set_id, rel, local_root, revision)
+        raw = read_window(set_id, rel, local_root, revision, mirror_root)
         validate_window(raw, expected_sha)
-        return {**base, "lines": detect_lines(raw), "error": None, "sha256_verified": expected_sha is not None}
+        snr = snr_over_floor(raw)
+        out = {**base, "lines": lines_from_snr(snr), "error": None, "sha256_verified": expected_sha is not None}
+        if with_spectrum:
+            out["snr_db"] = [round(float(x), SPECTRUM_DECIMALS) for x in snr]
+        return out
     except Exception as exc:  # recorded and counted against completeness, never hidden
         return {**base, "lines": [], "error": repr(exc)[:200], "sha256_verified": False}
 
 
 # ---- the authoritative manifest and the evidence it binds ----------------------------------------------------------------
 
-def manifest_rows(df):
-    """{set_id: [row, ...]} for the observation runs, one row per visit sorted by position, with every input that affects analysis."""
+def manifest_rows(df, controls=False):
+    """{set_id: [row, ...]} for the observation runs (or, with controls=True, the 29.0 dB load-fitted canary sets), one row per
+    visit sorted by position, with every input that affects analysis. A canary capture has no visit position; its position is its
+    rank in file-name order."""
     out = {}
+    if controls:
+        sel = df[(df.kind == "canary_set") & (df.condition == "load_fitted_50ohm") & (df.gain_db == 29.0)].sort_values(["set_id", "file"])
+        for r in sel.itertuples():
+            rows = out.setdefault(r.set_id, [])
+            rows.append({"set_id": str(r.set_id), "site_key": str(r.site_key), "position": len(rows), "file": str(r.file), "sha256": str(r.sha256),
+                         "centre_hz": float(r.centre_hz), "retune_delta_hz": float(r.retune_delta_hz), "clipping_pct": float(r.clipping_pct)})
+        return out
     for r in df[df.kind == "observation_run_visit"].itertuples():
         out.setdefault(r.set_id, []).append({
             "set_id": str(r.set_id), "site_key": str(r.site_key), "position": int(r.visit_position), "file": str(r.file), "sha256": str(r.sha256),
@@ -251,7 +292,7 @@ def provenance_for(revision, captures_sha, manifest, expected, processed, verifi
 VISIT_FIELDS = ("file", "sha256", "centre_hz", "retune_delta_hz", "clipping_pct")
 
 
-def validate_detection_doc(doc, rows, revision, captures_sha):
+def validate_detection_doc(doc, rows, revision, captures_sha, kind="runs"):
     """Accept a detection document only if its VISIT RECORDS reconcile with the authoritative manifest; the provenance block is
     checked against them and is never trusted on its own. Raises IntegrityError naming the first discrepancy."""
     if not isinstance(doc, dict):
@@ -262,6 +303,8 @@ def validate_detection_doc(doc, rows, revision, captures_sha):
         raise IntegrityError(f"{set_id}: no provenance block of schema {ANALYSIS_SCHEMA_VERSION}")
     if not rows:
         raise IntegrityError(f"{set_id}: not in the capture manifest")
+    if doc.get("kind", "runs") != kind:
+        raise IntegrityError(f"{set_id}: document kind {doc.get('kind', 'runs')!r}, expected {kind!r}")
     if doc.get("site_key") != rows[0]["site_key"] or any(r["site_key"] != rows[0]["site_key"] for r in rows):
         raise IntegrityError(f"{set_id}: site assignment differs from the manifest")
     for key, want in (("source_dataset_revision", revision), ("captures_parquet_sha256", captures_sha), ("analysis_config_sha256", config_sha256()),
@@ -282,6 +325,8 @@ def validate_detection_doc(doc, rows, revision, captures_sha):
         for f in VISIT_FIELDS:
             if v.get(f) != row[f]:
                 raise IntegrityError(f"{set_id}: visit {v['position']} {f} differs from the manifest")
+        if kind == "controls" and (not isinstance(v.get("snr_db"), list) or len(v["snr_db"]) != NFFT):
+            raise IntegrityError(f"{set_id}: visit {v['position']} has no {NFFT}-bin SNR spectrum")
     if pv.get("expected_visits") != len(rows) or pv.get("processed_visits") != len(rows) or pv.get("integrity_verified") is not True:
         raise IntegrityError(f"{set_id}: provenance counts or integrity flag do not match the records")
     if pv.get("detection_document_sha256") != document_sha256(doc):
@@ -291,7 +336,8 @@ def validate_detection_doc(doc, rows, revision, captures_sha):
 def cmd_detect(a):
     check_revision(a.revision)
     df, captures_sha = load_captures(a.captures, a.revision)
-    rows_by_set = manifest_rows(df)
+    kind = "controls" if a.controls else "runs"
+    rows_by_set = manifest_rows(df, controls=a.controls)
     wanted = set(a.sets.split(",")) if a.sets else None
     if wanted and wanted - set(rows_by_set):
         raise IntegrityError(f"not in the manifest: {sorted(wanted - set(rows_by_set))}")
@@ -305,25 +351,31 @@ def cmd_detect(a):
         if os.path.exists(dest):
             try:
                 with open(dest) as fh:
-                    validate_detection_doc(json.load(fh), rows, a.revision, captures_sha)
+                    validate_detection_doc(json.load(fh), rows, a.revision, captures_sha, kind)
                 print("skip (document validates against the manifest)", set_id, flush=True)
                 continue
             except (IntegrityError, OSError, ValueError, KeyError, TypeError) as exc:
                 print(f"recompute ({set_id}: existing file rejected: {exc})", flush=True)
-        local_root = None if a.remote_only else a.local_root
-        jobs = [(set_id, r["file"], r["centre_hz"], r["retune_delta_hz"], r["position"], local_root, r["sha256"], a.revision) for r in rows]
+        local_root = None if (a.remote_only or a.mirror_root) else a.local_root
+        jobs = [(set_id, r["file"], r["centre_hz"], r["retune_delta_hz"], r["position"], local_root, r["sha256"], a.revision, a.mirror_root, a.controls)
+                for r in rows]
         with ProcessPoolExecutor(max_workers=a.workers) as ex:
             res = {r["position"]: r for r in ex.map(one_visit, jobs, chunksize=4)}
         visits = []
         for row in rows:
             r = res[row["position"]]
-            visits.append({"position": row["position"], "file": row["file"], "sha256": row["sha256"], "centre_hz": row["centre_hz"],
-                           "retune_delta_hz": row["retune_delta_hz"], "clipping_pct": row["clipping_pct"], "lines": r["lines"],
-                           "error": r["error"], "sha256_verified": r["sha256_verified"]})
+            rec = {"position": row["position"], "file": row["file"], "sha256": row["sha256"], "centre_hz": row["centre_hz"],
+                   "retune_delta_hz": row["retune_delta_hz"], "clipping_pct": row["clipping_pct"], "lines": r["lines"],
+                   "error": r["error"], "sha256_verified": r["sha256_verified"]}
+            if a.controls:
+                rec["snr_db"] = r.get("snr_db")
+            visits.append(rec)
         errs = [v for v in visits if v["error"]]
         ok = len(visits) - len(errs)
         prov = provenance_for(a.revision, captures_sha, manifest_sha256(rows), len(rows), ok, not errs and all(v["sha256_verified"] for v in visits))
         doc = {"set_id": set_id, "site_key": rows[0]["site_key"], "provenance": prov, "visits": visits}
+        if a.controls:
+            doc["kind"] = "controls"
         prov["detection_document_sha256"] = document_sha256(doc)
         with open(dest, "w") as fh:
             json.dump(doc, fh)
@@ -530,7 +582,7 @@ def revision_of_documents(out_dir, wanted=None):
     return rev
 
 
-def load_docs(out_dir, rows_by_set, revision, captures_sha, wanted=None):
+def load_docs(out_dir, rows_by_set, revision, captures_sha, wanted=None, kind="runs"):
     """Load detection documents under the completeness gate: the expected run inventory is present with no duplicates, and every
     document reconciles with the authoritative manifest at the record level."""
     expected_sets = set(wanted) if wanted else set(rows_by_set)
@@ -549,7 +601,7 @@ def load_docs(out_dir, rows_by_set, revision, captures_sha, wanted=None):
             raise IntegrityError(f"duplicate run identifier {set_id}")
         if wanted and set_id not in wanted:
             continue
-        validate_detection_doc(d, rows_by_set.get(set_id), revision, captures_sha)
+        validate_detection_doc(d, rows_by_set.get(set_id), revision, captures_sha, kind)
         docs[set_id] = d
     if set(docs) != expected_sets:
         raise IntegrityError(f"run inventory differs from the expected one: missing {sorted(expected_sets - set(docs))}, unexpected {sorted(set(docs) - expected_sets)}")
@@ -593,6 +645,80 @@ def cmd_classify(a):
             print(f"{x['freq_hz']/1e6:10.4f} MHz  {x['class']:34s} runs {x['runs_detecting']}/{x['runs_observed']}  sites {','.join(x['sites_detecting'])}  snr {x['max_snr_db']}{flag}")
 
 
+def observable_offset(off):
+    """True where a load-fitted capture can observe a frequency at centre offset `off` (the persistence pass's eligibility mask, with
+    the canary lines and the pass-band edge held back by a little more, as the measurement script does)."""
+    return bool(eligible_offsets(off)) and abs(abs(off) - CANARY_HZ) > 2 * CANARY_GUARD_HZ and abs(off) < EDGE_HZ - 5_000.0
+
+
+def control_index(control_docs):
+    """[(set_id, centre_hz, SNR array)] for every load-fitted capture, built once."""
+    return [(sid, v["centre_hz"], np.asarray(v["snr_db"], dtype=float)) for sid, d in control_docs.items() for v in d["visits"]]
+
+
+def control_state(index, f_min, f_max):
+    """Measure a frequency span in every load-fitted capture that can observe it (peak over the floor within +-3 kHz of the span).
+    LOAD_PRESENT: most of them show it (it does not come through the antenna). LOAD_ABSENT: almost none do (it depends on the
+    antenna). LOAD_AMBIGUOUS: in between. LOAD_UNOBSERVED: fewer than three captures can observe it."""
+    peaks, sets = [], set()
+    for sid, centre, snr in index:
+        lo_off, hi_off = f_min - centre, f_max - centre
+        if not (observable_offset(lo_off) and observable_offset(hi_off)):
+            continue
+        k_lo = max(int(round((lo_off - CONTROL_SEARCH_HZ) / BIN_HZ)) + NFFT // 2, 0)
+        k_hi = min(int(round((hi_off + CONTROL_SEARCH_HZ) / BIN_HZ)) + NFFT // 2, NFFT - 1)
+        peaks.append(float(snr[k_lo:k_hi + 1].max()))
+        sets.add(sid)
+    n = len(peaks)
+    present = sum(x >= PRESENT_DB for x in peaks)
+    absent = sum(x < ABSENT_DB for x in peaks)
+    if n < CONTROL_MIN_CAPTURES:
+        state = "LOAD_UNOBSERVED"
+    elif present / n >= CONTROL_PRESENT_FRACTION:
+        state = "LOAD_PRESENT"
+    elif absent / n >= CONTROL_ABSENT_FRACTION:
+        state = "LOAD_ABSENT"
+    else:
+        state = "LOAD_AMBIGUOUS"
+    return {"state": state, "observing_captures": n, "present_captures": present, "absent_captures": absent, "observing_sets": len(sets),
+            "peak_db_median": round(float(np.median(peaks)), 1) if peaks else None, "peak_db_max": round(max(peaks), 1) if peaks else None}
+
+
+def cmd_controls(a):
+    docs, rows_by_set, revision, captures_sha = open_and_load(a)
+    df, _ = load_captures(a.captures, revision)
+    rows_c = manifest_rows(df, controls=True)
+    control_docs = load_docs(a.controls_dir, rows_c, revision, captures_sha, None, "controls")
+    classified, runs = classify_docs(docs)
+    index = control_index(control_docs)
+    from collections import Counter
+    for x in classified:
+        x["load_control"] = control_state(index, x["freq_min_hz"], x["freq_max_hz"])
+    counts = Counter(x["class"] for x in classified)
+    matrix = Counter((x["class"], x["load_control"]["state"]) for x in classified)
+    per_run_manifests = {sid: manifest_sha256(rows_by_set[sid]) for sid in docs}
+    control_manifests = {sid: manifest_sha256(rows_c[sid]) for sid in control_docs}
+    total = sum(len(rows_by_set[sid]) for sid in docs)
+    prov = provenance_for(revision, captures_sha, sha256_text(canonical(per_run_manifests)), total, total, True)
+    prov["capture_manifest_sha256_by_run"] = per_run_manifests
+    prov["detection_document_sha256"] = {sid: d["provenance"]["detection_document_sha256"] for sid, d in docs.items()}
+    prov["controls"] = {"load_fitted_sets": sorted(control_docs), "captures": len(index), "capture_manifest_sha256_by_set": control_manifests,
+                        "detection_document_sha256": {sid: d["provenance"]["detection_document_sha256"] for sid, d in control_docs.items()}}
+    result = {"provenance": prov, "config": CONFIG, "runs": runs, "class_counts": dict(counts),
+              "class_by_load_control": {f"{k[0]}|{k[1]}": v for k, v in sorted(matrix.items())},
+              "distinct_rf_fixed_frequencies": len(classified), "classified": classified}
+    with open(a.results, "w") as fh:
+        json.dump(result, fh, indent=1)
+    print("load-fitted controls:", len(control_docs), "sets,", len(index), "captures")
+    print(dict(counts))
+    for k, v in sorted(matrix.items()):
+        print(f"  {k[0]:38s} {k[1]:16s} {v}")
+    for x in classified:
+        if x["class"] != "SINGLE_RUN":
+            lc = x["load_control"]
+            print(f"{x['freq_hz']/1e6:10.4f} MHz  {x['class']:34s} runs {x['runs_detecting']}/{x['runs_observed']}  {lc['state']:16s} {lc['present_captures']}/{lc['observing_captures']} load captures")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -604,6 +730,8 @@ def main():
     d.add_argument("--local-root", default=os.path.expanduser("~/s521_runs"))
     d.add_argument("--workers", type=int, default=3)
     d.add_argument("--remote-only", action="store_true", help="read every window from the pinned dataset revision, never from --local-root")
+    d.add_argument("--mirror-root", help="read windows from a local copy of the pinned dataset revision (each is still checked against the manifest sha256)")
+    d.add_argument("--controls", action="store_true", help="process the 29.0 dB load-fitted canary sets and keep each capture's SNR spectrum")
     g = sub.add_parser("aggregate")
     g.add_argument("out")
     g.add_argument("--captures")
@@ -613,9 +741,15 @@ def main():
     k.add_argument("--results", required=True)
     k.add_argument("--captures")
     k.add_argument("--sets")
+    c = sub.add_parser("controls")
+    c.add_argument("out")
+    c.add_argument("--controls-dir", required=True)
+    c.add_argument("--results", required=True)
+    c.add_argument("--captures")
+    c.add_argument("--sets")
     a = ap.parse_args()
     try:
-        return {"detect": cmd_detect, "aggregate": cmd_aggregate, "classify": cmd_classify}[a.cmd](a) or 0
+        return {"detect": cmd_detect, "aggregate": cmd_aggregate, "classify": cmd_classify, "controls": cmd_controls}[a.cmd](a) or 0
     except IntegrityError as exc:
         print("REFUSED:", exc, file=sys.stderr)
         return 3
