@@ -234,6 +234,12 @@ def one_visit(job):
 
 # ---- the authoritative manifest and the evidence it binds ----------------------------------------------------------------
 
+def number_or_none(x):
+    """A metadata number, or None where the dataset has no value (NaN is never equal to itself, so it cannot be compared or hashed)."""
+    x = float(x)
+    return None if x != x else x
+
+
 def manifest_rows(df, controls=False):
     """{set_id: [row, ...]} for the observation runs (or, with controls=True, the 29.0 dB load-fitted canary sets), one row per
     visit sorted by position, with every input that affects analysis. A canary capture has no visit position; its position is its
@@ -244,7 +250,7 @@ def manifest_rows(df, controls=False):
         for r in sel.itertuples():
             rows = out.setdefault(r.set_id, [])
             rows.append({"set_id": str(r.set_id), "site_key": str(r.site_key), "position": len(rows), "file": str(r.file), "sha256": str(r.sha256),
-                         "centre_hz": float(r.centre_hz), "retune_delta_hz": float(r.retune_delta_hz), "clipping_pct": float(r.clipping_pct)})
+                         "centre_hz": float(r.centre_hz), "retune_delta_hz": float(r.retune_delta_hz), "clipping_pct": number_or_none(r.clipping_pct)})
         return out
     for r in df[df.kind == "observation_run_visit"].itertuples():
         out.setdefault(r.set_id, []).append({

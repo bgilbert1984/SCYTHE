@@ -699,6 +699,18 @@ class ControlManifest(unittest.TestCase):
         self.assertEqual([(r["position"], r["file"].rsplit("/", 1)[1]) for r in c["L"]], [(0, "t002.u8"), (1, "t010.u8")])
         self.assertEqual(sorted(p.manifest_rows(df)), ["R"])
 
+    def test_a_capture_without_a_clipping_value_is_recorded_as_none_and_validates(self):
+        df = pd.DataFrame([{"kind": "canary_set", "condition": "load_fitted_50ohm", "gain_db": 29.0, "set_id": "L", "site_key": "s", "visit_position": float("nan"),
+                            "file": f"data/canary_sets/L/t00{i}.u8", "sha256": f"h{i}", "centre_hz": 440e6 + i * 1e5, "retune_delta_hz": 0.0, "clipping_pct": float("nan")}
+                           for i in range(3)])
+        rows = p.manifest_rows(df, controls=True)["L"]
+        self.assertTrue(all(r["clipping_pct"] is None for r in rows))
+        d = valid_doc(rows)
+        d["kind"] = "controls"
+        for v in d["visits"]:
+            v["snr_db"] = spectrum()
+        p.validate_detection_doc(reseal(d), rows, REV, CSHA, "controls")
+
 
 class ControlDocuments(unittest.TestCase):
     def test_a_control_document_needs_a_full_spectrum_per_visit(self):
