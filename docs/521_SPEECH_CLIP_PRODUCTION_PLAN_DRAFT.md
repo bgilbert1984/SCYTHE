@@ -62,6 +62,7 @@ Each stage writes a hash-pinned intermediate and a small report, and nothing run
 | 2B | integrity and reproducibility: size and sha256 checks, pinned dataset revision, isolated cache, provenance on every result, completeness gate | no (done in this revision) |
 | 2C | reprocess the nine runs with the corrected script (run on dedirock) | no (done in this revision) |
 | 2D | visit-level completeness certification, bounded frequency association, qualified-bin ranking, full input binding (the second review, section 11) | no (done in this revision) |
+| 2E | load-fitted controls in the persistence pass, and a verified dataset mirror on dedirock (section 12) | no (done) |
 | 3A | channelizer, demodulator and VAD, tested on synthetic IQ | no |
 | 3B | validation against known public or controlled sources (below) | no |
 | 4 | a **new narrowband dwell-capture declaration** (frequencies, dwell, gain, site, bands, tool versions, hash). **Held**: only if 3B passes and a candidate justifies it | yes, naming the digest, as for every run |
@@ -164,4 +165,12 @@ Persistent lines, all 9 runs (single-run lines are in the results file):
 | note | tests needed `huggingface_hub` | fixed | the tests use a stub module and run without the package or a network |
 
 The review's corrected-results check stands: regenerating all nine documents on dedirock under the stricter validator and the bounded clustering left every one of the 169 classified entries (167 for the original eight runs) unchanged. The review also correctly notes that its raw reprocessing was not independently repeated.
+
+## 12. Persistence pass with load-fitted controls (2026-11-29)
+The pass now also measures every classified frequency in the 14 load-fitted canary sets at 29.0 dB (472 captures) and records `LOAD_PRESENT`, `LOAD_ABSENT`, `LOAD_AMBIGUOUS` or `LOAD_UNOBSERVED` next to the class; a control state never changes a class and never confirms an origin. It runs on dedirock from a verified mirror of the dataset
+(2,763 files, 0 mismatches against `SHA256SUMS`). Details, the full table and the limits are in `docs/521_PERSISTENCE_WITH_LOAD_CONTROLS_EVIDENCE.md`. The counts in section 8 are for the 9-run pass and stay as its record. For 11 runs:
+- 178 distinct RF-fixed frequencies; 31 persistent. Of those 31, three are present with the load (the 4.8 MHz lines 403.200, 417.600 and 422.400 MHz), 12 are absent (antenna-dependent) and 16 are unobserved (no load-fitted capture can observe them yet).
+- A weak line at 444.289 MHz is present in 31 of 39 load-fitted captures (median 7.3 dB): a receiver- or host-side line not on any of the grids, seen once with the antenna.
+- Only 3 of the 14 4.8 MHz-grid frequencies have ever been observed with the load, so whether the comb spans the band is open. All 7 observable 3.2 MHz-grid members that are not on the 4.8 MHz grid are absent.
+- The next load-fitted capture would use 17 schedule tunings (68 captures) plus custom centres for 408.000 and 432.000 MHz; it needs the owner's usual statements.
 
