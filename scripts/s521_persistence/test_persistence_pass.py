@@ -557,7 +557,7 @@ class DetectAndClassifyEndToEnd(unittest.TestCase):
         self.tmp.cleanup()
 
     def args(self, **kw):
-        base = dict(out=self.out, revision=REV, captures=None, sets=None, local_root=self.root, workers=1, remote_only=False)
+        base = dict(out=self.out, revision=REV, captures=None, sets=None, local_root=self.root, workers=1, remote_only=False, controls=False, mirror_root=None)
         base.update(kw)
         return types.SimpleNamespace(**base)
 
@@ -618,6 +618,227 @@ class DetectAndClassifyEndToEnd(unittest.TestCase):
         write(self.out, reseal(d))
         with self.assertRaises(p.IntegrityError):
             p.cmd_classify(types.SimpleNamespace(out=self.out, results=os.path.join(self.tmp.name, "r.json"), captures=None, sets=None))
+
+
+# ---- load-fitted controls -------------------------------------------------------------------------------------------------
+
+def spectrum(line_offset_hz=None, db=0.0, base=0.2):
+    """A 4096-bin SNR-over-floor spectrum, flat at `base` dB with an optional 3-bin line at a centre offset."""
+    arr = [base] * p.NFFT
+    if line_offset_hz is not None:
+        k = int(round(line_offset_hz / p.BIN_HZ)) + p.NFFT // 2
+        for j in (k - 1, k, k + 1):
+            arr[j] = db
+    return arr
+
+
+def control_doc(set_id, centres, f_line=None, db=12.0, site="ctl"):
+    rows = rows_for(set_id, site, n=len(centres))
+    for r, c in zip(rows, centres):
+        r["centre_hz"] = c
+    d = valid_doc(rows)
+    d["kind"] = "controls"
+    for v in d["visits"]:
+        v["snr_db"] = spectrum(None if f_line is None else f_line - v["centre_hz"], db)
+    return reseal(d)
+
+
+def idx(docs):
+    return p.control_index({d["set_id"]: d for d in docs})
+
+
+class ControlState(unittest.TestCase):
+    CENTRES = [F - 700_000.0, F - 500_000.0, F - 300_000.0, F + 300_000.0, F + 500_000.0, F + 700_000.0]
+
+    def test_a_line_shown_by_most_observing_captures_is_load_present(self):
+        s = p.control_state(idx([control_doc("c1", self.CENTRES, F)]), F, F)
+        self.assertEqual((s["state"], s["observing_captures"], s["present_captures"]), ("LOAD_PRESENT", 6, 6))
+
+    def test_a_line_shown_by_almost_none_is_load_absent(self):
+        s = p.control_state(idx([control_doc("c1", self.CENTRES, None)]), F, F)
+        self.assertEqual((s["state"], s["observing_captures"], s["present_captures"], s["absent_captures"]), ("LOAD_ABSENT", 6, 0, 6))
+
+    def test_fewer_than_three_observing_captures_is_unobserved_not_absent(self):
+        s = p.control_state(idx([control_doc("c1", [F - 700_000.0, F + 700_000.0, F + 5_000_000.0, F - 5_000.0], None)]), F, F)
+        self.assertEqual((s["state"], s["observing_captures"]), ("LOAD_UNOBSERVED", 2))
+
+    def test_a_mixed_picture_is_ambiguous(self):
+        d = control_doc("c1", self.CENTRES, F)
+        for v in d["visits"][3:]:
+            v["snr_db"] = spectrum(F - v["centre_hz"], 4.5)                           # between the absent and present thresholds
+        s = p.control_state(idx([reseal(d)]), F, F)
+        self.assertEqual((s["state"], s["present_captures"], s["absent_captures"]), ("LOAD_AMBIGUOUS", 3, 0))
+
+    def test_captures_whose_guards_hide_the_frequency_do_not_count(self):
+        near_dc = F - 10_000.0                                                      # inside the DC guard
+        at_canary = F - p.CANARY_HZ                                                 # the frequency sits on the canary line
+        s = p.control_state(idx([control_doc("c1", [near_dc, at_canary, F - 700_000.0], None)]), F, F)
+        self.assertEqual(s["observing_captures"], 1)
+
+    def test_a_span_is_measured_over_the_whole_cluster(self):
+        s = p.control_state(idx([control_doc("c1", self.CENTRES, F + 1500.0)]), F, F + 2000.0)
+        self.assertEqual(s["state"], "LOAD_PRESENT")
+
+    def test_counts_come_from_every_set(self):
+        docs = [control_doc("c1", self.CENTRES[:3], F), control_doc("c2", self.CENTRES[3:], None)]
+        s = p.control_state(idx(docs), F, F)
+        self.assertEqual((s["observing_captures"], s["present_captures"], s["observing_sets"]), (6, 3, 2))
+        self.assertEqual(s["state"], "LOAD_AMBIGUOUS")
+
+
+class ControlManifest(unittest.TestCase):
+    def test_only_the_29_db_load_fitted_canary_sets_are_selected_in_file_order(self):
+        def row(kind, cond, gain, sid, fn, pos=float("nan")):
+            return {"kind": kind, "condition": cond, "gain_db": gain, "set_id": sid, "site_key": "s", "visit_position": pos, "file": fn, "sha256": "h" + fn,
+                    "centre_hz": 440e6, "retune_delta_hz": 0.0, "clipping_pct": 0.0}
+        df = pd.DataFrame([row("canary_set", "load_fitted_50ohm", 29.0, "L", "data/canary_sets/L/t010.u8"), row("canary_set", "load_fitted_50ohm", 29.0, "L", "data/canary_sets/L/t002.u8"),
+                           row("canary_set", "load_fitted_50ohm", 14.0, "G", "data/canary_sets/G/t000.u8"), row("canary_set", "antenna_on", 29.0, "A", "data/canary_sets/A/t000.u8"),
+                           row("observation_run_visit", "antenna_on", 29.0, "R", "data/runs/R/spool/visit_0000.iq", 0.0)])
+        c = p.manifest_rows(df, controls=True)
+        self.assertEqual(sorted(c), ["L"])
+        self.assertEqual([(r["position"], r["file"].rsplit("/", 1)[1]) for r in c["L"]], [(0, "t002.u8"), (1, "t010.u8")])
+        self.assertEqual(sorted(p.manifest_rows(df)), ["R"])
+
+    def test_a_capture_without_a_clipping_value_is_recorded_as_none_and_validates(self):
+        df = pd.DataFrame([{"kind": "canary_set", "condition": "load_fitted_50ohm", "gain_db": 29.0, "set_id": "L", "site_key": "s", "visit_position": float("nan"),
+                            "file": f"data/canary_sets/L/t00{i}.u8", "sha256": f"h{i}", "centre_hz": 440e6 + i * 1e5, "retune_delta_hz": 0.0, "clipping_pct": float("nan")}
+                           for i in range(3)])
+        rows = p.manifest_rows(df, controls=True)["L"]
+        self.assertTrue(all(r["clipping_pct"] is None for r in rows))
+        d = valid_doc(rows)
+        d["kind"] = "controls"
+        for v in d["visits"]:
+            v["snr_db"] = spectrum()
+        p.validate_detection_doc(reseal(d), rows, REV, CSHA, "controls")
+
+
+class ControlDocuments(unittest.TestCase):
+    def test_a_control_document_needs_a_full_spectrum_per_visit(self):
+        rows = rows_for("c1", "ctl", n=3)
+        d = control_doc("c1", [r["centre_hz"] for r in rows], None)
+        p.validate_detection_doc(d, d_rows(d), REV, CSHA, "controls")
+        d["visits"][0]["snr_db"] = d["visits"][0]["snr_db"][:100]
+        with self.assertRaises(p.IntegrityError):
+            p.validate_detection_doc(reseal(d), d_rows(d), REV, CSHA, "controls")
+
+    def test_a_run_document_is_not_accepted_as_a_control_document_or_the_reverse(self):
+        run = valid_doc(rows_for("r1", "siteA", n=3))
+        with self.assertRaises(p.IntegrityError):
+            p.validate_detection_doc(run, rows_for("r1", "siteA", n=3), REV, CSHA, "controls")
+        ctl = control_doc("c1", [445e6, 445.15e6, 445.3e6])
+        with self.assertRaises(p.IntegrityError):
+            p.validate_detection_doc(ctl, d_rows(ctl), REV, CSHA, "runs")
+
+
+def d_rows(d):
+    """The manifest rows a document was built from."""
+    return [{"set_id": d["set_id"], "site_key": d["site_key"], "position": v["position"], "file": v["file"], "sha256": v["sha256"], "centre_hz": v["centre_hz"],
+             "retune_delta_hz": v["retune_delta_hz"], "clipping_pct": v["clipping_pct"]} for v in d["visits"]]
+
+
+class MirrorReads(unittest.TestCase):
+    def test_a_mirror_is_read_instead_of_the_dataset(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data", "canary_sets", "c1"))
+            with open(os.path.join(root, "data", "canary_sets", "c1", "t000.u8"), "wb") as fh:
+                fh.write(b"mirror")
+
+            def boom(*a, **k):
+                raise AssertionError("the dataset must not be contacted")
+
+            with stub_hub(boom):
+                self.assertEqual(p.read_window("c1", "data/canary_sets/c1/t000.u8", None, REV, root), b"mirror")
+
+    def test_a_visit_can_keep_its_spectrum_and_is_still_checked(self):
+        raw = window([(300_000.0, 12.0)], seconds=2.048)[: p.EXPECTED_BYTES]
+        raw = raw + bytes(p.EXPECTED_BYTES - len(raw))
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data", "canary_sets", "c1"))
+            with open(os.path.join(root, "data", "canary_sets", "c1", "t000.u8"), "wb") as fh:
+                fh.write(raw)
+            good = p.one_visit(("c1", "data/canary_sets/c1/t000.u8", F, 0.0, 0, None, hashlib.sha256(raw).hexdigest(), REV, root, True))
+            bad = p.one_visit(("c1", "data/canary_sets/c1/t000.u8", F, 0.0, 0, None, "0" * 64, REV, root, True))
+        self.assertIsNone(good["error"])
+        self.assertEqual(len(good["snr_db"]), p.NFFT)
+        self.assertGreater(max(good["snr_db"]), 15.0)
+        self.assertIsNotNone(bad["error"])
+        self.assertNotIn("snr_db", bad)
+
+
+class ControlsEndToEnd(unittest.TestCase):
+    """detect (runs, then controls) from a mirror, then controls: a line seen in the antenna-on run is LOAD_ABSENT when the load-fitted
+    captures lack it and LOAD_PRESENT when they show it."""
+
+    def build(self, tone_in_controls):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.mirror = os.path.join(self.tmp.name, "mirror")
+        run_rows, ctl_rows = [], []
+        def put(rel, raw):
+            path = os.path.join(self.mirror, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(raw)
+        for i in range(3):                                                         # antenna-on run: the tone at F from three centres
+            raw = window([(F - (F - 150_000.0 * (i + 1)), 12.0)], seconds=2.048, seed=10 + i)
+            raw = raw[: p.EXPECTED_BYTES]
+            rel = f"data/runs/runx/spool/visit_{i:04d}.iq"
+            put(rel, raw)
+            run_rows.append({"kind": "observation_run_visit", "condition": "antenna_on", "gain_db": 29.0, "set_id": "runx", "site_key": "siteA", "visit_position": i, "file": rel,
+                             "sha256": hashlib.sha256(raw).hexdigest(), "centre_hz": F - 150_000.0 * (i + 1), "retune_delta_hz": 0.0, "clipping_pct": 0.0})
+        for i in range(4):                                                         # load-fitted set observing F from four centres
+            c = F + (-300_000.0, -150_000.0, 150_000.0, 300_000.0)[i]
+            raw = window([(F - c, 12.0)] if tone_in_controls else [], seconds=2.048, seed=20 + i)[: p.EXPECTED_BYTES]
+            rel = f"data/canary_sets/ctlx/t{i:03d}_d+0.u8"
+            put(rel, raw)
+            ctl_rows.append({"kind": "canary_set", "condition": "load_fitted_50ohm", "gain_db": 29.0, "set_id": "ctlx", "site_key": "siteA", "visit_position": float("nan"), "file": rel,
+                             "sha256": hashlib.sha256(raw).hexdigest(), "centre_hz": c, "retune_delta_hz": 0.0, "clipping_pct": 0.0})
+        self.df = pd.DataFrame(run_rows + ctl_rows)
+        self.runs_out = os.path.join(self.tmp.name, "runs")
+        self.ctl_out = os.path.join(self.tmp.name, "ctl")
+        patcher = mock.patch.object(p, "load_captures", lambda path, rev: (self.df, CSHA))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(self.tmp.cleanup)
+
+    def detect(self, out, controls):
+        ns = types.SimpleNamespace(out=out, revision=REV, captures=None, sets=None, local_root=None, workers=1, remote_only=False, controls=controls, mirror_root=self.mirror)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(p.cmd_detect(ns), 0)
+
+    def run_controls(self):
+        self.detect(self.runs_out, False)
+        self.detect(self.ctl_out, True)
+        results = os.path.join(self.tmp.name, "results.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            p.cmd_controls(types.SimpleNamespace(out=self.runs_out, controls_dir=self.ctl_out, results=results, captures=None, sets=None))
+        with open(results) as fh:
+            return json.load(fh)
+
+    def test_a_line_the_load_fitted_captures_lack_is_load_absent(self):
+        self.build(tone_in_controls=False)
+        r = self.run_controls()
+        e = [x for x in r["classified"] if abs(x["freq_hz"] - F) < 3000.0]
+        self.assertEqual(len(e), 1)
+        self.assertEqual(e[0]["load_control"]["state"], "LOAD_ABSENT")
+        self.assertEqual(e[0]["load_control"]["observing_captures"], 4)
+        self.assertEqual(r["provenance"]["controls"]["captures"], 4)
+        self.assertEqual(r["provenance"]["controls"]["load_fitted_sets"], ["ctlx"])
+        self.assertEqual(r["class_by_load_control"], {"SINGLE_RUN|LOAD_ABSENT": 1})
+
+    def test_a_line_the_load_fitted_captures_show_is_load_present(self):
+        self.build(tone_in_controls=True)
+        r = self.run_controls()
+        e = [x for x in r["classified"] if abs(x["freq_hz"] - F) < 3000.0]
+        self.assertEqual(e[0]["load_control"]["state"], "LOAD_PRESENT")
+        self.assertEqual(e[0]["class"], "SINGLE_RUN")                                # a control state never changes the class
+
+    def test_controls_are_refused_if_a_load_fitted_set_is_missing(self):
+        self.build(tone_in_controls=False)
+        self.detect(self.runs_out, False)
+        os.makedirs(self.ctl_out)
+        with self.assertRaises(p.IntegrityError):
+            with contextlib.redirect_stdout(io.StringIO()):
+                p.cmd_controls(types.SimpleNamespace(out=self.runs_out, controls_dir=self.ctl_out, results=os.path.join(self.tmp.name, "r.json"), captures=None, sets=None))
 
 
 if __name__ == "__main__":
