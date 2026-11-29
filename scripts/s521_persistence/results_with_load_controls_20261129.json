@@ -1,4 +1,7 @@
 {
+ "status": "SUPERSEDED",
+ "superseded_by": "results_with_load_controls_20261129_rev9783c6c7.json (adds lynn18900_load_20261129c, so every persistent line now has a load-fitted observation)",
+ "reason": "This file was made at dataset revision 6b2eeabc with 14 load-fitted sets; 16 of its 31 persistent lines were LOAD_UNOBSERVED. Kept for the record.",
  "provenance": {
   "analysis_schema_version": 3,
   "source_dataset_revision": "6b2eeabc20eee202a462a4e315ab0334f6ce4676",
