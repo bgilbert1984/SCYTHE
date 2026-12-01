@@ -38,7 +38,7 @@ Because that is also what a load-fitted run looks like, the run was checked for 
 in 2 of 2 each. So the antenna was connected and receiving, the owner's Load-Off statement is consistent with the data, and the site was simply quiet. The run contains 97 line detections in total, a low number (the other runs range from 40 to 1,218).
 
 ## What is not shown
-- **No load-fitted baseline was taken at this venue**, before or after the run, so the receiver's own state during the run is shown only through the comparison above with the pooled reference and the other load-fitted sets.
+- **Update (2026-11-30): a load-fitted baseline was taken at this venue about 40 minutes after the run** (`muk304_load_20261129`, gate 32/32, floor -0.07/-0.09 dB from the pooled reference, sample std 0.75 LSB, as in this run); see `docs/521_ANTENNA_ON_ALDERWOOD18606_20261130_EVIDENCE.md`. It confirms the receiver was healthy and this run was within about 0.4 dB of the receiver's own floor.
 - The antenna's placement is not recorded, and the 582 mm length is the owner's statement. The quiet result is for this antenna in whatever placement was used and says nothing about other setups.
 - This record does not explain why this site is quieter than the others.
 
@@ -49,5 +49,5 @@ in 2 of 2 each. So the antenna was connected and receiving, the owner's Load-Off
 ## Evidence
 - Published in the dataset `bgilbert1984/scythe-uhf-rtl-sdr-evidence` as `data/runs/run_20261129_muk304/` (commit `ca5fadd20514532066b3323b935f6b895100c32c`): the 192 spool windows, journal, observation document, schedule, declaration, run declaration,
   launch authorization, run log and a manifest. The 192 spool hashes were checked against the journal before upload and 10 files were re-downloaded and matched `SHA256SUMS`.
-- Local run directory: `~/s521_runs/antenna_on_304_Lincoln_Ave_20261129` (1.6 GB). No `tar | zstd` archive and no off-host copy under the 2026-11-10 archive scheme has been made.
+- The local run directory (`~/s521_runs/antenna_on_304_Lincoln_Ave_20261129`, 1.6 GB) was deleted on 2026-11-30 at the owner's request after the dataset copy was verified file by file on dedirock (3,057 files in the mirror, 0 mismatches against `SHA256SUMS`); the dataset is now the only full copy besides the dedirock mirror. No `tar | zstd` archive was made.
 - In this repo (`scripts/s521_antenna_on_run/`): `observation_run_20261129_muk304_visits.json` (per-visit gate results, same shape as the other runs' files).
