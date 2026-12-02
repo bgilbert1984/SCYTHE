@@ -764,6 +764,44 @@ class MirrorReads(unittest.TestCase):
         self.assertIsNotNone(bad["error"])
         self.assertNotIn("snr_db", bad)
 
+    def _late_window(self, start_s, tone_db=22.0):
+        import numpy as np
+        import line_dynamics as ld
+        n = ld.N_WINDOW
+        tt = np.arange(n) / p.FS
+        rng = np.random.default_rng(41)
+        z = (rng.standard_normal(n) + 1j * rng.standard_normal(n)) * 20.0
+        z = z + (tt >= start_s) * 20.0 * 10 ** (tone_db / 20) * 0.7 * np.exp(2j * np.pi * 300_000.0 * tt) \
+              + (tt >= start_s) * 20.0 * 10 ** (tone_db / 20) * 0.7 * np.exp(2j * np.pi * -200_000.0 * tt)
+        iq = np.empty(2 * n, dtype=np.float32)
+        iq[0::2], iq[1::2] = z.real + 127.5, z.imag + 127.5
+        return np.clip(np.round(iq), 0, 255).astype(np.uint8).tobytes()
+
+    def _visit(self, raw, settled):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data", "canary_sets", "c1"))
+            with open(os.path.join(root, "data", "canary_sets", "c1", "t000.u8"), "wb") as fh:
+                fh.write(raw)
+            return p.one_visit(("c1", "data/canary_sets/c1/t000.u8", F, 0.0, 0, None, hashlib.sha256(raw).hexdigest(), REV, root, True, settled))
+
+    def test_settled_mode_measures_only_after_the_start_up_transient(self):
+        raw = self._late_window(0.9)
+        whole, trimmed = self._visit(raw, False), self._visit(raw, True)
+        self.assertNotIn("onset_slice", whole)
+        self.assertTrue(40 <= trimmed["onset_slice"] <= 50, trimmed["onset_slice"])
+        self.assertIsNone(trimmed["window_excluded"])
+        self.assertGreater(max(trimmed["snr_db"]), max(whole["snr_db"]) + 1.0)        # the whole-window average is diluted by the silent first part
+
+    def test_settled_mode_excludes_a_window_whose_settled_part_is_too_short(self):
+        r = self._visit(self._late_window(1.7), True)
+        self.assertIsNotNone(r["window_excluded"])
+        self.assertEqual(r["lines"], [])
+
+    def test_settled_mode_leaves_a_window_without_strong_lines_whole(self):
+        r = self._visit(self._late_window(0.0, tone_db=-40.0), True)
+        self.assertIsNone(r["onset_slice"])
+        self.assertIsNone(r["window_excluded"])
+
 
 class ControlsEndToEnd(unittest.TestCase):
     """detect (runs, then controls) from a mirror, then controls: a line seen in the antenna-on run is LOAD_ABSENT when the load-fitted

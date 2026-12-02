@@ -74,6 +74,7 @@ CONTROL_ABSENT_FRACTION = 0.8    # LOAD_ABSENT: at least this fraction clearly l
 CONTROL_MIN_CAPTURES = 3         # fewer observing captures than this is LOAD_UNOBSERVED
 CONTROL_SEARCH_HZ = 3_000.0
 SPECTRUM_DECIMALS = 1
+SETTLED_MIN_SLICES = 30          # --settled: a window with fewer settled 20 ms slices than this is excluded (not counted as a non-detection)
 LOCAL_DIRS = {
     "run_20261122_harbourpointe_r2": "antenna_on_harbourpointe_20261122_r2",
     "run_20261124_hwy99_ofinnigans": "antenna_on_ofinnigans_20261124",
@@ -87,7 +88,7 @@ CONFIG = {"nfft": NFFT, "edge_hz": EDGE_HZ, "dc_guard_hz": DC_GUARD_HZ, "canary_
           "ref_hz": REF_HZ, "ref_tol_hz": REF_TOL_HZ, "group_max_diameter_hz": GROUP_MAX_DIAMETER_HZ, "presence_tol_bins": PRESENCE_TOL_BINS,
           "expected_bytes": EXPECTED_BYTES, "present_db": PRESENT_DB, "absent_db": ABSENT_DB, "control_present_fraction": CONTROL_PRESENT_FRACTION,
           "control_absent_fraction": CONTROL_ABSENT_FRACTION, "control_min_captures": CONTROL_MIN_CAPTURES, "control_search_hz": CONTROL_SEARCH_HZ,
-          "spectrum_decimals": SPECTRUM_DECIMALS}
+          "spectrum_decimals": SPECTRUM_DECIMALS, "settled_min_slices": SETTLED_MIN_SLICES}
 
 
 class IntegrityError(Exception):
@@ -219,12 +220,24 @@ def one_visit(job):
     set_id, rel, centre, delta, pos, local_root, expected_sha, revision, *extra = job
     mirror_root = extra[0] if extra else None
     with_spectrum = bool(extra[1]) if len(extra) > 1 else False
+    settled = bool(extra[2]) if len(extra) > 2 else False
     base = {"set_id": set_id, "position": pos, "centre_hz": centre, "retune_delta_hz": delta}
     try:
         raw = read_window(set_id, rel, local_root, revision, mirror_root)
         validate_window(raw, expected_sha)
+        onset, excluded = None, None
+        if settled:                                           # measure only the part after the start-up transient (line_dynamics.settle_onset)
+            import line_dynamics as ld
+            from line_dynamics import to_complex
+            onset = ld.settle_onset(ld.slice_snr(to_complex(raw)))
+            if onset:
+                raw = raw[2 * onset * ld.SLICE_SAMPLES:]
+            if len(raw) // (2 * ld.SLICE_SAMPLES) < SETTLED_MIN_SLICES:
+                excluded = "settled part shorter than the minimum"
         snr = snr_over_floor(raw)
-        out = {**base, "lines": lines_from_snr(snr), "error": None, "sha256_verified": expected_sha is not None}
+        out = {**base, "lines": [] if excluded else lines_from_snr(snr), "error": None, "sha256_verified": expected_sha is not None}
+        if settled:
+            out.update({"onset_slice": onset, "window_excluded": excluded})
         if with_spectrum:
             out["snr_db"] = [round(float(x), SPECTRUM_DECIMALS) for x in snr]
         return out
@@ -331,7 +344,7 @@ def validate_detection_doc(doc, rows, revision, captures_sha, kind="runs"):
         for f in VISIT_FIELDS:
             if v.get(f) != row[f]:
                 raise IntegrityError(f"{set_id}: visit {v['position']} {f} differs from the manifest")
-        if kind == "controls" and (not isinstance(v.get("snr_db"), list) or len(v["snr_db"]) != NFFT):
+        if kind == "controls" and not v.get("window_excluded") and (not isinstance(v.get("snr_db"), list) or len(v["snr_db"]) != NFFT):
             raise IntegrityError(f"{set_id}: visit {v['position']} has no {NFFT}-bin SNR spectrum")
     if pv.get("expected_visits") != len(rows) or pv.get("processed_visits") != len(rows) or pv.get("integrity_verified") is not True:
         raise IntegrityError(f"{set_id}: provenance counts or integrity flag do not match the records")
@@ -363,7 +376,7 @@ def cmd_detect(a):
             except (IntegrityError, OSError, ValueError, KeyError, TypeError) as exc:
                 print(f"recompute ({set_id}: existing file rejected: {exc})", flush=True)
         local_root = None if (a.remote_only or a.mirror_root) else a.local_root
-        jobs = [(set_id, r["file"], r["centre_hz"], r["retune_delta_hz"], r["position"], local_root, r["sha256"], a.revision, a.mirror_root, a.controls)
+        jobs = [(set_id, r["file"], r["centre_hz"], r["retune_delta_hz"], r["position"], local_root, r["sha256"], a.revision, a.mirror_root, a.controls, getattr(a, "settled", False))
                 for r in rows]
         with ProcessPoolExecutor(max_workers=a.workers) as ex:
             res = {r["position"]: r for r in ex.map(one_visit, jobs, chunksize=4)}
@@ -373,13 +386,16 @@ def cmd_detect(a):
             rec = {"position": row["position"], "file": row["file"], "sha256": row["sha256"], "centre_hz": row["centre_hz"],
                    "retune_delta_hz": row["retune_delta_hz"], "clipping_pct": row["clipping_pct"], "lines": r["lines"],
                    "error": r["error"], "sha256_verified": r["sha256_verified"]}
+            if getattr(a, "settled", False):
+                rec["onset_slice"] = r.get("onset_slice")
+                rec["window_excluded"] = r.get("window_excluded")
             if a.controls:
-                rec["snr_db"] = r.get("snr_db")
+                rec["snr_db"] = None if r.get("window_excluded") else r.get("snr_db")
             visits.append(rec)
         errs = [v for v in visits if v["error"]]
         ok = len(visits) - len(errs)
         prov = provenance_for(a.revision, captures_sha, manifest_sha256(rows), len(rows), ok, not errs and all(v["sha256_verified"] for v in visits))
-        doc = {"set_id": set_id, "site_key": rows[0]["site_key"], "provenance": prov, "visits": visits}
+        doc = {"set_id": set_id, "site_key": rows[0]["site_key"], "provenance": prov, "visits": visits, "window_mode": "settled" if getattr(a, "settled", False) else "whole"}
         if a.controls:
             doc["kind"] = "controls"
         prov["detection_document_sha256"] = document_sha256(doc)
@@ -406,7 +422,7 @@ def aggregate_run(doc, f_lo=F_LO, f_hi=F_HI):
     offs = [[] for _ in range(nb)]
     used = 0
     for v in doc["visits"]:
-        if v["error"] or v["clipping_pct"] > CLIP_MAX_PCT:
+        if v["error"] or v["clipping_pct"] > CLIP_MAX_PCT or v.get("window_excluded"):
             continue
         used += 1
         c = v["centre_hz"]
@@ -614,6 +630,14 @@ def load_docs(out_dir, rows_by_set, revision, captures_sha, wanted=None, kind="r
     return docs
 
 
+def window_mode(docs):
+    """'whole' or 'settled' when every document agrees; mixed documents are refused."""
+    modes = {d.get("window_mode", "whole") for d in docs.values()}
+    if len(modes) != 1:
+        raise IntegrityError(f"detection documents mix window modes {sorted(modes)}")
+    return modes.pop()
+
+
 def open_and_load(a):
     wanted = set(a.sets.split(",")) if a.sets else None
     revision = revision_of_documents(a.out, wanted)
@@ -641,7 +665,7 @@ def cmd_classify(a):
     prov = provenance_for(revision, captures_sha, sha256_text(canonical(per_run_manifests)), total, total, True)
     prov["capture_manifest_sha256_by_run"] = per_run_manifests
     prov["detection_document_sha256"] = {sid: d["provenance"]["detection_document_sha256"] for sid, d in docs.items()}
-    result = {"provenance": prov, "config": CONFIG, "runs": runs, "class_counts": dict(counts), "distinct_rf_fixed_frequencies": len(classified), "classified": classified}
+    result = {"provenance": prov, "config": CONFIG, "window_mode": window_mode(docs), "runs": runs, "class_counts": dict(counts), "distinct_rf_fixed_frequencies": len(classified), "classified": classified}
     with open(a.results, "w") as fh:
         json.dump(result, fh, indent=1)
     print(dict(counts))
@@ -659,7 +683,7 @@ def observable_offset(off):
 
 def control_index(control_docs):
     """[(set_id, centre_hz, SNR array)] for every load-fitted capture, built once."""
-    return [(sid, v["centre_hz"], np.asarray(v["snr_db"], dtype=float)) for sid, d in control_docs.items() for v in d["visits"]]
+    return [(sid, v["centre_hz"], np.asarray(v["snr_db"], dtype=float)) for sid, d in control_docs.items() for v in d["visits"] if not v.get("window_excluded")]
 
 
 def control_state(index, f_min, f_max):
@@ -710,7 +734,7 @@ def cmd_controls(a):
     prov["detection_document_sha256"] = {sid: d["provenance"]["detection_document_sha256"] for sid, d in docs.items()}
     prov["controls"] = {"load_fitted_sets": sorted(control_docs), "captures": len(index), "capture_manifest_sha256_by_set": control_manifests,
                         "detection_document_sha256": {sid: d["provenance"]["detection_document_sha256"] for sid, d in control_docs.items()}}
-    result = {"provenance": prov, "config": CONFIG, "runs": runs, "class_counts": dict(counts),
+    result = {"provenance": prov, "config": CONFIG, "window_mode": window_mode(docs), "control_window_mode": window_mode(control_docs), "runs": runs, "class_counts": dict(counts),
               "class_by_load_control": {f"{k[0]}|{k[1]}": v for k, v in sorted(matrix.items())},
               "distinct_rf_fixed_frequencies": len(classified), "classified": classified}
     with open(a.results, "w") as fh:
@@ -738,6 +762,7 @@ def main():
     d.add_argument("--remote-only", action="store_true", help="read every window from the pinned dataset revision, never from --local-root")
     d.add_argument("--mirror-root", help="read windows from a local copy of the pinned dataset revision (each is still checked against the manifest sha256)")
     d.add_argument("--controls", action="store_true", help="process the 29.0 dB load-fitted canary sets and keep each capture's SNR spectrum")
+    d.add_argument("--settled", action="store_true", help="trim each window to the part after the start-up transient (line_dynamics.settle_onset; no strong lines to judge by: whole window)")
     g = sub.add_parser("aggregate")
     g.add_argument("out")
     g.add_argument("--captures")
