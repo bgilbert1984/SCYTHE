@@ -16,7 +16,7 @@ Method as before: each antenna-on window reduced to its settled part, its spectr
 | clipped / unclipped visits | +5.4 / +4.7 dB | +6.5 / +6.5 dB |
 
 - **Paired difference (173 mm minus 538 mm), 192 visits:** +1.8 dB median (mean +1.5 dB; 10th to 90th percentile -0.2 to +2.5 dB); the 173 mm run is higher in 86% of visits, +1.9 dB in the lower band and +1.7 dB in the upper.
-- **Shape:** a flat raise of the floor in both runs, not lines. The excess at 538 mm rises slightly with frequency; at 173 mm it does not (the 173 mm run is higher than the 538 mm run by 1 to 3 dB below about 450 MHz and about 1 dB lower above 456 MHz).
+- **Shape:** a flat raise of the floor in both runs, not lines. The excess at 538 mm rises slightly with frequency; at 173 mm it does not (the 173 mm run is higher than the 538 mm run by 1 to 3 dB below about 450 MHz and about 0.7 dB lower at the tunings at 456 and 466 MHz).
 - **Gate:** the pass rate follows the broadband level. 538 mm: 24 of 29 visits under +4 dB passed, 65 of 93 under +5 dB, 92 of 162 under +6 dB. 173 mm: no visit under +4.8 dB; 9 of 47 under +6 dB passed, 19 of 142 under +7 dB. The 173 mm run sits almost entirely in the range where most visits fail.
 - Clipping is not tied to a steady raise in either run: the clipped and unclipped visits have the same median excess at 173 mm and +0.7 dB apart at 538 mm. The 90th percentile of the excess reaches +11 dB (538 mm) and +12 dB (173 mm) in single visits.
 
