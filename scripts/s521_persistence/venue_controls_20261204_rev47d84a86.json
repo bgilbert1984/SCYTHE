@@ -1,0 +1,2878 @@
+{
+ "schema": 1,
+ "source_dataset_revision": "47d84a864a64cc68e3cc0dc064214eb34f97fe8b",
+ "runs": [
+  "run_20261117_mukilteo",
+  "run_20261118_mukilteo",
+  "run_20261118_mukilteo_12426",
+  "run_20261119_hwy99",
+  "run_20261122_harbourpointe_r2",
+  "run_20261124_hwy99_ofinnigans",
+  "run_20261126_hwy99",
+  "run_20261126_sea6thave_r2",
+  "run_20261127_hwy99",
+  "run_20261128_lynn19200",
+  "run_20261128_lynn4323",
+  "run_20261129_muk304",
+  "run_20261130_alderwood18606",
+  "run_20261201_alderwood19401",
+  "run_20261202_hwy99",
+  "run_20261202_hwy99_173mm",
+  "run_20261202_muk11817"
+ ],
+ "controls": [
+  "hwy99_antoff_20261115",
+  "hwy99_load_20261118",
+  "hwy99_load_20261119",
+  "hwy99_load_20261127",
+  "hwy99_load_20261202",
+  "load_strong_20261115",
+  "lynn18900_load_20261129",
+  "lynn18900_load_20261129b",
+  "lynn18900_load_20261129c",
+  "lynn19200_load_20261128",
+  "lynn19401_load_20261201",
+  "lynnwood_antoff_20261116",
+  "lynnwood_load_20261118",
+  "muk11817_load_20261202",
+  "muk12426_load_20261118",
+  "muk12502_load_20261128",
+  "muk304_load_20261129",
+  "mukilteo_antoff_20261117",
+  "mukilteo_antoff_20261118"
+ ],
+ "venues_without_matched_control": [
+  "alderwood18606",
+  "harbourpointe",
+  "lynn4323",
+  "sea6thave"
+ ],
+ "summary": {
+  "ABSENT_AT_ALL_MATCHED_VENUES": 18,
+  "ABSENT_WHERE_MATCHED_ELSE_UNTESTED": 12,
+  "PRESENT_AT_A_MATCHED_VENUE": 3,
+  "NO_USABLE_MATCHED_CONTROL": 52
+ },
+ "pooled_vs_matched_differ": [
+  [
+   417600000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   436096000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   446400000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   452608000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   464896000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   468992000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ]
+ ],
+ "frequencies": [
+  {
+   "freq_hz": 400527000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 400584000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 16,
+     "present_captures": 0,
+     "absent_captures": 16,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 16,
+     "present_captures": 0,
+     "absent_captures": 16,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 401238000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 23,
+     "present_captures": 0,
+     "absent_captures": 23,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 23,
+     "present_captures": 0,
+     "absent_captures": 23,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 403042000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 403111500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 403200000.0,
+   "class": "CONSISTENT_WITH_INTERNAL_MIXING",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 11,
+     "present_captures": 11,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.6,
+     "peak_db_max": 36.1
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 11,
+     "present_captures": 11,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.6,
+     "peak_db_max": 36.1
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261126_sea6thave_r2": {
+     "site": "sea6thave",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 37.1,
+     "peak_db_max": 37.2
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    }
+   }
+  },
+  {
+   "freq_hz": 404993000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 405002000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 405499000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 405504000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 407957000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 408005000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 410414000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 410656000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 410672000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 411392000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 4.7,
+     "peak_db_max": 4.7
+    }
+   }
+  },
+  {
+   "freq_hz": 412872000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 415329000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 416000000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 416265500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 417600000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.9,
+     "peak_db_max": 11.9
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.9,
+     "peak_db_max": 12.9
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.0,
+     "peak_db_max": 12.0
+    }
+   }
+  },
+  {
+   "freq_hz": 417787000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 419989000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 420017500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 420244000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 422368000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 422399500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.0,
+     "peak_db_max": 11.4
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.0,
+     "peak_db_max": 11.4
+    }
+   }
+  },
+  {
+   "freq_hz": 422702000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 425159500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 426002000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 427617000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 429537000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 429540000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 430074000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 431585500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 432066000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.7,
+     "peak_db_max": 0.7
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.7,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 432422500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 436096000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 9.6,
+     "peak_db_max": 9.6
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 10.3,
+     "peak_db_max": 10.3
+    }
+   }
+  },
+  {
+   "freq_hz": 437496500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 438755000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 438820000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 439088000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 442486000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 444288500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 6.6,
+     "peak_db_max": 9.1
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 7.8,
+     "peak_db_max": 10.1
+    }
+   }
+  },
+  {
+   "freq_hz": 444896000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 444996500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445031000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445049500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.4,
+     "peak_db_max": 1.4
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.4,
+     "peak_db_max": 1.4
+    }
+   }
+  },
+  {
+   "freq_hz": 445055000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445098500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445166000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445363500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 2.1
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 2.1
+    }
+   }
+  },
+  {
+   "freq_hz": 445367000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445435000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445633500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 445636000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445705000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445768500.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 446173500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 446400000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 14.4,
+     "peak_db_max": 14.9
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 14.4,
+     "peak_db_max": 14.9
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.6,
+     "peak_db_max": 14.9
+    }
+   }
+  },
+  {
+   "freq_hz": 447835000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 447917000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 448000333.3,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 448083000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 448622500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 449993200.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 449997500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 450002000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    }
+   }
+  },
+  {
+   "freq_hz": 450026000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.2
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 450061000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 451991000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 452050000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 452434000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 452608000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 17.1,
+     "peak_db_max": 17.2
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 13.1,
+     "peak_db_max": 13.2
+    }
+   }
+  },
+  {
+   "freq_hz": 454050000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 454056000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 454250000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.8,
+     "peak_db_max": 0.8
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 454256000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 455988500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 455998500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 2.2,
+     "peak_db_max": 2.2
+    }
+   }
+  },
+  {
+   "freq_hz": 456005000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 464896000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.1,
+     "peak_db_max": 11.1
+    }
+   }
+  },
+  {
+   "freq_hz": 464906000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 1.5,
+     "peak_db_max": 1.5
+    }
+   }
+  },
+  {
+   "freq_hz": 467993000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 468992000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.5,
+     "peak_db_max": 11.5
+    }
+   }
+  }
+ ]
+}
