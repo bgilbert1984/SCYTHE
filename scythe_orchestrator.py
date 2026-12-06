@@ -416,10 +416,22 @@ def _generate_instance_id():
     return f"scythe-{uuid.uuid4().hex[:8]}"
 
 
-def _bootstrap_instance_when_ready(base_url: str, name: str, *, timeout: float = 60.0,
+_INSTANCE_ID_RE = re.compile(r'scythe-[0-9a-f]{8}')
+
+
+def _valid_instance_id(value) -> bool:
+    """An instance id is `scythe-` plus 8 lowercase hex digits: the shape _generate_instance_id() makes, and the only shape
+    that is safe to use as a directory name under instances/."""
+    return isinstance(value, str) and _INSTANCE_ID_RE.fullmatch(value) is not None
+
+
+def _bootstrap_instance_when_ready(base_url: str, name: str, *, instance_id: str = None, timeout: float = 60.0,
                                    retry_interval: float = 0.5, session=requests,
                                    monotonic=time.monotonic, sleep=time.sleep) -> bool:
     """Create one named child after the HTTP listener is ready, iff none exists.
+
+    With `instance_id` the child is created under that id, so it reuses that id's data directory (and the event store,
+    hypergraph snapshot and operator sessions in it) instead of starting from an empty one on every orchestrator start.
 
     This is deliberately idempotent: every retry checks the registry before it
     attempts creation. A timed-out POST therefore cannot create a second child
@@ -437,8 +449,11 @@ def _bootstrap_instance_when_ready(base_url: str, name: str, *, timeout: float =
             if int(registry.get('count', 0)) > 0:
                 log.info('[bootstrap] Instance registry already populated; no child created')
                 return True
+            body = {'name': name}
+            if instance_id:
+                body['instance_id'] = instance_id
             created = session.post(f'{base_url}/api/scythe/instances/new',
-                                   json={'name': name}, timeout=15.0)
+                                   json=body, timeout=15.0)
             created.raise_for_status()
             payload = created.json()
             log.info('[bootstrap] Created instance %s (%s)', payload.get('instance_id'), name)
@@ -1085,7 +1100,18 @@ def spawn_instance():
     name = body.get('name', '').strip()
     safari = bool(body.get('safari'))
 
-    instance_id = _generate_instance_id()
+    requested_id = body.get('instance_id')
+    if requested_id not in (None, ''):
+        # A pinned id (the bootstrap instance) reuses that id's data directory. It must be the generated shape, and it must not
+        # already be a registered instance: two children on one data directory would corrupt it.
+        if not _valid_instance_id(requested_id):
+            return jsonify({'error': 'instance_id must look like scythe-xxxxxxxx (8 lowercase hex digits)'}), 400
+        with _registry_lock:
+            if requested_id in _instances:
+                return jsonify({'error': f'instance {requested_id} is already registered'}), 409
+        instance_id = requested_id
+    else:
+        instance_id = _generate_instance_id()
     port, _reserved_sock = _allocate_port()
     if name:
         display_name = name
@@ -3468,7 +3494,12 @@ Examples:
                         help='Do not launch the gRPC server subprocess')
     parser.add_argument('--bootstrap-instance-name', default=os.environ.get('SCYTHE_BOOTSTRAP_INSTANCE_NAME', ''),
                         help='Create one named child after startup when the instance registry is empty')
+    parser.add_argument('--bootstrap-instance-id', default=os.environ.get('SCYTHE_BOOTSTRAP_INSTANCE_ID', ''),
+                        help='Create the bootstrap child under this id (scythe-xxxxxxxx) so every start reuses its data directory; '
+                             'default: a fresh random id, hence a fresh empty data directory, on every start')
     args = parser.parse_args()
+    if args.bootstrap_instance_id.strip() and not _valid_instance_id(args.bootstrap_instance_id.strip()):
+        parser.error('--bootstrap-instance-id must look like scythe-xxxxxxxx (8 lowercase hex digits)')
 
     # Propagate stream URLs into module-level globals so spawn_instance() picks them up
     global _STREAM_RELAY_URL, _MCP_WS_URL, _TAKML_URL, _EVE_STREAM_WS_URL, _EVE_STREAM_HTTP_URL, _parsed_args, _ORCHESTRATOR_PORT
@@ -3541,6 +3572,7 @@ Examples:
         bootstrap_url = f'http://127.0.0.1:{args.port}'
         threading.Thread(target=_bootstrap_instance_when_ready,
                          args=(bootstrap_url, args.bootstrap_instance_name.strip()),
+                         kwargs={'instance_id': args.bootstrap_instance_id.strip() or None},
                          name='scythe-instance-bootstrap', daemon=True).start()
 
     # Publish measured RF detections as Recon Entities (receiver-located, never emitter-located).
