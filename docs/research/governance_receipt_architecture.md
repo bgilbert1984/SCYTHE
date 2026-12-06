@@ -244,8 +244,8 @@ Making the receipt mechanism's security boundary explicit, rather than leaving i
 - It does **not** replace Gate D authorization. A valid receipt means a declaration was approved
   for a specific request — it is not itself the bounded, explicit authorization to execute that
   this project's standing practice requires (see [`scythe-gate-authorization-strictness`] in
-  project memory, and the GATED3 request's own authorization-by-reference mechanism). Under the proposed Revision 6 channel
-  (§16 below; protocol §10.1) an `execute`-kind receipt, issued separately and after a fresh step-up, is
+  project memory, and the GATED3 request's own authorization-by-reference mechanism). Under the proposed (non-adopted) Revision 6 channel
+  (§16 below; the non-operative design draft) an `execute`-kind receipt, issued separately and after a fresh step-up, is
   the explicit instruction to execute for requests that enable that channel. A `request`-kind receipt never is.
 - It does **not** prevent an operator from approving an incorrect or false declaration. The
   signature proves *who* approved it, not that what they approved was true. A compromised or
@@ -271,10 +271,7 @@ documented explicitly so a later security review can check each one rather than 
 - The canonicalization algorithm is fixed to RFC 8785 (JCS); any verifier that canonicalizes
   differently will compute a different signature input and reject a legitimate receipt, or (worse,
   if implemented loosely) accept a tampered one.
-- **(Added with §16.)** The identity provider reports `auth_time` and `amr` honestly and the governance service verifies them
-  against the ID token's signature and the requested `max_age`; the governance service's clock and the verifier's clock agree to
-  within the stated freshness bound. Whether this FusionAuth tenant can enforce a re-authentication prompt and report these claims has
-  **not been verified**; §16.3 gives the fallback.
+- **(Added with §16.)** The identity provider authenticates the operator and, for a native step-up, does not itself record the step-up in the token; the governance service verifies the challenge it started for one pending approval and signs its own attestation (§16.3); the governance service's clock and the verifier's clock agree to within the skew bound (§16.9). The behaviour of this FusionAuth tenant and release has **not been verified** (§16.8).
 - `oidc_jti` is actually checked for uniqueness by the Governance Service at issuance time, to make
   the stated replay-detection property real rather than aspirational.
 
@@ -290,25 +287,35 @@ by anything merged here.
 
 ## 15. Current status
 
-No code or protocol changes are implied by this document. **(Updated.)** §16 proposes a change to how a Gate D approval may be
-given (protocol Revision 6, §10.1); it is a proposal for owner review, is inactive until implemented, tested and enabled per request,
-and nothing in it is implemented today. This design discussion does not
+No code or protocol changes are implied by this document. **(Updated.)** §16 proposes an alternative way to give a Gate D approval; it is a non-operative design for owner review (the protocol text it would amend is a separate draft, `gate_d_rev6_step_up_design_DRAFT.md`), is not adopted, and nothing in it is implemented today. This design discussion does not
 constitute, and should not be read as, a Gate D execution authorization for any attempt, including
 `GATED3-20261016T011954Z-7dc517`.
 
-## 16. Step-up approval in place of typed-digest confirmation (proposed; protocol Revision 6)
+## 16. Step-up approval in place of typed-digest confirmation (proposed; non-operative design)
 
-**Status: proposal for owner review. Not implemented. Inactive until the governance service and verifier exist, the §16.5 tests pass,
-and the owner enables the channel for a named request.** The manual confirmation flow described in §1 remains valid and is the
-fallback at every point.
+**Status: proposal for owner review. Not implemented, not adopted, and not part of the operative Gate D protocol.** The protocol
+text it would amend is drafted separately in `gate_d_rev6_step_up_design_DRAFT.md`, which is explicitly non-operative; the operative
+protocol (`metamorphic_r4_gate_d_protocol.md`, Revision 5) is unchanged. The manual confirmation flow described in §1 remains the
+only valid channel and the fallback at every point. This section was revised after an external review of the first draft (2026-12-06);
+the FusionAuth facts below were checked against FusionAuth's published documentation on that date, not against this deployment.
 
 ### 16.1 What changes, and what does not
 Today the operator confirms by typing the exact digest, in the first person and present tense, and separately instructs execution
-(§1). This section lets a receipt, issued after a fresh FusionAuth step-up, stand in for the first two requirements:
+(§1). This section lets a receipt, issued after a fresh, action-bound step-up, stand in for the first two requirements. Three
+assertions must stay separate, and each has one owner:
+
+| Assertion | Question | Who establishes it |
+|---|---|---|
+| Identity | Who authenticated? | the identity provider (FusionAuth) |
+| Intent | What exactly did they approve? | the governance service, which binds and signs it |
+| Enforcement | May the action proceed? | Gate C and the Gate D launcher |
+
+An authenticated user is not an approval of a particular operation; the receipt is what turns the one into the other.
 - **typed digest -> system binding.** The governance service computes the digests, the approval screen shows them, the signature
-  covers them. FusionAuth proves *who*; the binding proves *what*. Neither replaces the other.
-- **first person, present tense -> authenticated, statement-bound act.** The receipt records `statement_sha256`, the digest of the
-  exact text the operator saw when approving, so a deliberate, worded confirmation is still part of the record.
+  covers them.
+- **first person, present tense -> an authenticated, statement-bound act.** The approval screen keeps the first-person wording, the
+  receipt records `statement_sha256`, and the exact statement is retained as an artifact, so a deliberate, worded confirmation stays
+  part of the record without transcription.
 - **separate instruction to execute -> unchanged.** It stays a distinct approval (§16.4).
 
 ### 16.2 Receipt additions (`governance-receipt/2`, proposed)
@@ -316,49 +323,145 @@ Adding required fields changes the wire format, so under §7 this is a new `rece
 ```jsonc
 {
   "receipt_schema": "governance-receipt/2",
-  "policy_version": "gate-d-rev6",
+  "policy_version": "gate-d-rev6",            // not adopted until the owner adopts Revision 6
+  "verification_profile": "...",               // the independent version axis of §7 is kept
   "approval_kind": "request" | "execute",
+  "attempt_id": "...",                         // explicit, immutable
+  "transaction_id": "...",                     // the pending approval this receipt completes
   "declaration_sha256": "...", "request_sha256": "...",
   "package_sha256": "...", "host": "...", "window_start": "...", "window_end": "...",
-  "statement_sha256": "...",     // digest of the exact approval text shown
+  "request_receipt_sha256": "...",             // execute only: the exact request receipt it follows
+  "statement_sha256": "...",                   // digest of the exact approval text shown; the text is retained
   "approved_by_sub": "...", "proposer_sub": "...",   // must differ
-  "auth_time": "...", "amr": ["..."],   // as reported by the identity provider
-  "step_up_max_age_s": 60,       // the bound that was enforced (value to be fixed by the owner)
+  "identity_issuer": "...",                    // the identity provider's trust domain
+  "step_up_method": "...",                     // the method actually used, as attested by the governance service
+  "step_up_verified_at": "...",                // from the governance service's own clock
+  "step_up_verifier": "governance-service",    // who verified the challenge (not the provider's claims)
+  "authentication_evidence_sha256": "...",     // digest of the sanitized evidence kept alongside
+  "idp_claims": { },                           // only what the provider actually reported (e.g. auth_time); amr only if reported
+  "step_up_max_age_s": 60,                     // the bound that was enforced (a proposed default, §16.9)
   "valid_not_before": "...", "valid_not_after": "...",   // meaningful for "execute"
-  "approval_id": "...", "oidc_jti": "...", "issued_at": "...", "kid": "..."
+  "approval_id": "...", "issued_at": "...", "kid": "..."
 }
 ```
-`/1` receipts remain verifiable under their own `policy_version`; a verifier refuses a `/1` receipt for a request that requires `/2`.
+**Provenance is explicit.** Claims the provider reported go in `idp_claims`; what the governance service itself verified goes in the
+`step_up_*` fields and is signed as the governance service's attestation. A value the provider did not report (see §16.3, `amr`) is
+never fabricated or copied into `idp_claims`. `/1` receipts remain verifiable under their own `policy_version`; a verifier refuses a
+`/1` receipt for a request that requires `/2`.
 
-### 16.3 Step-up
-The approval screen starts a fresh authentication with the identity provider (OIDC `prompt=login` and a `max_age` no larger than
-the freshness bound, with an MFA requirement), and the governance service accepts the result only if the ID token's signature
-verifies, `auth_time` is within the bound at the moment of approval, and `amr` shows a second factor. A session token, however recent,
-is not step-up. **Unverified:** whether this FusionAuth tenant can enforce the re-prompt and report `auth_time`/`amr`. If it cannot,
-the fallback is for the governance service itself to require a fresh TOTP code (SCYTHE already has TOTP) and record the method; that
-is weaker (the second factor is checked by the governance service, not the provider) and must be stated in the receipt's `amr`.
+### 16.3 Step-up: an action-bound challenge, not a second login
+**What FusionAuth documents** (checked 2026-12-06; the live tenant is unverified, §16.8):
+- Step-up is done with the Multi-Factor APIs: the application starts a challenge (`POST /api/two-factor/start`, which accepts
+  application-defined state and a code), completes it (`POST /api/two-factor/login`), and the completion response returns that state
+  and a trust token; a `twoFactorId` works once. The MFA status API with the `stepUp` action tells the application whether a challenge
+  is needed.
+- **The access token issued after a native step-up does not record it:** `authenticationType` is `PASSWORD`, `amr` is absent and
+  `auth_time` is the issuance time, so the token alone cannot distinguish a stepped-up session from a password login. FusionAuth's
+  guidance is to record the time of each completed step-up in the application's own server-side session and compare it against a
+  window the application chooses.
+- OIDC `prompt=login` and `max_age` (available since 1.60.0) can force re-authentication, but **they are not a guarantee**: the
+  parameters can be removed in the browser, so the application must inspect `auth_time` after the code exchange and reject a stale
+  token. A successful OAuth callback alone never authorizes issuing a receipt. This path proves recent authentication, not a second
+  factor.
+
+**Consequences for the design.**
+1. The governance service starts the challenge itself, for one specific pending approval, carrying that approval's `transaction_id`
+   and a challenge identifier it generated; after completion it checks that the returned state and the authenticated user match the
+   pending record before signing. The browser cannot substitute any bound value in the completion request.
+2. The service records `step_up_verified_at` from its own clock and signs the attestation; the freshness bound is measured from that
+   moment to issuance, not from when the operator started reading the screen.
+3. `amr` is never assumed. If the tenant does not report it for this flow, the receipt says the governance service attested the
+   method (`step_up_verifier`), and does not claim the provider did.
+4. Any provider response that lets the factor be skipped (a trusted device, a remembered browser, an exemption) is **insufficient**
+   for a Gate D approval; trusted-device behaviour must be switched off or proven irrelevant for this action.
+5. Method strength: a TOTP code can be phished; WebAuthn is the preferred longer-term method, and binding a WebAuthn assertion to the
+   exact transaction needs its own design.
+6. **The earlier fallback is withdrawn.** The first draft suggested the governance service require a fresh TOTP code itself, noting
+   that the repository has TOTP. The repository does contain TOTP code (`totp_gate.py`, the operator TOTP endpoints), but nothing
+   here establishes that its enrollment, verification and login enforcement meet this purpose, and it is not relied on until it has
+   its own implementation and security acceptance tests. **The fallback is the manual channel only** (§16.4 and the design draft).
 
 ### 16.4 Two receipt kinds
 A `request` receipt says the operator approved this declaration for this exact request. An `execute` receipt says the operator
-instructs execution now. They are separate approvals with separate step-ups; an `execute` receipt requires an existing, verifying
-`request` receipt for the same pair of digests, is bounded by its validity period and the declared window, and is single-use. Issuing
-either executes nothing; execution remains Gate C then the protocol's §7 sequence.
+instructs execution now. They are separate approvals with separate challenges. An `execute` receipt requires an existing, verifying
+`request` receipt and **binds it by `request_receipt_sha256`** (not only by the shared digests), is bounded by its validity period and
+the declared window, and is single-use through the ledger of §16.7. Issuing either executes nothing; execution remains Gate C then the
+protocol's §7 sequence. If a receipt fails verification, the manual channel stays available, but the failure is not converted into a
+manual authorization: the operator must give a new, independent §10 authorization.
 
-### 16.5 Negative cases the implementation must test (each must FAIL verification or issuance)
-stale `auth_time`; missing second factor in `amr`; approval from a session token with no step-up; `approved_by_sub` equal to
-`proposer_sub`; `request_sha256` or `declaration_sha256` not matching the frozen artifacts; `package_sha256`, host or window differing;
-replayed `oidc_jti` or `approval_id`; `execute` receipt expired, outside the window, or without a matching `request` receipt; a
-`request` receipt presented as `execute`; `statement_sha256` not matching the approved text; `policy_version` not accepted; unknown
-`kid`; a receipt re-used for another attempt label. The suite also needs one positive end-to-end case.
+### 16.5 Acceptance checklist (proposed; none of it has been run)
+Each item must FAIL issuance or verification unless marked positive. A harness with synthetic requests and a stub identity layer
+(no Dedirock connection, no execution capability) is the place to run them; the identity-layer items need a stub of the provider
+and, before adoption, a test against the pinned FusionAuth release.
+*Authentication boundary.* a stolen session token does not produce a receipt; a removed `prompt=login` parameter does not bypass
+freshness; a refresh token cannot satisfy a fresh challenge; a wrong issuer, audience, subject or nonce is rejected; a trusted-device
+exemption cannot bypass the approval challenge; an account or role revoked before issuance cannot approve; stale `auth_time`; an
+approval from a session with no step-up; `approved_by_sub` equal to `proposer_sub`.
+*Approval integrity.* a `request` challenge cannot authorize execution; a challenge cannot be transferred between operators; frozen
+artifacts changed during approval are rejected; a challenge state that does not match the pending record is rejected; the displayed
+statement differing from the signed statement; an unapproved MFA or recovery method; `request_sha256`, `declaration_sha256`,
+`package_sha256`, host, window or `attempt_id` not matching; `statement_sha256` not matching the retained text; `policy_version` not
+accepted; unknown `kid`; a receipt re-used for another attempt label; an `execute` receipt whose `request_receipt_sha256` does not
+match.
+*Execution enforcement.* concurrent consumption permits at most one execution claim; a process restart does not restore consumed
+authority; an expired, out-of-window or revoked `execute` receipt is refused; clock uncertainty beyond the skew bound refuses; an
+unreachable consumption ledger refuses; an invalid receipt cannot trigger an automatic manual fallback. And one positive end-to-end
+case.
 
 ### 16.6 Threat-model additions
-- **Session riding / cross-site request / script injection into the page.** Mitigated by requiring a per-approval step-up, which
-  injected script cannot complete; not mitigated against a fully compromised browser that the operator authenticates in.
-- **A token in the wrong hands.** The console currently places a session token in a query string (`/api/entities/stream?token=`),
-  which reaches access logs and can be pasted by accident. That token must never be sufficient to approve; step-up is what makes it
-  insufficient. Removing the token from URLs is a separate, advisable change.
-- **The assistant or another automated agent with the operator's session.** It cannot hold the step-up factor and cannot issue a
+- **Session riding / cross-site request / script injection into the page.** Mitigated by a per-approval challenge that injected
+  script cannot complete; not mitigated against a fully compromised browser that the operator authenticates in. Even WebAuthn does
+  not prove a human saw the correct transaction; a separate trusted approval device that displays the operation, host, attempt,
+  window and digests would, and is a possible longer-term step.
+- **A token in the wrong hands.** The console places a session token in a query string (`/api/entities/stream?token=`), which
+  reaches access logs and can be pasted by accident. That token must never be sufficient to approve; the action-bound challenge is
+  what makes it insufficient. Removing the token from URLs is a separate security change and is tracked separately.
+- **The assistant or another automated agent with the operator's session.** It cannot hold the challenge factor and cannot issue a
   receipt; the proposer and approver must also differ.
 - **Operator misled by what the screen shows.** The binding is only as good as what the approval screen displays; the displayed
-  statement is hashed into the receipt so a later review can see exactly what was approved.
-- **Clock skew.** Freshness and validity checks depend on agreeing clocks (§13).
+  statement is hashed into the receipt and retained, so a later review can see exactly what was approved.
+- **Trusted-device or skip-MFA behaviour** becoming standing authorization (§16.3, item 4).
+- **Compromise of the governance signing key.** The receipt signer must be isolated from the application that serves the approval
+  screen, with rotation and revocation (§8 trust anchors) and a published key-compromise procedure before adoption.
+- **Clock skew.** Freshness and validity checks depend on agreeing clocks (§13); see §16.9.
+
+### 16.7 Single use needs state: a durable consumption ledger
+A static offline verifier can establish a receipt's signature, artifact integrity, attestation, policy compliance and time validity.
+It cannot establish whether another verifier already consumed it, so an offline check (§9) is necessary but not sufficient for
+single-use execution authority. The `execute` receipt therefore needs a durable, atomic consumption record:
+```
+approved -> execute-authorized -> consumed -> executing -> completed | aborted | interrupted
+```
+The claim `execute-authorized -> consumed` is atomic and happens before any gate that can launch; at most one claimant succeeds. If
+the launcher crashes after consumption, the receipt **does not** become reusable; a new `execute` approval is required. An
+unreachable or inconsistent ledger refuses. This is consistent with ADR 0006: approval does not itself constitute execution.
+
+### 16.8 What the current FusionAuth deployment establishes, and what it does not
+From `deploy/fusionauth-compose.yml` and `deploy/fusionauth-bootstrap-kickstart.json` on `main` (read, not run):
+| Property | Status |
+|---|---|
+| Service bound to loopback (`127.0.0.1:9011`) | confirmed in configuration |
+| Image `fusionauth/fusionauth-app:latest` | **not pinned**; undesirable for a reproducible governance system |
+| Kickstart | provisions an API key only; no MFA, trusted-device or Gate D policy |
+| Running FusionAuth version | unverified |
+| Tenant MFA policy, trusted-device policy | unverified |
+| Licensed features (several MFA features are tier-dependent) | unverified |
+| Behaviour of the step-up flow's claims on this release | unverified |
+Once the required behaviour has been tested against one release, pin that release and, ideally, the image digest. To inspect the
+deployment read-only on the host that runs the containers (Docker is not present on the machine where this document was revised):
+`docker inspect scythe-fusionauth --format 'Configured image: {{.Config.Image}}  Image ID: {{.Image}}'`; the running version comes
+from the documented `GET /api/system/version` with an appropriately scoped API key, entered interactively and never written down.
+No part of this was run against a live tenant when this section was written.
+
+### 16.9 Proposed time bounds (defaults to start the engineering from; none adopted, the owner fixes them)
+| Bound | Proposed default | Notes |
+|---|---|---|
+| Step-up freshness | 60 s | from successful challenge completion to receipt issuance, not from when the operator began reading |
+| `execute` receipt validity | 5 min | must also cover the mandatory preflight sequence without letting an expired authorization launch a job |
+| Maximum clock skew | 5 s | fail closed outside it; name one authoritative time source |
+| `execute` receipt uses | 1 | durably and atomically consumed (§16.7) |
+
+### 16.10 Signing key and retained artifacts
+The receipt signer is isolated from the approval-screen application, with rotation and revocation controls. The exact approved
+statement, the displayed digests and the sanitized authentication evidence are retained alongside each receipt, so that
+`statement_sha256` and `authentication_evidence_sha256` refer to something that can still be read.
