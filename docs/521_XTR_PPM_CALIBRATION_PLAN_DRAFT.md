@@ -13,8 +13,12 @@ as it stands (blank carriers), and nothing in it authorizes a run. Every blank i
 3. Fill the remaining `null`s (below), run `rf_ppm_calibration` freeze, and only then plan sessions.
 
 ## Left blank on purpose (decide at freeze)
-- `gain_db`. Catalogue runs and both frozen declarations use 29.7 dB, which is a step in the sequencer's R820T2 gain table (29.0 is not
-  in that table). Whether the calibration should use the same gain is the owner's choice; it must be a table member.
+- `gain_db`. The XTR's tuner is an Elonics E4000 (confirmed with `rtl_test -t` on SN 71874552 on 2026-11-14, after this draft was first
+  written). The sequencer's gain table for the E4000 has 29.0 dB (and 24.0 and 34.0 either side) and **not** 29.7. The earlier catalogue
+  runs and frozen declarations that name 29.7 dB were checked against the R820T2 table, which the sequencer assumed for declarations
+  frozen before 2026-11-14; the antenna-on runs since then declare 29.0 dB with the E4000 family. Whether the calibration should use the
+  same gain is the owner's choice; it must be a member of the table for the tuner actually fitted (`_GAIN_TABLES_DB["E4000"]` in
+  `rf_spur_catalogue_sequencer.py`), because a gain rtl_tcp clamps is a different chain wearing the declared chain's hash.
 - `precision_ppm`: the rounding of the proposed `reference_ppm` (procedure section 7).
 - `validation.seed`.
 - Carrier rows (all fields).
