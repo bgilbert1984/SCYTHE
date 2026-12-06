@@ -26,7 +26,7 @@ Detection documents recomputed at this revision (`detect --settled`): 24 antenna
 
 ## 3. Which lines does each Admiral Way run see? (`edmonds_lines.py`)
 Results: `admiral_lines_20261206_rev5b88a673.json`. Qualified lines (observed, persistent in the run, RF-fixed) per run: **12 (327 mm rack), 16 (327 mm plate), 13 (173 mm) and 9 (538 mm)**, far fewer than at 8431 244th St SW (56, 18 and 42).
-- **Four lines are seen in all four runs:** 403.200 MHz (the instrument line; 29.7 to 33.3 dB over the floor), 446.400 and 468.992 MHz (both load present; 14 to 16.5 and 10.6 to 14.9 dB) and 454.050 MHz (14 to 23 dB, load absent). The three instrument or load-present lines barely change with length or mount.
+- **Four lines are seen in all four runs:** 403.200 MHz (the instrument line; 29.7 to 33.3 dB over the floor), 446.400 and 468.992 MHz (both load present; 14 to 16.5 and 10.6 to 14.9 dB) and 454.050 MHz (15 to 23 dB, load absent). The three instrument or load-present lines barely change with length or mount.
 - Median SNR of the lines shared by all four: 19.6 dB (173 mm), 16.4 (538 mm), 15.0 (327 mm rack) and 14.9 (327 mm plate). The pairs seen by only some runs are few (1 to 5 lines each).
 - **The 538 mm run has the lowest floor and the fewest qualified lines**, and the 327 mm plate run the most lines at a higher floor. A lower floor does not reveal more lines here; the cause is not identified.
 
