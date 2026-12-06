@@ -415,7 +415,7 @@ case.
   window and digests would, and is a possible longer-term step.
 - **A token in the wrong hands.** The console places a session token in a query string (`/api/entities/stream?token=`), which
   reaches access logs and can be pasted by accident. That token must never be sufficient to approve; the action-bound challenge is
-  what makes it insufficient. Removing the token from URLs is a separate security change and is tracked separately.
+  what makes it insufficient. Removing the token from URLs is a separate security change, tracked in issue #550.
 - **The assistant or another automated agent with the operator's session.** It cannot hold the challenge factor and cannot issue a
   receipt; the proposer and approver must also differ.
 - **Operator misled by what the screen shows.** The binding is only as good as what the approval screen displays; the displayed
