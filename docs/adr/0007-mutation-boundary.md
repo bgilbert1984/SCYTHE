@@ -157,6 +157,16 @@ Deliberately not decided here. Each can be its own ADR if it grows.
   guarantee.
 - The decision on #236's HTTP routes has somewhere to land: they are classified like tools.
 
+## Amendment: snapshot restore
+
+`HypergraphEngine.load_snapshot` re-creates graph state that was already committed through
+WriteBus and persisted by the engine. It is engine-internal, like `decay_edges`, so it runs
+inside `writebus.maintenance_scope()` and is a second documented exception to
+`strict_no_bypass`. Before this, the guard rejected every replayed node, the restore
+returned success with an empty graph, and the periodic writer then overwrote the snapshot.
+The restore remains outside WriteBus's audit and idempotency records; the snapshot file is
+the record. Scope: only `load_snapshot`, called at instance start.
+
 ## Not decided here
 
 | Decision | Issue |
