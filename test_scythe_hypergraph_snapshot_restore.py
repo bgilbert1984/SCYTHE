@@ -54,6 +54,20 @@ class SnapshotRestoreTests(unittest.TestCase):
         _populated(5).save_snapshot(self.path)
         self.assertEqual(len(json.load(open(self.path))['nodes']), 5)
 
+    def test_restore_works_under_the_writebus_kernel_guard(self):
+        from writebus import WriteBus, WriteBusKernelViolation
+        _populated(4).save_snapshot(self.path)
+        e = he.HypergraphEngine()
+        WriteBus(None, e, strict_no_bypass=True,
+                 writebus_db_path=os.path.join(self.dir, 'wb.sqlite3'))
+        with self.assertRaises(WriteBusKernelViolation):
+            e.add_node(_node(99))  # the guard is really on
+        self.assertTrue(e.load_snapshot(self.path))
+        self.assertEqual(len(e.nodes), 4)
+        self.assertEqual(e.last_snapshot_load['node_failures'], 0)
+        with self.assertRaises(WriteBusKernelViolation):
+            e.add_node(_node(98))  # and the scope did not leak
+
 
 if __name__ == '__main__':
     unittest.main()

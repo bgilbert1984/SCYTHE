@@ -1330,8 +1330,16 @@ class HypergraphEngine:
                 self.trace_enabled = False
                 node_failures = edge_failures = 0
                 first_error = None
+                # Restoring a persisted snapshot is engine-internal, like decay_edges():
+                # it re-creates state WriteBus already committed. Run it inside the
+                # sanctioned maintenance scope so strict_no_bypass does not reject
+                # every node (ADR 0007, #218).
                 try:
-                    with self._suppress_emit():
+                    from writebus import maintenance_scope
+                except ImportError:  # writebus unavailable: no guard to satisfy
+                    from contextlib import nullcontext as maintenance_scope
+                try:
+                    with maintenance_scope(), self._suppress_emit():
                         for n in nodes:
                             try:
                                 self.add_node(n)
