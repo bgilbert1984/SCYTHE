@@ -8,8 +8,14 @@ import math
 import json
 import os
 import uuid
+import logging
 from types import SimpleNamespace
 from contextlib import contextmanager
+
+_snapshot_log = logging.getLogger(__name__ + '.snapshot')
+
+# A snapshot with no nodes and no edges serializes to ~50 bytes.
+_EMPTY_SNAPSHOT_MAX_BYTES = 256
 
 
 @dataclass
@@ -1277,6 +1283,18 @@ class HypergraphEngine:
         attempt to acquire the engine lock: under sustained Eve ingestion that
         can starve the child HTTP server indefinitely.
         """
+        if not dump.get('nodes') and not dump.get('edges'):
+            # Never replace a populated snapshot with an empty graph: a failed
+            # restore leaves the engine empty, and the periodic writer would
+            # then destroy the only copy of the data.
+            try:
+                existing = os.path.getsize(path)
+            except OSError:
+                existing = 0
+            if existing > _EMPTY_SNAPSHOT_MAX_BYTES:
+                _snapshot_log.warning(
+                    'refusing to overwrite %s (%d bytes) with an empty graph snapshot', path, existing)
+                return
         tmp = f"{path}.tmp"
         ddir = os.path.dirname(path) or '.'
         os.makedirs(ddir, exist_ok=True)
@@ -1310,20 +1328,37 @@ class HypergraphEngine:
                 # Suppress events during snapshot replay to prevent echo storms
                 prev_trace_enabled = self.trace_enabled
                 self.trace_enabled = False
+                node_failures = edge_failures = 0
+                first_error = None
                 try:
                     with self._suppress_emit():
                         for n in nodes:
                             try:
                                 self.add_node(n)
-                            except Exception:
+                            except Exception as exc:
+                                node_failures += 1
+                                first_error = first_error or exc
                                 continue
                         for e in edges:
                             try:
                                 self.add_edge(e)
-                            except Exception:
+                            except Exception as exc:
+                                edge_failures += 1
+                                first_error = first_error or exc
                                 continue
                 finally:
                     self.trace_enabled = prev_trace_enabled
+                self.last_snapshot_load = {
+                    'path': path, 'nodes_in_file': len(nodes), 'edges_in_file': len(edges),
+                    'nodes_loaded': len(self.nodes), 'edges_loaded': len(self.edges),
+                    'node_failures': node_failures, 'edge_failures': edge_failures,
+                }
+                if node_failures or edge_failures:
+                    _snapshot_log.error(
+                        'snapshot restore from %s dropped %d/%d nodes and %d/%d edges; first error: %r',
+                        path, node_failures, len(nodes), edge_failures, len(edges), first_error)
+                if (nodes or edges) and not self.nodes and not self.edges:
+                    return False
                 if trace_id:
                     self.trace_id = trace_id
                 max_span = 0
