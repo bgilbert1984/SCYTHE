@@ -4438,6 +4438,9 @@ if FLASK_AVAILABLE:
                     loaded = engine.load_snapshot(spath) if os.path.isfile(spath) else False
                     if loaded:
                         logger.info(f'HypergraphEngine snapshot loaded from {spath}')
+                    elif os.path.isfile(spath):
+                        logger.error(f'HypergraphEngine snapshot at {spath} exists but restored nothing; '
+                                     f'it is left on disk untouched (see hypergraph_engine.snapshot log)')
                     else:
                         logger.info('HypergraphEngine: no snapshot to load (fresh instance)')
                 except Exception as exc:
