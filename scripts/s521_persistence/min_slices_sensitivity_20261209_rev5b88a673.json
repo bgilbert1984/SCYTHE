@@ -1,0 +1,79 @@
+{
+ "min_slices": {
+  "15": {
+   "distinct_rf_fixed": 462,
+   "class_counts": {
+    "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 17,
+    "SINGLE_RUN": 331,
+    "SITE_LOCAL_PERSISTENT": 49,
+    "MULTI_SITE_PARTIAL": 64,
+    "CONSISTENT_WITH_INTERNAL_MIXING": 1
+   },
+   "visits_used": 4311,
+   "visits_excluded": 297,
+   "matched_with_30": 453,
+   "only_in_this": 9,
+   "only_in_30": 4,
+   "only_in_this_classes": {
+    "SINGLE_RUN": 8,
+    "MULTI_SITE_PARTIAL": 1
+   },
+   "only_in_30_classes": {
+    "MULTI_SITE_PARTIAL": 1,
+    "SINGLE_RUN": 3
+   },
+   "same_class_as_30": 446,
+   "class_transitions_this_to_30": {
+    "MULTI_SITE_PARTIAL -> SINGLE_RUN": 4,
+    "SINGLE_RUN -> MULTI_SITE_PARTIAL": 2,
+    "SITE_LOCAL_PERSISTENT -> MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 1
+   }
+  },
+  "30": {
+   "distinct_rf_fixed": 457,
+   "class_counts": {
+    "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 18,
+    "SINGLE_RUN": 328,
+    "SITE_LOCAL_PERSISTENT": 48,
+    "MULTI_SITE_PARTIAL": 62,
+    "CONSISTENT_WITH_INTERNAL_MIXING": 1
+   },
+   "visits_used": 4238,
+   "visits_excluded": 370
+  },
+  "60": {
+   "distinct_rf_fixed": 393,
+   "class_counts": {
+    "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 17,
+    "SITE_LOCAL_PERSISTENT": 53,
+    "SINGLE_RUN": 281,
+    "CONSISTENT_WITH_INTERNAL_MIXING": 1,
+    "MULTI_SITE_PARTIAL": 41
+   },
+   "visits_used": 3863,
+   "visits_excluded": 745,
+   "matched_with_30": 383,
+   "only_in_this": 10,
+   "only_in_30": 74,
+   "only_in_this_classes": {
+    "SINGLE_RUN": 6,
+    "MULTI_SITE_PARTIAL": 4
+   },
+   "only_in_30_classes": {
+    "SINGLE_RUN": 69,
+    "MULTI_SITE_PARTIAL": 5
+   },
+   "same_class_as_30": 353,
+   "class_transitions_this_to_30": {
+    "SINGLE_RUN -> MULTI_SITE_PARTIAL": 14,
+    "SITE_LOCAL_PERSISTENT -> MULTI_SITE_PARTIAL": 4,
+    "SINGLE_RUN -> SITE_LOCAL_PERSISTENT": 3,
+    "SITE_LOCAL_PERSISTENT -> MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 3,
+    "SITE_LOCAL_PERSISTENT -> SINGLE_RUN": 2,
+    "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR -> MULTI_SITE_PARTIAL": 2,
+    "SINGLE_RUN -> MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 1,
+    "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR -> SITE_LOCAL_PERSISTENT": 1
+   }
+  }
+ }
+}

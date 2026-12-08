@@ -1,0 +1,135 @@
+[
+ {
+  "freq_mhz": 407.855,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261126_hwy99",
+  "site": "hwy99",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 4,
+   "detecting_visits": 0,
+   "persistence": 0.0
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 4,
+   "detecting_visits": 1,
+   "persistence": 0.25
+  }
+ },
+ {
+  "freq_mhz": 410.618,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261118_mukilteo_12426",
+  "site": "muk12426",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 6,
+   "detecting_visits": 1,
+   "persistence": 0.167
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 5,
+   "detecting_visits": 1,
+   "persistence": 0.2
+  }
+ },
+ {
+  "freq_mhz": 430.074,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261117_mukilteo",
+  "site": "muk12502",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 5,
+   "detecting_visits": 0,
+   "persistence": 0.0
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 5,
+   "detecting_visits": 1,
+   "persistence": 0.2
+  }
+ },
+ {
+  "freq_mhz": 442.486,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261202_muk11817",
+  "site": "muk11817",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 9,
+   "detecting_visits": 1,
+   "persistence": 0.111
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 9,
+   "detecting_visits": 3,
+   "persistence": 0.333
+  }
+ },
+ {
+  "freq_mhz": 445.3635,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_SITE_PARTIAL",
+  "run": "run_20261128_lynn4323",
+  "site": "lynn4323",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 8,
+   "detecting_visits": 1,
+   "persistence": 0.125
+  },
+  "settled": {
+   "state": "DETECTING",
+   "covering_visits": 6,
+   "detecting_visits": 4,
+   "persistence": 0.667
+  }
+ },
+ {
+  "freq_mhz": 445.7685,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261128_lynn4323",
+  "site": "lynn4323",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 8,
+   "detecting_visits": 1,
+   "persistence": 0.125
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 6,
+   "detecting_visits": 3,
+   "persistence": 0.5
+  }
+ },
+ {
+  "freq_mhz": 450.002,
+  "whole_class": "SITE_LOCAL_PERSISTENT",
+  "settled_class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+  "run": "run_20261122_harbourpointe_r2",
+  "site": "harbourpointe",
+  "whole": {
+   "state": "QUIET",
+   "covering_visits": 10,
+   "detecting_visits": 1,
+   "persistence": 0.1
+  },
+  "settled": {
+   "state": "INTERMEDIATE",
+   "covering_visits": 10,
+   "detecting_visits": 3,
+   "persistence": 0.3
+  }
+ }
+]
