@@ -1,7 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { buildBundle } = require('./build_session_bundle.js');
+const { pathToFileURL } = require('url');
+const { buildBundle, CITY_PROJECTION } = require('./build_session_bundle.js');
 
 const snap = {
   nodes: [1, 2, 3].map(i => ({ id: `host:10.0.0.${i}`, kind: 'network_host', labels: {}, metadata: {} })),
@@ -36,4 +37,20 @@ test('same snapshot and seed give the same layout; a different seed does not', (
 test('kinds missing from the page colour map get a colour', () => {
   const d = embedded(buildBundle({ snapshot: snap, sessionId: 'u', ...libs }).html);
   assert.ok(d.kindColors.network_host && d.kindColors.network_flow);
+});
+
+test('--city-context adds INFERRED city nodes and membership edges, and leaves hosts without geo alone', async () => {
+  const { projectCityContext } = await import(pathToFileURL(CITY_PROJECTION).href);
+  const geo = { city: 'Seattle', region: 'Washington', country: 'United States', latitude: 47.6, longitude: -122.3 };
+  const withGeo = { nodes: snap.nodes.map((n, i) => (i < 2 ? { ...n, enrichment: { geo } } : n)), edges: snap.edges };
+  const r = buildBundle({ snapshot: withGeo, sessionId: 'u', ...libs,
+    projectCityContext: g => projectCityContext(g, { cityLimit: 24, membershipLimit: 100 }) });
+  const d = embedded(r.html);
+  const cities = d.nodes.filter(n => n.kind === 'geographic_city_context');
+  assert.strictEqual(cities.length, 1);
+  assert.strictEqual(cities[0].evidenceClass, 'INFERRED');
+  assert.strictEqual(cities[0].labels.host_count, '2');
+  assert.strictEqual(d.edges.filter(e => e.kind === 'geoip_city_membership').length, 2);
+  assert.strictEqual(d.nodes.length, 4);
+  assert.ok(d.kindColors.geographic_city_context);
 });
