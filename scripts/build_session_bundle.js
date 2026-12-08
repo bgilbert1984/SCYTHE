@@ -9,15 +9,22 @@
  * run time and runs them in a vm sandbox, so the output tracks the page's own builder.
  *
  *   node scripts/build_session_bundle.js SNAPSHOT.json OUT.html \
- *        --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]
+ *        --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N] \
+ *        [--city-context [LIMIT]]
  *
  * The page inlines three@0.125.2 and its examples/js OrbitControls (UMD); pass those files.
  * Layout is seeded (default 1234567) so the same snapshot builds the same picture; the page
- * itself uses Math.random. Kinds absent from the page's colour map get DEFAULT_KIND_COLORS.
+ * itself uses Math.random. --city-context adds the demo page's display-only INFERRED GeoIP
+ * city nodes (scythe-web/cityContextProjection.js) for hosts whose nodes carry
+ * enrichment.geo; produce that with scripts/enrich_snapshot_geo.py. City nodes are
+ * estimates, never device locations. Kinds absent from the page's colour map get DEFAULT_KIND_COLORS.
  */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { pathToFileURL } = require('url');
+
+const CITY_PROJECTION = path.join(__dirname, '..', 'scythe-web', 'cityContextProjection.js');
 
 const PAGE = path.join(__dirname, '..', 'command-ops-visualization.html');
 const START_MARK = '// Pre-compute force-directed 3D positions for bundle export.';
@@ -26,6 +33,7 @@ const END_FN = 'function renderSession3DGraph(';
 const DEFAULT_KIND_COLORS = {
   network_host: '#2ecc71', network_multicast_group: '#9b59b6', recon_entity: '#f39c12',
   network_unspecified_address: '#636e72', network_flow: '#74b9ff',
+  geographic_city_context: '#5de1c5', geoip_city_membership: '#2d6f63',
 };
 
 function extractBuilderSource(html) {
@@ -44,8 +52,10 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml }) {
-  const nodes = snapshot.nodes || [], edges = snapshot.edges || [];
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext }) {
+  let graph = { nodes: snapshot.nodes || [], edges: snapshot.edges || [] };
+  if (projectCityContext) graph = projectCityContext(graph);
+  const nodes = graph.nodes, edges = graph.edges;
   const math = Object.create(Math);
   math.random = seededRandom(seed);
   const ctx = { console, Math: math, JSON, Date,
@@ -62,16 +72,24 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
     nodes: nodes.length, edges: edges.length };
 }
 
-function main(argv) {
+async function main(argv) {
   const pos = [], opt = {};
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else pos.push(argv[i]);
+    if (argv[i] === '--city-context') {
+      opt['city-context'] = /^\d+$/.test(argv[i + 1] || '') ? argv[++i] : '24';
+    } else if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else pos.push(argv[i]);
   }
   if (pos.length !== 2 || !opt.three || !opt.orbit) {
     console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]');
     return 2;
   }
-  const r = buildBundle({
+  let projectCityContext;
+  if (opt['city-context']) {
+    const { projectCityContext: project } = await import(pathToFileURL(CITY_PROJECTION).href);
+    const cityLimit = Number(opt['city-context']);
+    projectCityContext = graph => project(graph, { cityLimit, membershipLimit: 5000 });
+  }
+  const r = buildBundle({ projectCityContext,
     snapshot: JSON.parse(fs.readFileSync(pos[0], 'utf8')),
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
@@ -82,5 +100,5 @@ function main(argv) {
   return 0;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { buildBundle, extractBuilderSource, DEFAULT_KIND_COLORS };
+if (require.main === module) main(process.argv.slice(2)).then(code => process.exit(code));
+module.exports = { buildBundle, CITY_PROJECTION, extractBuilderSource, DEFAULT_KIND_COLORS };
