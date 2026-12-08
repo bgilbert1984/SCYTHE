@@ -1,0 +1,42 @@
+{
+ "whole_count": 298,
+ "settled_count": 457,
+ "matched": 288,
+ "only_whole": 10,
+ "only_settled": 169,
+ "same_class": 251,
+ "class_transitions_whole_to_settled": {
+  "SINGLE_RUN -> MULTI_SITE_PARTIAL": 13,
+  "SITE_LOCAL_PERSISTENT -> MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 6,
+  "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR -> MULTI_SITE_PARTIAL": 5,
+  "SINGLE_RUN -> SITE_LOCAL_PERSISTENT": 5,
+  "SINGLE_RUN -> MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 3,
+  "MULTI_SITE_PARTIAL -> SINGLE_RUN": 3,
+  "SITE_LOCAL_PERSISTENT -> MULTI_SITE_PARTIAL": 1,
+  "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR -> SITE_LOCAL_PERSISTENT": 1
+ },
+ "snr_gain_db_median": 2.0,
+ "snr_gain_db_p10_p90": [
+  0.9000000000000021,
+  3.1999999999999993
+ ],
+ "only_whole_classes": {
+  "SINGLE_RUN": 10
+ },
+ "only_settled_classes": {
+  "SINGLE_RUN": 154,
+  "MULTI_SITE_PARTIAL": 10,
+  "SITE_LOCAL_PERSISTENT": 2,
+  "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR": 3
+ },
+ "only_whole_freqs_mhz": [],
+ "persistent_lost": [
+  407.855,
+  410.618,
+  430.074,
+  442.486,
+  445.3635,
+  445.7685,
+  450.002
+ ]
+}
