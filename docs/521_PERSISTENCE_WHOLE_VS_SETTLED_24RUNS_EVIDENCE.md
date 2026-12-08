@@ -32,4 +32,4 @@ Matching: 288 lines are in both, 10 only in the whole-window results (all single
 - The settled part is more sensitive, as the transient note predicted, and the size is consistent with the 1.3-4.3 dB estimate.
 - Most of the 169 extra lines are single-run. They are weak short lines that whole-window averaging hid; each is one run and is not evidence of a persistent signal.
 - The persistent classes (site-local persistent, multi-site partial) are of similar size apart from reclassification, and the settled results contain the whole-window persistent lines except the reclassifications above.
-- Not tested: why the start of a window is not steady state (tuner/PLL settling against rtl_tcp/USB buffering), and whether the 71+ windows excluded in settled mode (settled part under 0.6 s) bias the comparison; the whole-window pass keeps them.
+- Not tested: why the start of a window is not steady state (tuner/PLL settling against rtl_tcp/USB buffering), and whether the windows excluded in settled mode (settled part under 0.6 s) bias the comparison; the whole-window pass keeps them.
