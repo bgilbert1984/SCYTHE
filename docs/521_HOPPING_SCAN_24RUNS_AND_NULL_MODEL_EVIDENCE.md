@@ -15,7 +15,7 @@ Files (`scripts/s521_persistence/`): `line_dynamics_scan_20261209_rev5b88a673.js
 | strict test (isolated events, distinct frequencies) | **24 (0.57%)** | **0** |
 
 - The previous scan (17 runs, `docs/521_LINE_DYNAMICS_17RUNS_EVIDENCE.md`) had 20 strict chains; the seven new runs (Edmonds 8431 and Admiral Way) add four, all wide-span: Admiral Way 327 mm (2) and Edmonds 538 mm (2).
-- By run: 12502 Mukilteo Speedway 11-17 (7), Highway 99 11-26 (5), 19200 44th Ave W (3), and 1 to 2 each at 8 other runs.
+- By run: 12502 Mukilteo Speedway 11-17 (7), Highway 99 11-26 (5), 19200 44th Ave W (3), and 1 to 2 each at seven other runs.
 - Eight of the 24 span under 60 kHz (8.6 to 59.2 kHz); 16 span 60 kHz or more.
 - 430.08 MHz stays the one recurring frequency, in the same two windows (a 4-dwell chain at 430.073 to 430.089 MHz on 2026-11-17, position 21, and a 3-dwell chain at 430.075 to 430.084 MHz on 2026-11-18, position 185). None of the seven new runs has a chain near it.
 - The two load-fitted loose chains are `edmonds8431_load_20261205` position 59 and `lynn19401_load_20261201` position 55.
