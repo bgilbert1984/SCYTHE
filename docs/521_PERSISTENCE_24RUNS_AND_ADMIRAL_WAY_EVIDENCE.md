@@ -38,7 +38,7 @@ Paired by visit (51 visits): the 173 mm window is above the 538 mm window in 98%
 
 ## What this means
 - **Persistence:** the Admiral Way runs add little that a venue-day does not already count: 129 run-level persistent lines become 73 at the venue-day level, and the lines they add are mostly the multi-site ones that pair them with 11817 (415.488, 444.416, 427.904 MHz), which strengthen the earlier receiver-side candidates.
-- **Admiral Way:** the 538 mm run reads about 1.4 to 2.4 dB less excess than the other three, but sees no more lines; the lines are not the cause of the difference in pass rate. The four runs are in time order (327 mm rack, 327 mm plate, 173 mm, 538 mm) and their excess falls in that order, so length and time are still not separated; a second 173 mm run after the 538 mm one would separate them. The partial baseline covers 401 to 417 MHz only.
+- **Admiral Way:** the 538 mm run reads about 1.4 to 2.5 dB less excess than the other three, but sees no more lines; the lines are not the cause of the difference in pass rate. The four runs are in time order (327 mm rack, 327 mm plate, 173 mm, 538 mm) and their excess falls in that order, so length and time are still not separated; a second 173 mm run after the 538 mm one would separate them. The partial baseline covers 401 to 417 MHz only.
 
 ## Limits
 - The venue-day rule treats runs of one venue and day as one observation whatever the antenna; the run-level numbers are shown next to it and replace nothing.
