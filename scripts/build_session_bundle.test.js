@@ -54,3 +54,44 @@ test('--city-context adds INFERRED city nodes and membership edges, and leaves h
   assert.strictEqual(d.nodes.length, 4);
   assert.ok(d.kindColors.geographic_city_context);
 });
+
+test('the edge table and header read snapshot edges by their members (nodes), not by src/dst', () => {
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(r.html.includes('>host:10.0.0.1<') && r.html.includes('>host:10.0.0.3<'));        // table cells are no longer blank
+  assert.ok(r.html.includes('Array.isArray(x.nodes) ? x.nodes : x.members'));                   // header hyperedge count
+});
+
+test('stats separate flows from derived city relationships and the manifest reports the limits', async () => {
+  const { projectCityContext } = await import(pathToFileURL(CITY_PROJECTION).href);
+  const geo = { city: 'Seattle', region: 'Washington', country: 'United States', latitude: 47.6, longitude: -122.3 };
+  const withGeo = { nodes: snap.nodes.map(n => ({ ...n, enrichment: { geo } })), edges: snap.edges };
+  const r = buildBundle({ snapshot: withGeo, sessionId: 'u', ...libs, cityContext: { cityLimit: 24, membershipLimit: 77 },
+    projectCityContext: g => projectCityContext(g, { cityLimit: 24, membershipLimit: 77 }) });
+  const d = embedded(r.html);
+  assert.strictEqual(d.stats.edge_count, 5);                       // 2 flows + 3 membership edges
+  assert.strictEqual(d.stats.flow_count, 2);
+  assert.strictEqual(d.stats.total_flows, 2);
+  assert.strictEqual(d.stats.derived_relationship_count, 3);
+  assert.deepStrictEqual(r.manifest.derivedContext, { kind: 'INFERRED_GEOIP_CITY_CONTEXT', cityLimit: 24, membershipLimit: 77, cityNodes: 1, membershipEdges: 3 });
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
+});
+
+test('edges that cannot be drawn are omitted and reported, not silently dropped', () => {
+  const messy = { nodes: snap.nodes, edges: [...snap.edges, { id: 'flow:ghost', kind: 'network_flow', nodes: ['host:10.0.0.1', 'host:9.9.9.9'] },
+    { id: 'flow:src', kind: 'network_flow', src: 'host:10.0.0.1', dst: 'host:10.0.0.3' }] };
+  const r = buildBundle({ snapshot: messy, sessionId: 'u', ...libs });
+  assert.deepStrictEqual(r.omittedEdges, [{ id: 'flow:ghost', reason: 'member_not_in_graph' }]);
+  assert.strictEqual(embedded(r.html).edges.length, 3);              // the src/dst edge was kept, with canonical members
+  assert.deepStrictEqual(embedded(r.html).edges[2].nodes, ['host:10.0.0.1', 'host:10.0.0.3']);
+  assert.strictEqual(r.manifest.omittedEdges.count, 1);
+});
+
+test('the inspector record is embedded per node, unclassified stays unclassified, and the tooltip is the shared one', () => {
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs, tooltip: n => 'T:' + n.id });
+  const d = embedded(r.html);
+  const a = d.nodes.find(n => n.id === 'host:10.0.0.2');
+  assert.strictEqual(a.__inspect.evidence, null);
+  assert.strictEqual(a.__inspect.degree, 2);
+  assert.strictEqual(a.__inspect.tooltip, 'T:host:10.0.0.2');
+  assert.ok(r.html.includes("ins.evidence || 'UNCLASSIFIED (none in snapshot)'"));
+});

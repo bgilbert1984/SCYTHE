@@ -30859,6 +30859,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Packages the live Three.js renderer + embedded graph JSON
     // into a self-contained HTML file for offline forensic review.
     // ============================================================
+    // Canonical membership of an edge: the renderer, the edge table and the header counts must all read it the same way.
+    function _bundleEdgeMembers(e) {
+        if (!e) return [];
+        var raw = Array.isArray(e.nodes) ? e.nodes : Array.isArray(e.members) ? e.members
+            : [e.src != null ? e.src : e.source, e.dst != null ? e.dst : e.target];
+        return raw.filter(function(x) { return typeof x === 'string' && x; });
+    }
+
     function _buildSessionGraphBundle(sessionId, nodes, edges, kindColors, stats, threeJs, orbitJs) {
         const ts = new Date().toISOString();
         const safeId = (sessionId || 'unknown').slice(0, 64);
@@ -30959,8 +30967,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('\n');
 
         const edgeRows = edges.map(e => {
-            const src = _esc(String(e.src || e.source || '').slice(0, 26));
-            const dst = _esc(String(e.dst || e.target || '').slice(0, 26));
+            const mem = _bundleEdgeMembers(e);
+            const src = _esc(String(mem[0] || '').slice(0, 26));
+            const dst = _esc(String(mem.length > 2 ? (mem[mem.length - 1] + ' (+' + (mem.length - 2) + ' more)') : (mem[1] || '')).slice(0, 34));
             return `<tr>
   <td style="color:#4a9eff;">${_esc(e.kind || '')}</td>
   <td style="color:#888;font-size:10px;">${src}</td>
@@ -30982,6 +30991,8 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #hdr h1{font-size:13px;color:#4a9eff;font-weight:600;white-space:nowrap}
 #hdr .meta{font-size:10px;color:#555}
 #hdr .stats{font-size:11px;color:#aaa;margin-left:auto}
+#hdr .integrity{font-size:11px;margin-left:10px;color:#888}
+pre.ins{white-space:pre-wrap;font-size:10px;color:#9fb3c8;margin:6px 0 0;padding:6px;border:1px solid #223;border-radius:3px;max-height:220px;overflow:auto}
 #sel-panel{display:none;position:fixed;top:56px;right:12px;width:220px;background:rgba(5,5,25,0.97);border:1px solid #1a4a6a;border-radius:6px;padding:10px;font-size:11px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
 #sel-panel h2{font-size:11px;color:#4a9eff;margin-bottom:6px}
 #sel-panel .row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #1a2a3a}
@@ -31162,6 +31173,13 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     });
     rows += '<div class="row"><span class="key">id</span><span class="val" title="' + he(n.id) + '">' + he(n.id.slice(0,24)) + '</span></div>';
     if (n.threat != null) rows += '<div class="row"><span class="key">threat</span><span class="val">' + (+n.threat).toFixed(3) + '</span></div>';
+    var ins = n.__inspect;
+    if (ins) {
+      rows += '<div class="row"><span class="key">evidence</span><span class="val">' + he(ins.evidence || 'UNCLASSIFIED (none in snapshot)') + '</span></div>';
+      rows += '<div class="row"><span class="key">neighbours</span><span class="val">' + he(ins.degree + ' direct · ' + (ins.hop2 == null ? '—' : ins.hop2) + ' 2nd · ' + (ins.hop3 == null ? '—' : ins.hop3) + ' 3rd (observed links only)') + '</span></div>';
+      if (ins.tooltip) rows += '<pre class="ins">' + he(ins.tooltip) + '</pre>';
+      rows += '<div class="row"><span class="key">scope</span><span class="val">offline snapshot · no active interrogation</span></div>';
+    }
     document.getElementById('sel-rows').innerHTML = rows || '<span style="color:#555">no labels</span>';
     panel.style.display = 'block';
     if (origin === 'graph') switchTab('nodes');
@@ -31419,10 +31437,12 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     }
     var stats = GDATA.stats || {};
     var n = GDATA.nodes.length, e = GDATA.edges.length;
-    var he = GDATA.edges.filter(function(x) { return x.members && x.members.length > 2; }).length;
+    var he = GDATA.edges.filter(function(x) { var m = Array.isArray(x.nodes) ? x.nodes : x.members; return m && m.length > 2; }).length;
+    var flows = stats.flow_count != null ? stats.flow_count : stats.total_flows;
     document.getElementById('hdr-stats').textContent =
       n + ' nodes · ' + e + ' edges' + (he ? ' · ' + he + ' hyperedges' : '') +
-      (stats.total_flows != null ? ' · ' + stats.total_flows + ' flows' : '');
+      (flows != null ? ' · ' + flows + ' flows' : '') +
+      (stats.derived_node_count ? ' · ' + stats.derived_node_count + ' inferred context nodes' : '');
   }
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') {

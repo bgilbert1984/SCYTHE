@@ -23,8 +23,11 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
+const bm = require('./bundle_manifest.js');
 
 const CITY_PROJECTION = path.join(__dirname, '..', 'scythe-web', 'cityContextProjection.js');
+const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
+const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
 
 const PAGE = path.join(__dirname, '..', 'command-ops-visualization.html');
 const START_MARK = '// Pre-compute force-directed 3D positions for bundle export.';
@@ -52,10 +55,12 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext }) {
-  let graph = { nodes: snapshot.nodes || [], edges: snapshot.edges || [] };
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, exportedAt }) {
+  const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
+  let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
-  const nodes = graph.nodes, edges = graph.edges;
+  const nodes = graph.nodes;
+  const { edges, omitted } = bm.normalizeEdges(nodes, graph.edges);      // one membership reading; omitted edges are reported
   const math = Object.create(Math);
   math.random = seededRandom(seed);
   const ctx = { console, Math: math, JSON, Date,
@@ -64,12 +69,18 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   vm.runInContext(extractBuilderSource(pageHtml || fs.readFileSync(PAGE, 'utf8')) +
     '\n;this.pre=_precomputeGraphPositions;this.build=_buildSessionGraphBundle;', ctx);
   const pos = ctx.pre(nodes, edges);
-  const withPos = nodes.map(n => (pos[n.id] ? { ...n, __pos: pos[n.id] } : n));
-  const kinds = {};
-  for (const x of nodes.concat(edges)) kinds[x.kind || 'unknown'] = (kinds[x.kind || 'unknown'] || 0) + 1;
-  const stats = { kinds, node_count: nodes.length, edge_count: edges.length, total_flows: edges.length };
-  return { html: ctx.build(sessionId, withPos, edges, DEFAULT_KIND_COLORS, stats, threeJs, orbitJs),
-    nodes: nodes.length, edges: edges.length };
+  const hood = bm.neighborhoods(nodes, edges);
+  const withPos = nodes.map(n => {
+    const x = pos[n.id] ? { ...n, __pos: pos[n.id] } : { ...n };
+    x.__inspect = bm.inspectorRecord(n, hood.get(n.id), tooltip);
+    return x;
+  });
+  const stats = bm.graphStats(nodes, edges);
+  const built = ctx.build(sessionId, withPos, edges, DEFAULT_KIND_COLORS, stats, threeJs, orbitJs);
+  const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
+    stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
+  const out = bm.embedManifest(built, manifest);
+  return { html: out.html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
 
 async function main(argv) {
@@ -79,24 +90,35 @@ async function main(argv) {
       opt['city-context'] = /^\d+$/.test(argv[i + 1] || '') ? argv[++i] : '24';
     } else if (argv[i].startsWith('--')) opt[argv[i].slice(2)] = argv[++i]; else pos.push(argv[i]);
   }
+  if (opt.verify) {
+    const v = bm.verifyBundleHtml(fs.readFileSync(opt.verify, 'utf8'));
+    for (const c of v.checks) console.log(`${c.ok ? 'PASS' : 'FAIL'}  ${c.name}${c.detail ? '  (' + c.detail + ')' : ''}`);
+    console.log(v.ok ? 'bundle verified' : 'bundle FAILED verification');
+    return v.ok ? 0 : 1;
+  }
   if (pos.length !== 2 || !opt.three || !opt.orbit) {
-    console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]');
+    console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]\n' +
+      '                                [--city-context [LIMIT]] [--city-membership-limit N]   |   build_session_bundle.js --verify BUNDLE.html');
     return 2;
   }
-  let projectCityContext;
+  let projectCityContext, cityContext;
   if (opt['city-context']) {
     const { projectCityContext: project } = await import(pathToFileURL(CITY_PROJECTION).href);
     const cityLimit = Number(opt['city-context']);
-    projectCityContext = graph => project(graph, { cityLimit, membershipLimit: 5000 });
+    const membershipLimit = opt['city-membership-limit'] ? Number(opt['city-membership-limit']) : 5000;   // disclosed in the manifest
+    cityContext = { cityLimit, membershipLimit };
+    projectCityContext = graph => project(graph, { cityLimit, membershipLimit });
   }
-  const r = buildBundle({ projectCityContext,
+  const { graphEntityTooltip } = await import(pathToFileURL(ENTITY_TOOLTIP).href);                          // the shared inspector text
+  const r = buildBundle({ projectCityContext, cityContext, tooltip: graphEntityTooltip,
     snapshot: JSON.parse(fs.readFileSync(pos[0], 'utf8')),
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
     seed: opt.seed ? Number(opt.seed) : undefined,
   });
   fs.writeFileSync(pos[1], r.html);
-  console.log(`wrote ${pos[1]}: ${r.nodes} nodes, ${r.edges} edges, ${r.html.length} bytes`);
+  console.log(`wrote ${pos[1]}: ${r.nodes} nodes, ${r.edges} edges, ${r.html.length} bytes` +
+    (r.omittedEdges.length ? `; ${r.omittedEdges.length} edges omitted (missing or unknown members)` : ''));
   return 0;
 }
 
