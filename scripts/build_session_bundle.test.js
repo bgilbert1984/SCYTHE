@@ -95,3 +95,35 @@ test('the inspector record is embedded per node, unclassified stays unclassified
   assert.strictEqual(a.__inspect.tooltip, 'T:host:10.0.0.2');
   assert.ok(r.html.includes("ins.evidence || 'UNCLASSIFIED (none in snapshot)'"));
 });
+
+test('slice 2: styler records are embedded per edge/node, the visuals library is embedded, and the renderer is patched to use them', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
+  const d = embedded(r.html);
+  assert.ok(d.edges.every(e => e.__style && e.__style.layer === 'unclassified'));
+  assert.ok(d.nodes.every(n => n.__nstyle && n.__nstyle.shape === 'dodecahedron'));
+  assert.ok(r.html.includes('id="g-visuals"') && r.html.includes('buildEdgeBuffers'));
+  for (const frag of ['kind: e.kind, es: e.__style || null', 'window._bundleNodeGeometry ?', '(n.__nstyle && n.__nstyle.factor)',
+    'window._bundleRebuildEdges()', 'window._graphLinkRanges'])
+    assert.ok(r.html.includes(frag), 'renderer/page patch missing: ' + frag);
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);          // the integrity digest still holds
+});
+
+test('slice 2: presentation records are not part of the hashed snapshot and the input snapshot is untouched', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const before = JSON.stringify(snap);
+  const a = buildBundle({ snapshot: snap, sessionId: 'u', exportedAt: 'T', ...libs });
+  const b = buildBundle({ snapshot: snap, sessionId: 'u', exportedAt: 'T', styler, ...libs });
+  assert.strictEqual(JSON.stringify(snap), before);
+  assert.strictEqual(a.manifest.snapshot.sha256, b.manifest.snapshot.sha256);
+});
+
+test('without a styler (older callers) no visuals library is embedded and the bundle still builds and verifies', () => {
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(!r.html.includes('id="g-visuals"'));
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
+});

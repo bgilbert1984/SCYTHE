@@ -30901,10 +30901,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 'if (hoveredMesh) { hoveredMesh.material.emissive.copy(hoveredMesh.material.color).multiplyScalar(0.35); hoveredMesh = null; }',
                 'if (hoveredMesh) { var _gE=hoveredMesh.userData._gradientEmissive; (_gE!==undefined)?hoveredMesh.material.emissive.setHex(_gE):hoveredMesh.material.emissive.copy(hoveredMesh.material.color).multiplyScalar(0.35); hoveredMesh = null; }'
             )
+            // Slice 2: carry the per-edge presentation record into the renderer's link/hyperedge objects
+            .replace(
+                'links.push({ source: nodeMap[ns[0]], target: nodeMap[ns[1]], kind: e.kind });',
+                'links.push({ source: nodeMap[ns[0]], target: nodeMap[ns[1]], kind: e.kind, es: e.__style || null });'
+            )
+            .replace(
+                'hyperedges.push({ members: ns.map(nid => nodeMap[nid]), kind: e.kind });',
+                'hyperedges.push({ members: ns.map(nid => nodeMap[nid]), kind: e.kind, es: e.__style || null });'
+            )
+            .replace(
+                'const colorHex = kindColors[he.kind] || \'#00cec9\';',
+                'const colorHex = (he.es && he.es.color) || kindColors[he.kind] || \'#00cec9\';'
+            )
+            // Node geometry = evidence class, node size = bounded recorded activity (both from the embedded record; absent in older bundles)
+            .replace(
+                'const geometry = new THREE.SphereGeometry(isSelected ? r * 1.5 : r, 16, 12);',
+                'const geometry = window._bundleNodeGeometry ? window._bundleNodeGeometry(n, isSelected ? r * 1.5 : r) : new THREE.SphereGeometry(isSelected ? r * 1.5 : r, 16, 12);'
+            )
+            .replace(
+                'const r = kindSizes[kind] || 2;',
+                'const r = (kindSizes[kind] || 2) * ((n.__nstyle && n.__nstyle.factor) || 1);'
+            )
             // Store edge geometry + links + base colors for dynamic gradient recoloring
             .replace(
                 'edgesGroup.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35 })));',
-                'const _edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35 });\n            edgesGroup.add(new THREE.LineSegments(eg, _edgeMat));\n            window._graphLinks = links; window._graphEdgeGeo = eg; window._graphEdgeMat = _edgeMat; window._graphEdgeBaseColors = edgeColors.slice();'
+                'const _edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.35 });\n            edgesGroup.add(new THREE.LineSegments(eg, _edgeMat));\n            window._graphLinks = links; window._graphEdgeGeo = eg; window._graphEdgeMat = _edgeMat; window._graphEdgeBaseColors = edgeColors.slice(); if (window._bundleRebuildEdges) window._bundleRebuildEdges();'
             )
             // Init hyperedge members registry BEFORE the forEach that populates it
             .replace(
@@ -30966,11 +30988,11 @@ document.addEventListener('DOMContentLoaded', () => {
 </tr>`;
         }).join('\n');
 
-        const edgeRows = edges.map(e => {
+        const edgeRows = edges.map((e, ei) => {
             const mem = _bundleEdgeMembers(e);
             const src = _esc(String(mem[0] || '').slice(0, 26));
             const dst = _esc(String(mem.length > 2 ? (mem[mem.length - 1] + ' (+' + (mem.length - 2) + ' more)') : (mem[1] || '')).slice(0, 34));
-            return `<tr>
+            return `<tr class="e-row" data-i="${ei}">
   <td style="color:#4a9eff;">${_esc(e.kind || '')}</td>
   <td style="color:#888;font-size:10px;">${src}</td>
   <td style="color:#888;font-size:10px;">→</td>
@@ -30992,6 +31014,14 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #hdr .meta{font-size:10px;color:#555}
 #hdr .stats{font-size:11px;color:#aaa;margin-left:auto}
 #hdr .integrity{font-size:11px;margin-left:10px;color:#888}
+#layers{position:fixed;left:12px;bottom:40px;width:236px;background:rgba(5,5,25,0.94);border:1px solid #1a4a6a;border-radius:6px;padding:8px 10px;font-size:10px;color:#9fb3c8;z-index:20;max-height:56vh;overflow:auto}
+#layers h3{font-size:10px;color:#4a9eff;margin:6px 0 3px;letter-spacing:.06em}
+#layers h3:first-child{margin-top:0}
+#layers label{display:flex;gap:6px;align-items:center;padding:1px 0;cursor:pointer}
+#layers .sw{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+#layers .cnt{margin-left:auto;color:#667}
+#layers .note{color:#667;margin-top:4px}
+#layers .hd{cursor:pointer;color:#4a9eff;font-weight:600}
 pre.ins{white-space:pre-wrap;font-size:10px;color:#9fb3c8;margin:6px 0 0;padding:6px;border:1px solid #223;border-radius:3px;max-height:220px;overflow:auto}
 #sel-panel{display:none;position:fixed;top:56px;right:12px;width:220px;background:rgba(5,5,25,0.97);border:1px solid #1a4a6a;border-radius:6px;padding:10px;font-size:11px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
 #sel-panel h2{font-size:11px;color:#4a9eff;margin-bottom:6px}
@@ -31192,6 +31222,105 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     if (window._bundleNodeIdxMap && window._bundleNodeIdxMap[id] !== undefined)
       window._bundleNodeCursor = window._bundleNodeIdxMap[id];
   }
+  // ---- Slice 2: evidence + protocol visual semantics (all data embedded; nothing is fetched) ----
+  var BV = window.BundleVisuals || null;
+  var HAS_STYLE = !!(BV && GDATA.edges.some(function(x) { return x.__style; }));
+  window._bundleLayers = BV ? JSON.parse(JSON.stringify(BV.DEFAULT_LAYERS)) : {};
+  window._bundleNodeGeometry = function(n, r) {
+    var T = window.THREE, s = n && n.__nstyle ? n.__nstyle.shape : null;
+    if (s === 'octahedron') return new T.OctahedronGeometry(r * 1.3, 0);
+    if (s === 'tetrahedron') return new T.TetrahedronGeometry(r * 1.4, 0);
+    if (s === 'icosahedron') return new T.IcosahedronGeometry(r * 1.2, 0);
+    if (s === 'dodecahedron') return new T.DodecahedronGeometry(r * 1.15, 0);
+    return new T.SphereGeometry(r, 16, 12);
+  };
+  window._bundleRebuildEdges = function() {
+    var links = window._graphLinks, geo = window._graphEdgeGeo;
+    if (!BV || !HAS_STYLE || !links || !geo) return;
+    var r = BV.buildEdgeBuffers(links, kindColors, window._bundleLayers);
+    geo.setAttribute('position', new window.THREE.Float32BufferAttribute(r.positions, 3));
+    geo.setAttribute('color', new window.THREE.Float32BufferAttribute(r.colors, 3));
+    geo.computeBoundingSphere();
+    window._graphEdgeBaseColors = r.colors.slice();
+    window._graphLinkRanges = r.ranges;
+  };
+  window._bundleApplyLayers = function() {
+    var L = window._bundleLayers;
+    if (window._graphSelectedId) _bundleClearSelection();
+    window._bundleRebuildEdges();
+    if (window._graphHyperGroup) window._graphHyperGroup.visible = L.hyperedges !== false;
+    var meshes = window._graphMeshById || {};
+    Object.keys(meshes).forEach(function(id) {
+      var n = nodeIndex[id];
+      if (n && n.kind === 'geographic_city_context') meshes[id].visible = L.city !== false;
+    });
+  };
+  function _bundleSelectEdge(i) {
+    var e = GDATA.edges[i], panel = document.getElementById('sel-panel');
+    if (!e || !panel) return;
+    var st = e.__style, members = e.nodes || e.members || [];
+    document.getElementById('sel-kind').innerHTML = '<span style="color:' + ((st && st.color) || '#4a9eff') + '">' +
+      he(st && st.layer === 'city' ? 'CITY CONTEXT // INFERRED' : e.kind === 'network_flow' ? 'FLOW INSPECTOR' : 'EDGE INSPECTOR') + '</span>';
+    var rows = '';
+    var list = st && st.rows ? st.rows : [['kind', e.kind || 'edge'], ['evidence class', e.evidenceClass || 'UNCLASSIFIED (none in snapshot)']];
+    list.forEach(function(r) {
+      rows += '<div class="row"><span class="key">' + he(r[0]) + '</span><span class="val" title="' + he(r[1]) + '">' + he(r[1]) + '</span></div>';
+    });
+    members.slice(0, 6).forEach(function(m, k) {
+      rows += '<div class="row"><span class="key">' + (k === 0 ? 'endpoints' : '') + '</span><span class="val" title="' + he(m) + '">' + he(String(m).slice(0, 24)) + '</span></div>';
+    });
+    document.getElementById('sel-rows').innerHTML = rows;
+    panel.style.display = 'block';
+    document.querySelectorAll('.e-row').forEach(function(r) { r.style.background = +r.dataset.i === i ? 'rgba(74,158,255,0.12)' : ''; });
+  }
+  function _bundleWireSlice2() {
+    var et = document.getElementById('edges-tbl');
+    if (et) et.addEventListener('click', function(ev) {
+      var tr = ev.target && ev.target.closest ? ev.target.closest('tr.e-row') : null;
+      if (tr) _bundleSelectEdge(+tr.dataset.i);
+    });
+    if (!HAS_STYLE) return;
+    var counts = { observed: 0, inferred: 0, city: 0, unclassified: 0 }, protos = {}, pats = {}, shapes = {}, hyper = 0, arrows = 0, noCounters = 0, flows = 0;
+    GDATA.edges.forEach(function(x) {
+      var s = x.__style; if (!s) return;
+      counts[s.layer] = (counts[s.layer] || 0) + 1;
+      if (s.typeLabel && s.color && x.kind === 'network_flow') protos[s.typeLabel] = s.color;
+      pats[s.pattern] = 1;
+      if (s.arrow) arrows++;
+      if (x.kind === 'network_flow') { flows++; if (!s.countersRecorded) noCounters++; }
+      if ((x.nodes || []).length > 2) hyper++;
+    });
+    GDATA.nodes.forEach(function(n) { var s = n.__nstyle; if (s) shapes[(s.evidence || 'UNCLASSIFIED') + ' = ' + s.shape] = 1; });
+    var PATLBL = { solid: 'solid: OBSERVED / MEASURED / SYNTHETIC', dashed: 'dashed: INFERRED / ILLUSTRATIVE', dotted: 'dotted: REDUCED ORDER / COUNTERFACTUAL',
+      hashed: 'short dashes: SOLVER OUTPUT', unclassified: 'dash-dot: UNCLASSIFIED (no class in snapshot)' };
+    var box = document.createElement('div'); box.id = 'layers';
+    var h = '<div class="hd" id="layers-hd">LAYERS &amp; LEGEND (click to fold)</div><div id="layers-body">';
+    function cb(key, label, n) {
+      return '<label><input type="checkbox" data-k="' + key + '" checked> ' + label + (n != null ? '<span class="cnt">' + n + '</span>' : '') + '</label>';
+    }
+    h += '<h3>RELATIONSHIPS</h3>' + cb('observed', 'Observed relationships', counts.observed) + cb('inferred', 'Inferred relationships', counts.inferred) +
+      cb('city', 'City context (GeoIP, inferred)', counts.city) + cb('unclassified', 'Unclassified evidence', counts.unclassified) + cb('hyperedges', 'Hyperedges', hyper);
+    h += '<h3>VISUAL CHANNELS</h3>' + cb('protocolColours', 'Protocol colours') + cb('arrows', 'Direction arrows', arrows) + cb('magnitude', 'Traffic magnitude (width)');
+    h += '<h3>COLOUR = PROTOCOL</h3>';
+    Object.keys(protos).forEach(function(k) { h += '<div><span class="sw" style="border-color:' + protos[k] + '"></span>' + he(k) + '</div>'; });
+    h += '<h3>PATTERN = EVIDENCE CLASS</h3>';
+    Object.keys(pats).forEach(function(k) { h += '<div>' + he(PATLBL[k] || k) + '</div>'; });
+    h += '<h3>NODE SHAPE = EVIDENCE CLASS</h3>';
+    Object.keys(shapes).forEach(function(k) { h += '<div>' + he(k) + '</div>'; });
+    h += '<div class="note">Width: bounded recorded packets/bytes' + (noCounters ? ' (' + noCounters + ' of ' + flows + ' flows record no counters and are drawn at baseline, not as zero)' : '') +
+      '. Arrowhead: recorded source→destination; its colour is the operational direction (white = not established). Edge length is layout only. Port 443 alone is a TLS/QUIC candidate, not confirmed TLS.</div></div>';
+    box.innerHTML = h;
+    document.body.appendChild(box);
+    box.addEventListener('change', function(ev) {
+      var k = ev.target && ev.target.dataset ? ev.target.dataset.k : null;
+      if (!k) return;
+      window._bundleLayers[k] = !!ev.target.checked;
+      window._bundleApplyLayers();
+    });
+    document.getElementById('layers-hd').addEventListener('click', function() {
+      var b = document.getElementById('layers-body'); b.style.display = b.style.display === 'none' ? '' : 'none';
+    });
+  }
   window._bundleSelectNode = _bundleSelectNode;
 
   function _bundleHighlightMesh(id) {
@@ -31308,8 +31437,9 @@ tr:hover td{background:rgba(74,158,255,0.06)}
           var dt = distances[links[ei].target.id];
           var minD = (ds !== undefined && dt !== undefined) ? Math.min(ds, dt) : 4;
           var escale = minD < edgeScales.length ? edgeScales[minD] : 0.02;
-          var bi = ei * 6;
-          for (var ci = 0; ci < 6; ci++) eAttr.array[bi + ci] = baseColors[bi + ci] * escale;
+          var rg = window._graphLinkRanges && window._graphLinkRanges[ei];
+          var bi = rg ? rg.start : ei * 6, cn = rg ? rg.count : 6;
+          for (var ci = 0; ci < cn; ci++) eAttr.array[bi + ci] = baseColors[bi + ci] * escale;
         }
         eAttr.needsUpdate = true;
         if (edgeMat) { edgeMat.opacity = 1.0; edgeMat.needsUpdate = true; }
@@ -31418,6 +31548,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     if (window.THREE.OrbitControls && !window.ThreeOrbitControls)
       window.ThreeOrbitControls = window.THREE.OrbitControls;
     renderSession3DGraph(GDATA.nodes, GDATA.edges, kindColors, null);
+    _bundleWireSlice2();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {
