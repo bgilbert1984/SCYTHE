@@ -24,8 +24,12 @@ const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 const bm = require('./bundle_manifest.js');
+const bs = require('./bundle_style.js');
 
 const CITY_PROJECTION = path.join(__dirname, '..', 'scythe-web', 'cityContextProjection.js');
+const EVIDENCE_STYLES = path.join(__dirname, '..', 'scythe-web', 'evidenceStyles.js');
+const VISUAL_SCALE = path.join(__dirname, '..', 'scythe-web', 'graphVisualScale.js');
+const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
 
@@ -55,12 +59,15 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, exportedAt }) {
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt }) {
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
   const nodes = graph.nodes;
-  const { edges, omitted } = bm.normalizeEdges(nodes, graph.edges);      // one membership reading; omitted edges are reported
+  const normalized = bm.normalizeEdges(nodes, graph.edges);      // one membership reading; omitted edges are reported
+  const omitted = normalized.omitted;
+  // presentation records come from the shared Regional modules; the snapshot objects themselves are not touched
+  const edges = styler ? normalized.edges.map(e => ({ ...e, __style: styler.edge(e) })) : normalized.edges;
   const math = Object.create(Math);
   math.random = seededRandom(seed);
   const ctx = { console, Math: math, JSON, Date,
@@ -73,6 +80,7 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const withPos = nodes.map(n => {
     const x = pos[n.id] ? { ...n, __pos: pos[n.id] } : { ...n };
     x.__inspect = bm.inspectorRecord(n, hood.get(n.id), tooltip);
+    if (styler) x.__nstyle = styler.node(n);
     return x;
   });
   const stats = bm.graphStats(nodes, edges);
@@ -80,7 +88,12 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
   const out = bm.embedManifest(built, manifest);
-  return { html: out.html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
+  let html = out.html;
+  if (styler) {   // the edge-geometry library is embedded so the bundle needs nothing else; older bundles simply lack it
+    const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>`);
+  }
+  return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
 
 async function main(argv) {
@@ -110,7 +123,9 @@ async function main(argv) {
     projectCityContext = graph => project(graph, { cityLimit, membershipLimit });
   }
   const { graphEntityTooltip } = await import(pathToFileURL(ENTITY_TOOLTIP).href);                          // the shared inspector text
-  const r = buildBundle({ projectCityContext, cityContext, tooltip: graphEntityTooltip,
+  const styler = bs.makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href),
+    graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const r = buildBundle({ projectCityContext, cityContext, tooltip: graphEntityTooltip, styler,
     snapshot: JSON.parse(fs.readFileSync(pos[0], 'utf8')),
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
@@ -123,4 +138,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then(code => process.exit(code));
-module.exports = { buildBundle, CITY_PROJECTION, extractBuilderSource, DEFAULT_KIND_COLORS };
+module.exports = { buildBundle, EVIDENCE_STYLES, VISUAL_SCALE, CITY_PROJECTION, extractBuilderSource, DEFAULT_KIND_COLORS };
