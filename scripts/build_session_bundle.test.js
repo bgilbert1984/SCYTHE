@@ -127,3 +127,21 @@ test('without a styler (older callers) no visuals library is embedded and the bu
   assert.ok(!r.html.includes('id="g-visuals"'));
   assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
 });
+
+test('slice 3: the Graph Explorer engine and its page wiring are embedded, and the integrity digest still holds', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
+  assert.ok(r.html.includes('id="g-explorer"') && r.html.includes('exportSubgraph'));
+  for (const frag of ["id=\"explorer-pane\"", "window.BundleExplorer", "tab-explorer", "limited to this exported snapshot", "scythe.bundle-subgraph.v1", "_bundleNodeSet"])
+    assert.ok(r.html.includes(frag) || frag.includes('explorer-pane') && r.html.includes("pane.id = 'explorer-pane'"), 'missing: ' + frag);
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);              // still fully offline
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
+});
+
+test('without a styler no explorer library is embedded (older callers) and the page guards on its absence', () => {
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(!r.html.includes('id="g-explorer"'));
+  assert.ok(r.html.includes('var BX = window.BundleExplorer;\n    if (!BX) return;'));
+});
