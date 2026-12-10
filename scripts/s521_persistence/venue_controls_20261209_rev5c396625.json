@@ -1,0 +1,4930 @@
+{
+ "schema": 1,
+ "source_dataset_revision": "5c3966253780a5a067b773463c17c124a22da797",
+ "runs": [
+  "run_20261117_mukilteo",
+  "run_20261118_mukilteo",
+  "run_20261118_mukilteo_12426",
+  "run_20261119_hwy99",
+  "run_20261122_harbourpointe_r2",
+  "run_20261124_hwy99_ofinnigans",
+  "run_20261126_hwy99",
+  "run_20261126_sea6thave_r2",
+  "run_20261127_hwy99",
+  "run_20261128_lynn19200",
+  "run_20261128_lynn4323",
+  "run_20261129_muk304",
+  "run_20261130_alderwood18606",
+  "run_20261201_alderwood19401",
+  "run_20261202_hwy99",
+  "run_20261202_hwy99_173mm",
+  "run_20261202_muk11817",
+  "run_20261205_admiral173mm",
+  "run_20261205_admiral327mm",
+  "run_20261205_admiral327mm_mount2",
+  "run_20261205_admiral538mm",
+  "run_20261205_edmonds8431_173mm",
+  "run_20261205_edmonds8431_345mm",
+  "run_20261205_edmonds8431_538mm",
+  "run_20261208_lynnwood840_538mm"
+ ],
+ "controls": [
+  "edmonds456_load_20261205",
+  "edmonds8431_load_20261205",
+  "hwy99_antoff_20261115",
+  "hwy99_load_20261118",
+  "hwy99_load_20261119",
+  "hwy99_load_20261127",
+  "hwy99_load_20261202",
+  "load_strong_20261115",
+  "lynn18900_load_20261129",
+  "lynn18900_load_20261129b",
+  "lynn18900_load_20261129c",
+  "lynn19200_load_20261128",
+  "lynn19401_load_20261201",
+  "lynnwood840_load_20261208",
+  "lynnwood_antoff_20261116",
+  "lynnwood_load_20261118",
+  "muk11817_load_20261202",
+  "muk12426_load_20261118",
+  "muk12502_load_20261128",
+  "muk304_load_20261129",
+  "mukilteo_antoff_20261117",
+  "mukilteo_antoff_20261118"
+ ],
+ "venues_without_matched_control": [
+  "alderwood18606",
+  "harbourpointe",
+  "lynn4323",
+  "sea6thave"
+ ],
+ "summary": {
+  "ABSENT_AT_ALL_MATCHED_VENUES": 32,
+  "ABSENT_WHERE_MATCHED_ELSE_UNTESTED": 13,
+  "PRESENT_AT_A_MATCHED_VENUE": 6,
+  "NO_USABLE_MATCHED_CONTROL": 78
+ },
+ "pooled_vs_matched_differ": [
+  [
+   417600000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   427904000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   436096000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   445056800.0,
+   "LOAD_ABSENT",
+   "PRESENT_AT_A_MATCHED_VENUE"
+  ],
+  [
+   446400000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   451200000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   452608000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   464896000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ],
+  [
+   468992000.0,
+   "LOAD_PRESENT",
+   "NO_USABLE_MATCHED_CONTROL"
+  ]
+ ],
+ "frequencies": [
+  {
+   "freq_hz": 400527000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 400584000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 16,
+     "present_captures": 0,
+     "absent_captures": 16,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 16,
+     "present_captures": 0,
+     "absent_captures": 16,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 400783000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 5,
+     "present_captures": 0,
+     "absent_captures": 5,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 5,
+     "present_captures": 0,
+     "absent_captures": 5,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 401238000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 23,
+     "present_captures": 0,
+     "absent_captures": 23,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 23,
+     "present_captures": 0,
+     "absent_captures": 23,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 401243000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 402197000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 403042000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 403111500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 403118000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 403200000.0,
+   "class": "CONSISTENT_WITH_INTERNAL_MIXING",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 11,
+     "present_captures": 11,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.6,
+     "peak_db_max": 36.1
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 11,
+     "present_captures": 11,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.6,
+     "peak_db_max": 36.1
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261126_sea6thave_r2": {
+     "site": "sea6thave",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 37.1,
+     "peak_db_max": 37.2
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.4
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.0,
+     "peak_db_max": 35.2
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.0,
+     "peak_db_max": 35.2
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.0,
+     "peak_db_max": 35.2
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.0,
+     "peak_db_max": 35.2
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 35.2,
+     "peak_db_max": 35.5
+    }
+   }
+  },
+  {
+   "freq_hz": 403610666.7,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 404993333.3,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 404998333.3,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.5,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 405002000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.5,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 405026000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 405497500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 405504000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 406440000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 406868000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 407855000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 407957000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 407991000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 407998750.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 408005500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 410414000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 410618000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 410656000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 410672000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 411392000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 4.7,
+     "peak_db_max": 4.7
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 7.1,
+     "peak_db_max": 7.1
+    }
+   }
+  },
+  {
+   "freq_hz": 412872000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 413512000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 415329000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 415488000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 5,
+     "present_captures": 5,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 6.9,
+     "peak_db_max": 7.7
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 9.1,
+     "peak_db_max": 9.4
+    }
+   }
+  },
+  {
+   "freq_hz": 416000000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 416265500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 417600000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.9,
+     "peak_db_max": 11.9
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.9,
+     "peak_db_max": 12.9
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.0,
+     "peak_db_max": 12.0
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.2,
+     "peak_db_max": 12.2
+    }
+   }
+  },
+  {
+   "freq_hz": 417787000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 418009000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_UNOBSERVED",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 419712000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 5.8,
+     "peak_db_max": 6.5
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 419989000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 420017500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 420244000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 422368000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 422399600.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.0,
+     "peak_db_max": 11.4
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.0,
+     "peak_db_max": 11.4
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 10.2,
+     "peak_db_max": 11.0
+    }
+   }
+  },
+  {
+   "freq_hz": 422702000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 425159500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 15,
+     "present_captures": 0,
+     "absent_captures": 15,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 426002000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 427617000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 427904000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 7.8,
+     "peak_db_max": 7.8
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 429537000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 429540000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 430074000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 431585500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 432066000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.7,
+     "peak_db_max": 0.7
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.7,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 432422500.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 433442000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 436096000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 9.6,
+     "peak_db_max": 9.6
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 10.3,
+     "peak_db_max": 10.3
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 437496500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 438742000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 438755000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 438820000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 439088000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 439100000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 442359000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 1.6,
+     "peak_db_max": 2.9
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 1.6,
+     "peak_db_max": 2.9
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 1.6,
+     "peak_db_max": 2.9
+    }
+   }
+  },
+  {
+   "freq_hz": 442486000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 442492750.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.6
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.6
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 444288250.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 6.6,
+     "peak_db_max": 9.1
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 7.8,
+     "peak_db_max": 10.1
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 444416000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 6,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 8.3,
+     "peak_db_max": 9.9
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 444756000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 444896000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 444916000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 444921500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.9,
+     "peak_db_max": 1.3
+    }
+   }
+  },
+  {
+   "freq_hz": 444962000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 444996500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445007000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 445031000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445050750.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.6,
+     "peak_db_max": 1.4
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.6,
+     "peak_db_max": 1.4
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 445056800.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 6,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.6,
+     "peak_db_max": 12.7
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 6,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.6,
+     "peak_db_max": 12.7
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 6,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.6,
+     "peak_db_max": 12.7
+    }
+   }
+  },
+  {
+   "freq_hz": 445097750.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 445123500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.6
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.9,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445142000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 445166000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445363500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 2.1
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 2.1
+    }
+   }
+  },
+  {
+   "freq_hz": 445367000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 9,
+     "present_captures": 0,
+     "absent_captures": 9,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445435000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445495000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 445633500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 445636000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 445705000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 445768500.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 446173500.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261202_hwy99_173mm": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 446400000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 14.4,
+     "peak_db_max": 14.9
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 14.4,
+     "peak_db_max": 14.9
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.6,
+     "peak_db_max": 14.9
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 10.6,
+     "peak_db_max": 13.1
+    }
+   }
+  },
+  {
+   "freq_hz": 447835000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 447917000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 448000333.3,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 448083000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 448117000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 448622500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 449993125.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 5,
+     "peak_db_median": 0.5,
+     "peak_db_max": 1.2
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 449997500.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_WHERE_MATCHED_ELSE_UNTESTED",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    },
+    "run_20261130_alderwood18606": {
+     "site": "alderwood18606",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.7,
+     "peak_db_max": 1.2
+    }
+   }
+  },
+  {
+   "freq_hz": 450002000.0,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 17,
+     "present_captures": 0,
+     "absent_captures": 17,
+     "observing_sets": 5,
+     "peak_db_median": 0.3,
+     "peak_db_max": 1.0
+    }
+   }
+  },
+  {
+   "freq_hz": 450026000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 4,
+     "present_captures": 0,
+     "absent_captures": 4,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.2
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 22,
+     "present_captures": 0,
+     "absent_captures": 22,
+     "observing_sets": 5,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 450061333.3,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 12,
+     "present_captures": 0,
+     "absent_captures": 12,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 7,
+     "present_captures": 0,
+     "absent_captures": 7,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 450543000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 6,
+     "present_captures": 0,
+     "absent_captures": 6,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 451200000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.0,
+     "peak_db_max": 13.3
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 12.2,
+     "peak_db_max": 13.6
+    }
+   }
+  },
+  {
+   "freq_hz": 451991000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 452050000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.6,
+     "peak_db_max": 0.6
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 452434000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.5
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 1,
+     "peak_db_median": 0.4,
+     "peak_db_max": 0.7
+    }
+   }
+  },
+  {
+   "freq_hz": 452608000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261201_alderwood19401": {
+     "site": "alderwood19401",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 17.1,
+     "peak_db_max": 17.2
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 2,
+     "present_captures": 2,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 13.1,
+     "peak_db_max": 13.2
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 454050000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 454056000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.8,
+     "peak_db_max": 0.8
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.8,
+     "peak_db_max": 0.8
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.8,
+     "peak_db_max": 0.8
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 5.7,
+     "peak_db_max": 5.7
+    }
+   }
+  },
+  {
+   "freq_hz": 454250000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.8,
+     "peak_db_max": 0.8
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    }
+   }
+  },
+  {
+   "freq_hz": 454256000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261127_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261128_lynn4323": {
+     "site": "lynn4323",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 454612000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 454786000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 455617000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 455987600.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 455998750.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 2.2,
+     "peak_db_max": 2.2
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 456005000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261119_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261126_hwy99": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 456030333.3,
+   "class": "MULTI_RUN_SINGLE_SITE_OTHERS_UNCLEAR",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.9,
+     "peak_db_max": 0.9
+    },
+    "run_20261205_edmonds8431_345mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.9,
+     "peak_db_max": 0.9
+    }
+   }
+  },
+  {
+   "freq_hz": 456200000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 460444000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.1,
+     "peak_db_max": 0.1
+    }
+   }
+  },
+  {
+   "freq_hz": 463116000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 463272000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    }
+   }
+  },
+  {
+   "freq_hz": 464896000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.1,
+     "peak_db_max": 11.1
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 464906000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261118_mukilteo_12426": {
+     "site": "muk12426",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261122_harbourpointe_r2": {
+     "site": "harbourpointe",
+     "state": "NO_MATCHED_CONTROL"
+    },
+    "run_20261124_hwy99_ofinnigans": {
+     "site": "hwy99",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.2
+    },
+    "run_20261128_lynn19200": {
+     "site": "lynn19200",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 1.5,
+     "peak_db_max": 1.5
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 467993000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261117_mukilteo": {
+     "site": "muk12502",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 468741000.0,
+   "class": "SITE_LOCAL_PERSISTENT",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 0,
+     "absent_captures": 1,
+     "observing_sets": 1,
+     "peak_db_median": 0.3,
+     "peak_db_max": 0.3
+    }
+   }
+  },
+  {
+   "freq_hz": 468992000.0,
+   "class": "MULTI_SITE_PARTIAL",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261129_muk304": {
+     "site": "muk304",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261202_muk11817": {
+     "site": "muk11817",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.5,
+     "peak_db_max": 11.5
+    },
+    "run_20261205_admiral173mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral327mm_mount2": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_admiral538mm": {
+     "site": "edmonds456",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    },
+    "run_20261205_edmonds8431_173mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.3,
+     "peak_db_max": 11.3
+    },
+    "run_20261205_edmonds8431_538mm": {
+     "site": "edmonds8431",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.3,
+     "peak_db_max": 11.3
+    },
+    "run_20261208_lynnwood840_538mm": {
+     "site": "lynnwood840",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 1,
+     "present_captures": 1,
+     "absent_captures": 0,
+     "observing_sets": 1,
+     "peak_db_median": 11.1,
+     "peak_db_max": 11.1
+    }
+   }
+  }
+ ]
+}
