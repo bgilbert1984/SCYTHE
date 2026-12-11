@@ -196,3 +196,20 @@ test('slice 5: an infrastructure sidecar is embedded verbatim, hashed in the man
   const plain = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
   assert.ok(!plain.html.includes('id="g-infra"')); assert.strictEqual(plain.manifest.infrastructure, undefined); assert.strictEqual(bm.verifyBundleHtml(plain.html).ok, true);
 });
+
+test('slice 6: the replay engine is embedded, edges carry their ids to the renderer, and the manifest states what the replay can say', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const timed = { nodes: snap.nodes.map((n, i) => ({ ...n, created_at: 1000 + i })), edges: [{ ...snap.edges[0], timestamp: 1010 }, { ...snap.edges[1], timestamp: 1020 }] };
+  const r = buildBundle({ snapshot: timed, sessionId: 'u', styler, ...libs });
+  assert.ok(r.html.includes('id="g-timeline"') && r.html.includes('BundleTimeline') && r.html.includes('_bundleWireTimeline'));
+  assert.ok(r.html.includes('eid: e.id'));
+  assert.ok(r.html.includes('NOT THE LIVE NETWORK STATE'));
+  assert.strictEqual(r.manifest.timeline.replayable, true); assert.strictEqual(r.manifest.timeline.timedEdges, 2); assert.strictEqual(r.manifest.timeline.authority, 'SNAPSHOT_RECORDED_TIMES');
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
+  const untimed = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
+  assert.strictEqual(untimed.manifest.timeline.replayable, false); assert.strictEqual(untimed.manifest.timeline.firstRecordedUtc, null);
+  const plain = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(!plain.html.includes('id="g-timeline"')); assert.strictEqual(plain.manifest.timeline, undefined);
+});

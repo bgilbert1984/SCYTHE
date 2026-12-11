@@ -45,10 +45,12 @@
     var layers = {}, k;
     for (k in DEFAULT_LAYERS) layers[k] = layersIn && layersIn[k] !== undefined ? layersIn[k] : DEFAULT_LAYERS[k];
     layers.nodeSet = layersIn && layersIn.nodeSet ? layersIn.nodeSet : null;
+    layers.edgeHidden = layersIn && layersIn.edgeHidden ? layersIn.edgeHidden : null;      // temporal replay: edges not yet recorded, by edge id
     var pos = [], col = [], ranges = [];
     for (var i = 0; i < links.length; i++) {
       var l = links[i], es = l.es || null, start = col.length;
       var inSet = !layers.nodeSet || (layers.nodeSet[l.source.id] && layers.nodeSet[l.target.id]);      // explorer isolation: both endpoints selected
+      if (layers.edgeHidden && l.eid !== undefined && layers.edgeHidden[l.eid]) inSet = false;
       if (!inSet || !finite3(l.source) || !finite3(l.target) || !visible(es, layers)) { ranges.push({ start: start, count: 0 }); continue; }
       var a = [l.source.x, l.source.y, l.source.z], b = [l.target.x, l.target.y, l.target.z];
       var c = rgb(layers.protocolColours && es && es.color ? es.color : (kindColors && kindColors[l.kind]) || '#555555');

@@ -30904,7 +30904,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Slice 2: carry the per-edge presentation record into the renderer's link/hyperedge objects
             .replace(
                 'links.push({ source: nodeMap[ns[0]], target: nodeMap[ns[1]], kind: e.kind });',
-                'links.push({ source: nodeMap[ns[0]], target: nodeMap[ns[1]], kind: e.kind, es: e.__style || null });'
+                'links.push({ source: nodeMap[ns[0]], target: nodeMap[ns[1]], kind: e.kind, es: e.__style || null, eid: e.id });'
             )
             .replace(
                 'hyperedges.push({ members: ns.map(nid => nodeMap[nid]), kind: e.kind });',
@@ -31031,6 +31031,13 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #explorer-pane .res:hover{background:rgba(74,158,255,0.1)}
 #explorer-pane .dim{color:#667}
 #explorer-pane h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
+#tl-bar{position:absolute;left:8px;right:8px;bottom:8px;z-index:24;background:rgba(5,5,25,0.94);border:1px solid #1a4a6a;border-radius:6px;padding:6px 8px;font-size:10px;color:#9fb3c8}
+#tl-bar .tl-row{display:flex;gap:6px;align-items:center;margin:2px 0;flex-wrap:wrap}
+#tl-bar .dim{color:#667}
+#tl-bar .tl-hist{display:flex;align-items:flex-end;height:22px;flex:1 1 200px;min-width:120px;gap:0}
+#tl-bar .tl-hist i{flex:1;background:#1a4a7a;min-height:1px}
+#tl-bar input[type=range]{flex:2 1 220px}
+#tl-bar select{background:#0a0a1a;color:#cde;border:1px solid #1a3a5a;border-radius:3px;font-size:10px}
 #infra-overlay{position:absolute;inset:0;z-index:25;background:#05070f;overflow:auto;padding:44px 12px 12px;font-size:11px;color:#9fb3c8}
 #infra-overlay table{border-collapse:collapse;width:100%;margin-top:6px}
 #infra-overlay td{padding:2px 6px;border-bottom:1px solid #1a2a3a;vertical-align:top}
@@ -31280,10 +31287,17 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     window._graphEdgeBaseColors = r.colors.slice();
     window._graphLinkRanges = r.ranges;
   };
-  window._bundleApplyLayers = function() {
+  // the set of nodes drawn: the Explorer/Infrastructure isolation intersected with the replay's time state (either may be absent)
+  window._bundleVisibleSet = function() {
+    var a = window._bundleNodeSet, b = window._bundleTimeSet;
+    if (!a || !b) return a || b || null;
+    var o = {}; Object.keys(a).forEach(function(k) { if (b[k]) o[k] = 1; }); return o;
+  };
+  window._bundleApplyLayers = function(keepSelection) {
     var L = window._bundleLayers;
-    L.nodeSet = window._bundleNodeSet || null;
-    if (window._graphSelectedId) _bundleClearSelection();
+    L.nodeSet = window._bundleVisibleSet();
+    L.edgeHidden = window._bundleTimeHidden || null;
+    if (window._graphSelectedId && !keepSelection) _bundleClearSelection();
     window._bundleRebuildEdges();
     if (window._bundleMapRefresh) window._bundleMapRefresh();
     if (window._graphHyperGroup) window._graphHyperGroup.visible = L.hyperedges !== false;
@@ -31468,6 +31482,66 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     run();
   }
   // ---- Slice 4: geography view. GeoIP ESTIMATES of IP network locations, never device locations; offline; no basemap beyond a graticule ----
+  function _bundleWireTimeline() {
+    var TL = window.BundleTimeline, wrap = document.getElementById('graph-wrap'), bar3 = document.getElementById('gm-3d');
+    if (!TL || !wrap || !bar3) return;
+    var idx = TL.index(GDATA.nodes, GDATA.edges), cov = TL.coverage(idx);
+    var btn = document.createElement('button'); btn.id = 'gm-replay'; btn.className = 'gbtn'; btn.textContent = 'Replay'; bar3.parentNode.appendChild(btn);
+    var tb = document.createElement('div'); tb.id = 'tl-bar'; tb.style.display = 'none'; wrap.appendChild(tb);
+    var f = 1, playing = false, timer = null, speed = 60, mode = 'cumulative', winMs = 60000, untimed = true, last = 0, binsN = 120, hist = TL.histogram(idx, binsN), hmax = Math.max.apply(null, hist.concat([1]));
+    function esc(s) { return he(s); }
+    function nowT() { return TL.atFraction(idx, f); }
+    function apply(keep) {
+      var st = TL.stateAt(idx, nowT(), { mode: mode, windowMs: winMs, includeUntimed: untimed });
+      window._bundleTimeSet = st.nodeSet; window._bundleTimeHidden = st.edgeHidden; window._bundleApplyLayers(keep !== false);
+      return st;
+    }
+    function label(st) {
+      var c = st.counts, prev = null;
+      return 'T = ' + TL.fmtUtc(nowT()) + ' · ' + c.edgesVisible + ' of ' + c.edgesTotal + ' edges · ' + c.nodesVisible + ' of ' + c.nodesTotal + ' hosts' +
+        (c.derivedVisible ? ' · ' + c.derivedVisible + ' city context' : '') + (c.untimedEdges || c.untimedNodes ? ' · untimed: ' + c.untimedEdges + ' edges, ' + c.untimedNodes + ' hosts ' + (untimed ? 'SHOWN' : 'HIDDEN') : '') +
+        (c.viaEdgeOnly ? ' · ' + c.viaEdgeOnly + ' hosts drawn only because a recorded edge references them' + (c.nodeRecordedAfterEdge ? ' (' + c.nodeRecordedAfterEdge + ' have a later recorded time)' : '') : '') +
+        (c.hyperedgesNotFiltered ? ' · ' + c.hyperedgesNotFiltered + ' hyperedges are not time-filtered' : '');
+    }
+    function draw() {
+      var st = TL.stateAt(idx, nowT(), { mode: mode, windowMs: winMs, includeUntimed: untimed });
+      var bars = hist.map(function(v) { return '<i style="height:' + Math.round(v / hmax * 100) + '%"></i>'; }).join('');
+      tb.innerHTML = '<div class="tl-row"><button id="tl-play" class="gbtn">' + (playing ? 'Pause' : 'Play') + '</button><button id="tl-start" class="gbtn">|&lt;</button><button id="tl-end" class="gbtn">&gt;|</button>' +
+        '<span class="tl-hist">' + bars + '</span><input id="tl-range" type="range" min="0" max="1000" value="' + Math.round(f * 1000) + '"></div>' +
+        '<div class="tl-row"><span id="tl-label">' + esc(label(st)) + '</span></div>' +
+        '<div class="tl-row dim">' + esc(TL.fmtUtc(idx.min)) + ' to ' + esc(TL.fmtUtc(idx.max)) + ' (' + esc(TL.fmtSpan(cov.spanMs)) + ') · ' + cov.timedEdges + ' of ' + cov.edges + ' edges and ' + cov.timedNodes + ' of ' + cov.nodes + ' hosts carry a recorded time ' +
+        '<select id="tl-speed">' + [[1, '1x'], [10, '10x'], [60, '60x'], [600, '600x'], [3600, '3600x']].map(function(s) { return '<option value="' + s[0] + '"' + (s[0] === speed ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select>' +
+        '<select id="tl-mode"><option value="cumulative"' + (mode === 'cumulative' ? ' selected' : '') + '>cumulative</option><option value="window"' + (mode === 'window' ? ' selected' : '') + '>trailing window</option></select>' +
+        (mode === 'window' ? '<select id="tl-win">' + [[10000, '10 s'], [60000, '1 min'], [300000, '5 min'], [3600000, '1 h']].map(function(s) { return '<option value="' + s[0] + '"' + (s[0] === winMs ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select>' : '') +
+        '<label><input id="tl-untimed" type="checkbox"' + (untimed ? ' checked' : '') + '> show entries without a time</label></div>' +
+        '<div class="tl-row dim">' + esc(TL.boundary()) + '</div>';
+    }
+    function step(ts) {
+      if (!playing) return;
+      var dt = last ? Math.min(250, ts - last) : 16; last = ts;
+      var span = idx.max - idx.min; f = Math.min(1, f + dt * speed / span);
+      apply(true); var st = TL.stateAt(idx, nowT(), { mode: mode, windowMs: winMs, includeUntimed: untimed });
+      document.getElementById('tl-range').value = Math.round(f * 1000); document.getElementById('tl-label').textContent = label(st);
+      if (f >= 1) { playing = false; draw(); return; }
+      requestAnimationFrame(step);
+    }
+    function play() { if (playing) { playing = false; draw(); return; } if (f >= 1) f = 0; playing = true; last = 0; apply(true); draw(); requestAnimationFrame(step); }
+    function open(on) {
+      tb.style.display = on ? 'block' : 'none'; btn.className = 'gbtn' + (on ? ' on' : '');
+      if (!on) { playing = false; window._bundleTimeSet = null; window._bundleTimeHidden = null; window._bundleApplyLayers(); return; }
+      if (!cov.replayable) { tb.innerHTML = '<div class="tl-row">Replay unavailable: ' + (cov.timedEdges ? 'all recorded times are the same instant' : 'no edge carries a recorded time') + ' in this snapshot. Nothing is given a time.</div><div class="tl-row dim">' + esc(TL.boundary()) + '</div>'; return; }
+      f = 0; draw(); apply(true);
+    }
+    tb.addEventListener('click', function(ev) { var id = ev.target.id;
+      if (id === 'tl-play') play(); else if (id === 'tl-start') { playing = false; f = 0; draw(); apply(true); } else if (id === 'tl-end') { playing = false; f = 1; draw(); apply(true); } });
+    tb.addEventListener('input', function(ev) { if (ev.target.id === 'tl-range') { playing = false; f = Number(ev.target.value) / 1000; apply(true);
+      document.getElementById('tl-label').textContent = label(TL.stateAt(idx, nowT(), { mode: mode, windowMs: winMs, includeUntimed: untimed })); } });
+    tb.addEventListener('change', function(ev) { var t = ev.target;
+      if (t.id === 'tl-speed') speed = Number(t.value); else if (t.id === 'tl-mode') { mode = t.value; draw(); apply(true); } else if (t.id === 'tl-win') { winMs = Number(t.value); draw(); apply(true); }
+      else if (t.id === 'tl-untimed') { untimed = t.checked; draw(); apply(true); } });
+    btn.onclick = function() { open(tb.style.display === 'none'); };
+  }
+
   function _bundleWireInfra() {
     var NL = String.fromCharCode(10), BI = window.BundleInfra, wrap = document.getElementById('graph-wrap'), bar3 = document.getElementById('gm-3d');
     if (!BI || !wrap || !bar3) return;
@@ -31559,7 +31633,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     var svg = document.getElementById('geo-svg'), panel = document.getElementById('geo-panel'), tip = document.getElementById('geo-tip');
     function esc(s) { return he(s); }
     function visiblePoints() {
-      var set = window._bundleNodeSet; return set ? pts.filter(function(p) { return set[p.id]; }) : pts;
+      var set = window._bundleVisibleSet(); return set ? pts.filter(function(p) { return set[p.id]; }) : pts;
     }
     function el(tag, attrs, parent) {
       var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -31626,7 +31700,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       nice.forEach(function(v) { if (v / kpp < 140) km = v; });
       el('line', { x1: W - 24 - km / kpp, y1: H - 26, x2: W - 24, y2: H - 26, stroke: '#7fb', 'stroke-width': 2 }, g);
       var sb = el('text', { x: W - 24 - km / kpp, y: H - 30, fill: '#7fb', 'font-size': 9 }, g); sb.textContent = km + ' km at ' + Math.round(cl) + '°';
-      document.getElementById('geo-status').textContent = BG.boundary(P.length, est.total - (pts.length - P.length)) + (window._bundleNodeSet ? '' + NL + 'SHOWING THE EXPLORER ISOLATION ONLY' : '') +
+      document.getElementById('geo-status').textContent = BG.boundary(P.length, est.total - (pts.length - P.length)) + (window._bundleVisibleSet() ? '' + NL + 'SHOWING THE ISOLATED OR REPLAYED SUBSET ONLY' : '') +
         '' + NL + 'MAP // GRATICULE ONLY (no coastlines) · EQUIRECTANGULAR · ' + drawn + ' MARKERS DRAWN · UNCERTAINTY CIRCLES ONLY WHERE A RADIUS IS PROVIDED';
       renderPanel(P);
     }
@@ -31920,6 +31994,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     _bundleWireExplorer();
     _bundleWireGeo();
     _bundleWireInfra();
+    _bundleWireTimeline();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {
