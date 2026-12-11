@@ -180,6 +180,15 @@ function verifyBundleHtml(html) {
   add('derived city nodes are all INFERRED', derived.every(n => n.evidenceClass === 'INFERRED'), `${derived.length} city nodes`);
   add('derived counts match the manifest', derived.length === man.coverage.derivedNodes, '');
   add('no sensor or operator location embedded', !containsSensorLocation(graph.nodes) && man.locationDisclosure.sensorOrOperatorLocationIncluded === false, '');
+  const gi = html.match(/<script[^>]*id="g-infra"[^>]*>([\s\S]*?)<\/script>/);
+  if (man.infrastructure || gi) {
+    let env = null; try { env = gi ? JSON.parse(gi[1]) : null; } catch (e) { env = null; }
+    add('infrastructure sidecar present and parses', env && man.infrastructure, '');
+    if (env && man.infrastructure) {
+      const d = sha256Hex(String(env.responseText));
+      add('infrastructure sidecar SHA-256 matches the manifest and its own record', d === man.infrastructure.responseSha256 && d === (env.acquisition || {}).responseSha256, d);
+    }
+  }
   add('no external URLs to load', html.match(/(?:src|href)=["']https?:\/\/[^"']+/g) === null, '');
   return { ok: checks.every(c => c.ok), checks };
 }

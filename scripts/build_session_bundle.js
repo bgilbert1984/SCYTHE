@@ -31,6 +31,7 @@ const EVIDENCE_STYLES = path.join(__dirname, '..', 'scythe-web', 'evidenceStyles
 const VISUAL_SCALE = path.join(__dirname, '..', 'scythe-web', 'graphVisualScale.js');
 const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
 const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
+const INFRA_LIB = path.join(__dirname, 'bundle_infra.js');
 const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
@@ -61,7 +62,7 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt }) {
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt, infrastructure }) {
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
@@ -96,13 +97,31 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
   manifest.locationDisclosure.sensorLocationsWithheld = sensorLocationsWithheld;
   if (styler) manifest.geography = require('./bundle_geo.js').coverage(snapshotNodes);   // coverage of the GeoIP estimates the map draws (host nodes of the snapshot only)
+  let infraBlock = '';
+  if (infrastructure && !styler) throw new Error('an infrastructure sidecar needs the shared styler (the Regional modules)');
+  if (infrastructure) {   // offline sidecar: the Infrastructure Lens response exactly as captured, never rebuilt from GeoIP
+    const cap = require('./capture_infrastructure_sidecar_check.js');
+    const problems = cap.validateEnvelope(infrastructure);
+    if (problems.length) throw new Error('infrastructure sidecar rejected: ' + problems.join('; '));
+    const I = require('./bundle_infra.js'), body = JSON.parse(infrastructure.responseText);
+    const src = I.sources(body), cc = I.crossCheck(snapshotNodes, body);
+    manifest.infrastructure = { schema: infrastructure.schema, responseSha256: infrastructure.acquisition.responseSha256, responseBytes: infrastructure.acquisition.responseBytes,
+      fetchedAtUtc: infrastructure.acquisition.fetchedAtUtc, graphRevision: body.graphRevision || null, lensCapturedAt: body.capturedAt || null,
+      domains: (body.domains || []).length, observedFlows: (body.observedFlows || []).length, modeledPathCandidates: (body.modeledPathCandidates || []).length,
+      sources: { peeringdb: { status: src.peeringdb.status, stale: src.peeringdb.stale, refreshError: src.peeringdb.refreshError, retrievedAt: src.peeringdb.retrievedAt },
+        controlPlane: { status: src.controlPlane.status, collectors: src.controlPlane.collectors.length, paths: src.controlPlane.paths, lastError: src.controlPlane.lastError },
+        contradictions: { status: src.contradictions.status, findings: src.contradictions.findings, withheldTests: src.contradictions.withheld.length } },
+      crossCheck: { bundleHosts: cc.bundleHosts, sidecarListedHosts: cc.sidecarListedHosts, inBoth: cc.inBoth, compared: cc.compared, agree: cc.agree, disagree: cc.disagree.length },
+      authority: body.authority || {}, note: 'embedded verbatim as captured; PeeringDB is self-reported, RIS is collector-vantage control-plane evidence, ASN ownership is inferred; no route or data-plane path is claimed' };
+    infraBlock = `\n<script type="application/json" id="g-infra">${JSON.stringify(infrastructure).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
+  }
   const out = bm.embedManifest(built, manifest);
   let html = out.html;
   if (styler) {   // the edge-geometry library is embedded so the bundle needs nothing else; older bundles simply lack it
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
     const geo = fs.readFileSync(GEO_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');     // offline geography engine (GeoIP estimates only)
     const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>`);
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
@@ -122,7 +141,7 @@ async function main(argv) {
   }
   if (pos.length !== 2 || !opt.three || !opt.orbit) {
     console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]\n' +
-      '                                [--city-context [LIMIT]] [--city-membership-limit N]   |   build_session_bundle.js --verify BUNDLE.html');
+      '                                [--city-context [LIMIT]] [--city-membership-limit N] [--infrastructure SIDECAR.json]   |   build_session_bundle.js --verify BUNDLE.html');
     return 2;
   }
   let projectCityContext, cityContext;
@@ -141,6 +160,7 @@ async function main(argv) {
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
     seed: opt.seed ? Number(opt.seed) : undefined,
+    infrastructure: opt.infrastructure ? JSON.parse(fs.readFileSync(opt.infrastructure, 'utf8')) : undefined,
   });
   fs.writeFileSync(pos[1], r.html);
   console.log(`wrote ${pos[1]}: ${r.nodes} nodes, ${r.edges} edges, ${r.html.length} bytes` +
