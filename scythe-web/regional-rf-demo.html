@@ -515,6 +515,7 @@
           <button type="submit">APPLY FILTERS</button>
           <button type="button" data-graph-explorer-focus aria-pressed="false" disabled>FOCUS // SELECT A NODE</button>
           <button type="button" data-graph-explorer-clear>CLEAR</button>
+          <button type="button" data-graph-explorer-export disabled title="Apply the filters first; export uses exactly the applied criteria">EXPORT INVESTIGATION</button>
         </form>
         <pre class="graph-explorer__counts" data-graph-explorer-counts>GRAPH EXPLORER // READY</pre>
         <div class="graph-explorer__results">
@@ -826,10 +827,15 @@
     {
       const bundleButton = document.getElementById("live-hypergraph-bundle"), panel = document.getElementById("bundle-panel");
       const exporter = new BundleExportController();
-      let includeInfra = false, v1Note = "";
+      let includeInfra = false, v1Note = "", profile = "viewport", inv = null, explorerDirty = false;   // inv: {criteria, graphRevision, counts, scanTruncated, narrowing} as applied in the Explorer
       const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
       const revision = () => liveHypergraph.latestGraph?.graphRevision ?? null;
-      const params = () => ({revision: revision(), includeInfrastructure: includeInfra});
+      const params = () => profile === "investigation" && inv
+        ? {profile, criteria: inv.criteria, revision: revision()} : {profile: "viewport", revision: revision(), includeInfrastructure: includeInfra};
+      const busyNow = () => ["checking", "building", "downloading"].includes(exporter.state.phase);
+      const describeCriteria = (c) => [c.query && `text "${c.query}"`, c.protocol && `protocol ${c.protocol}`,
+        c.focusId && `focus ${c.focusId}, ${c.depth} hop${c.depth === 1 ? "" : "s"}`,
+        c.start != null && `from ${new Date(c.start * 1000).toISOString().slice(0, 19)}Z`, c.end != null && `to ${new Date(c.end * 1000).toISOString().slice(0, 19)}Z`].filter(Boolean).join(" · ");
       async function buildV1() {
         const graph = liveHypergraph.latestGraph;
         if (!graph?.nodes?.length) { v1Note = "The live graph is empty."; return render(exporter.state); }
@@ -838,33 +844,44 @@
         catch (error) { console.error("[Offline Hypergraph Bundle v1]", error); v1Note = `v1 snapshot failed: ${error.message}`; }
         render(exporter.state);
       }
+      function investigationBlock() {
+        if (!inv) return `<div class="bp-warn">No applied Graph Explorer search. Open GRAPH EXPLORER, set at least one criterion (text, protocol, time window or a focus node), APPLY FILTERS, then EXPORT INVESTIGATION.</div>`;
+        const c = inv.counts ?? {}, rev = revision(), moved = rev && inv.graphRevision && rev !== inv.graphRevision;
+        return `<div class="bp-row">Selection: ${esc(describeCriteria(inv.criteria))}</div>
+          <div class="bp-dim">Explorer preview matched ${esc(c.matchedNodes ?? "?")} nodes and ${esc(c.matchedEdges ?? "?")} edges (the export captures up to 1,000 nodes and 1,500 edges, not just the page you see).${inv.scanTruncated ? " The Explorer scan was truncated at its declared bound, so this selection may be incomplete." : ""}</div>
+          ${explorerDirty ? `<div class="bp-warn">The Explorer filters were edited after they were applied. Apply them again; this export uses the last applied criteria shown above.</div>` : ""}
+          ${moved ? `<div class="bp-warn">The graph has changed since the preview (revision ${esc(String(inv.graphRevision).slice(0, 18))} to ${esc(String(rev).slice(0, 18))}). A new capture may differ from what the Explorer showed.</div>` : ""}
+          <div class="bp-dim">Infrastructure Lens: not included for this profile. Focus is a canonical graph node; city context in the bundle remains an inferred GeoIP estimate.</div>`;
+      }
       function render(s) {
         const busy = ["checking", "building", "downloading"].includes(s.phase);
         bundleButton.textContent = s.phase === "building" ? `BUILDING ${s.job ? Math.min(s.job.stagesDone + 1, s.job.stageCount) + "/" + s.job.stageCount : "…"}` : s.phase === "downloading" ? "VERIFYING…" : "📦 BUNDLE";
         if (panel.hidden) return;
         const usable = s.cache?.usable ?? null, shown = usable ?? s.cache?.newest ?? null, ready = s.phase === "ready" || s.phase === "done" || s.phase === "error" || s.phase === "idle";
-        const scope = PROFILES.map((p) => `<div class="bp-row"><label><input type="radio" name="bundle-scope" ${p.id === "viewport" ? "checked" : ""} ${p.available ? "" : "disabled"}> ${esc(p.label)}</label>
+        const scope = PROFILES.map((p) => `<div class="bp-row"><label><input type="radio" name="bundle-scope" value="${p.id}" ${p.id === profile ? "checked" : ""} ${p.available && !busy ? "" : "disabled"}> ${esc(p.label)}</label>
           <span class="bp-dim">${esc(p.detail)}${p.available ? "" : " · " + esc(p.reason)}</span></div>`).join("");
         let h = `<h3>HYPERGRAPH BUNDLE V2</h3><div class="bp-dim">Self-contained offline workstation: Explorer, evidence and protocol styling, Geography, Infrastructure, Replay, Findings.</div>${scope}
-          <div class="bp-row"><label><input id="bundle-infra" type="checkbox" ${includeInfra ? "checked" : ""} ${busy ? "disabled" : ""}> include the Infrastructure Lens</label>
-          <div class="bp-dim">Captures the lens response (PeeringDB self-reported, RIS control-plane). The capture refreshes PeeringDB for this graph's ASNs and updates the RIS Live scope, as this page's own Infrastructure tab does.</div></div>`;
+          ${profile === "investigation" ? investigationBlock() : `<div class="bp-row"><label><input id="bundle-infra" type="checkbox" ${includeInfra ? "checked" : ""} ${busy ? "disabled" : ""}> include the Infrastructure Lens</label>
+          <div class="bp-dim">Captures the lens response (PeeringDB self-reported, RIS control-plane). The capture refreshes PeeringDB for this graph's ASNs and updates the RIS Live scope, as this page's own Infrastructure tab does.</div></div>`}`;
         if (s.phase === "checking") h += `<div class="bp-row bp-dim">Checking for a cached bundle…</div>`;
         if (s.phase === "unavailable") h += `<div class="bp-warn">${esc(s.message)} The v1 browser-built snapshot is still available below.</div>`;
         if (s.cache && ready) h += `<div class="bp-row">${esc(describeCache(shown))}</div>
-          <div class="bp-row">${usable ? `<button id="bundle-use-cache">DOWNLOAD CACHED</button>` : ""}<button id="bundle-build">${usable ? "GENERATE FRESH" : "GENERATE BUNDLE"}</button></div>`;
-        if (s.phase === "idle" && !s.cache) h += `<div class="bp-row"><button id="bundle-build">GENERATE BUNDLE</button></div>`;
+          <div class="bp-row">${usable ? `<button id="bundle-use-cache">DOWNLOAD CACHED</button>` : ""}<button id="bundle-build" ${profile === "investigation" && (!inv || explorerDirty) ? "disabled" : ""}>${usable ? "GENERATE FRESH" : "GENERATE BUNDLE"}</button></div>`;
+        if (s.phase === "idle" && !s.cache) h += `<div class="bp-row"><button id="bundle-build" ${profile === "investigation" && (!inv || explorerDirty) ? "disabled" : ""}>GENERATE BUNDLE</button></div>`;
         if (s.phase === "building") {
           h += `<div class="bp-row">${esc(describeJob(s.job) || "Starting…")}</div><div class="bp-stages">${(s.job?.stages ?? [1, 2, 3, 4].map(() => ({status: "pending"}))).map((x) => `<i data-s="${x.status}"></i>`).join("")}</div>
             <div class="bp-row"><button id="bundle-cancel">CANCEL</button> <span class="bp-dim">stage count only; no percentage is estimated</span></div>`;
         }
         if (s.phase === "downloading" || s.phase === "done" || s.phase === "error") h += `<div class="${s.phase === "error" ? "bp-warn" : "bp-row"}">${esc(s.message)}</div>`;
-        h += `<div class="bp-row bp-dim">Bounded to the current live view: up to 500 nodes and 1,000 edges. Location estimates are inferred GeoIP; no operator or receiver location is included.</div>
-          <div class="bp-row"><button id="bundle-v1" ${busy ? "disabled" : ""}>V1 SNAPSHOT (this browser)</button><button id="bundle-close">CLOSE</button></div>${v1Note ? `<div class="bp-dim">${esc(v1Note)}</div>` : ""}`;
+        h += `<div class="bp-row bp-dim">${profile === "investigation" ? "Bounded Explorer selection: up to 1,000 nodes and 1,500 edges." : "Bounded to the current live view: up to 500 nodes and 1,000 edges."} Location estimates are inferred GeoIP; no operator or receiver location is included.</div>
+          <div class="bp-row"><button id="bundle-v1" ${busy ? "disabled" : ""} title="Always a viewport snapshot, never an investigation export">V1 SNAPSHOT (viewport only, this browser)</button><button id="bundle-close">CLOSE</button></div>${v1Note ? `<div class="bp-dim">${esc(v1Note)}</div>` : ""}`;
         panel.innerHTML = h;
       }
       exporter.subscribe(render);
       function openPanel() {
         panel.hidden = false; bundleButton.setAttribute("aria-expanded", "true"); v1Note = "";
+        if (["building", "downloading"].includes(exporter.state.phase)) return render(exporter.state);   // a running job survives closing and reopening the panel
+        if (profile === "investigation" && inv) return exporter.checkCache(params());
         if (!liveHypergraph.latestGraph?.nodes?.length) { exporter.reset(); render({...exporter.state, phase: "idle"}); panel.insertAdjacentHTML("afterbegin", `<div class="bp-warn">The live graph is empty; there is nothing to bundle yet.</div>`); return; }
         exporter.checkCache(params());
       }
@@ -878,7 +895,27 @@
         else if (id === "bundle-cancel") exporter.cancel();
         else if (id === "bundle-v1") buildV1();
       });
-      panel.addEventListener("change", (event) => { if (event.target.id === "bundle-infra") { includeInfra = event.target.checked; exporter.checkCache(params()); } });
+      panel.addEventListener("change", (event) => {
+        if (event.target.id === "bundle-infra") { includeInfra = event.target.checked; exporter.checkCache(params()); }
+        else if (event.target.name === "bundle-scope" && !busyNow()) {
+          profile = event.target.value;
+          if (profile === "investigation" && !inv) inv = graphExplorer?.isDirty?.() === false ? graphExplorer.appliedCriteria() : null;
+          if (profile === "investigation" && !inv) { exporter.reset(); render({...exporter.state, phase: "idle"}); } else exporter.checkCache(params());
+        }
+      });
+      // the Graph Explorer reports what is applied and whether the form has drifted from it; export is only ever of the applied criteria
+      liveRoot.addEventListener("scythe-web:explorer-state", ({detail}) => {
+        explorerDirty = Boolean(detail.dirty);
+        const exp = liveRoot.querySelector("[data-graph-explorer-export]");
+        if (exp) exp.disabled = detail.dirty || !detail.applied?.narrowing;
+        if (!detail.dirty && detail.applied) inv = detail.applied;
+        if (!panel.hidden && profile === "investigation" && !busyNow()) render(exporter.state);
+      });
+      liveRoot.addEventListener("scythe-web:bundle-investigation", ({detail}) => {
+        inv = detail; profile = "investigation"; explorerDirty = false;
+        panel.hidden = false; bundleButton.setAttribute("aria-expanded", "true"); v1Note = "";
+        if (!busyNow()) exporter.checkCache(params()); else render(exporter.state);
+      });
       document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !panel.hidden) closePanel(); });
     }
     let liveHypergraph3D = null;

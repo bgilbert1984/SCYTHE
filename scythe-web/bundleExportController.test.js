@@ -27,8 +27,8 @@ async function until(controller, phase, ms = 2000) {
 }
 const download = async (sha256, extra = {}) => new Response(BYTES, {status: 200, headers: {"X-Bundle-SHA256": sha256 ?? await sha(BYTES), "Content-Disposition": 'attachment; filename="b.html"', ...extra}});
 
-test("only the viewport scope is offered; the others say why they are not", () => {
-  assert.deepEqual(PROFILES.map((p) => [p.id, p.available]), [["viewport", true], ["investigation", false], ["full", false]]);
+test("viewport and investigation are offered; the full graph says why it is not", () => {
+  assert.deepEqual(PROFILES.map((p) => [p.id, p.available]), [["viewport", true], ["investigation", true], ["full", false]]);
   assert.match(PROFILES[2].reason, /not available in this build/);
 });
 
@@ -129,4 +129,33 @@ test("timers are called without the controller as `this`, as browsers require", 
   const c = new BundleExportController({fetchImpl, cryptoImpl: webcrypto, setTimeoutImpl, clearTimeoutImpl, pollMilliseconds: 5});
   await c.start({}); await until(c, "error"); c.destroy();
   assert.equal(badThis, false);
+});
+
+const CRIT = {query: "36352", protocol: "tcp", focusId: "", depth: 1, start: null, end: null};
+
+test("investigation: the cache lookup and the job request carry the same criteria, and the infrastructure option is never sent", async () => {
+  const h = await harness([["/api/bundles/cache", () => json({matches: []})], ["/api/bundles/jobs", (u, init) => init.method === "POST" ? json({outcome: "started", job: job()}, 202) : null]]);
+  const params = {profile: "investigation", criteria: {...CRIT, focusId: "host:1.2.3.4", depth: 2, start: 100, end: 200}, revision: "graph-9", includeInfrastructure: true};
+  await h.controller.checkCache(params); await h.controller.start(params);
+  const q = new URL("http://x" + h.calls[0].url).searchParams, body = JSON.parse(h.calls.find((c) => c.method === "POST").body);
+  assert.deepEqual(Object.fromEntries(q), {profile: "investigation", revision: "graph-9", query: "36352", protocol: "tcp", focus_id: "host:1.2.3.4", depth: "2", start: "100", end: "200"});
+  assert.deepEqual(body, {profile: "investigation", query: "36352", protocol: "tcp", focusId: "host:1.2.3.4", depth: 2, start: 100, end: 200, includeInfrastructure: false, revision: "graph-9", reuse: true});
+  h.controller.destroy?.();
+});
+
+test("investigation without a focus sends no depth, and the viewport request is unchanged", async () => {
+  const h = await harness([["/api/bundles/cache", () => json({matches: []})]]);
+  await h.controller.checkCache({profile: "investigation", criteria: CRIT, revision: "r"});
+  assert.equal(new URL("http://x" + h.calls[0].url).searchParams.has("depth"), false);
+  await h.controller.checkCache({revision: "r", includeInfrastructure: true});
+  assert.equal(h.calls[1].url, "/api/bundles/cache?profile=viewport&revision=r&include_infrastructure=1");
+});
+
+test("a late cache answer for older criteria cannot replace the state for newer ones", async () => {
+  let release; const gate = new Promise((r) => { release = r; });
+  const h = await harness([["/api/bundles/cache", async (url) => { if (url.includes("query=old")) { await gate; return json({matches: [{artifactId: "bnd-old", usable: true}]}); } return json({matches: []}); }]]);
+  const slow = h.controller.checkCache({profile: "investigation", criteria: {...CRIT, query: "old"}, revision: "r"});
+  await h.controller.checkCache({profile: "investigation", criteria: {...CRIT, query: "new"}, revision: "r"});
+  release(); await slow;
+  assert.equal(h.controller.state.cache.usable, null); assert.equal(h.controller.state.params.criteria.query, "new");
 });

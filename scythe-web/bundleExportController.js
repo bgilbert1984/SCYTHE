@@ -11,8 +11,7 @@ const POLL_MS = 1000;   // progress is polled; the service also offers server-se
 
 export const PROFILES = Object.freeze([
   {id: "viewport", label: "Current live viewport", detail: "up to 500 nodes · 1,000 edges", available: true},
-  {id: "investigation", label: "Investigation subgraph", detail: "a subgraph chosen by search, protocol, time window or focus", available: false,
-    reason: "the service supports it (POST /api/bundles/jobs with profile investigation), but this page has no selection form yet"},
+  {id: "investigation", label: "Investigation subgraph", detail: "up to 1,000 nodes · 1,500 edges, chosen in the Graph Explorer", available: true},
   {id: "full", label: "Full authorized graph", detail: "the whole graph, as a background job", available: false,
     reason: "not available in this build (the live graph API serves a bounded view; a whole-graph capture needs its own endpoint and authorization decision)"},
 ]);
@@ -59,15 +58,27 @@ export class BundleExportController {
     saveBlob = null, pollMilliseconds = POLL_MS, setTimeoutImpl = globalThis.setTimeout, clearTimeoutImpl = globalThis.clearTimeout} = {}) {
     this.apiBase = apiBase; this.fetchImpl = fetchImpl; this.cryptoImpl = cryptoImpl;
     this.saveBlob = saveBlob; this.pollMs = pollMilliseconds; this.setT = (fn, ms) => setTimeoutImpl(fn, ms); this.clearT = (id) => clearTimeoutImpl(id);   // never call the browser's timers with the controller as `this` (Illegal invocation)
-    this.listeners = new Set(); this.timer = null; this.destroyed = false;
+    this.listeners = new Set(); this.timer = null; this.destroyed = false; this.seq = 0;
     this.state = {phase: "idle", cache: null, job: null, message: "", result: null, params: null};
   }
   subscribe(listener) { this.listeners.add(listener); listener(this.state); return () => this.listeners.delete(listener); }
   #set(patch) { if (this.destroyed) return; this.state = {...this.state, ...patch}; for (const l of this.listeners) l(this.state); }
+  /** The request fields a profile sends; the cache lookup and the job request use the same ones so both normalize to one identity. */
+  static criteriaOf(params) {
+    if (params.profile !== "investigation") return {profile: "viewport", includeInfrastructure: params.includeInfrastructure === true};
+    const c = params.criteria ?? {};
+    return {profile: "investigation", query: c.query ?? "", protocol: c.protocol ?? "", focusId: c.focusId ?? "", depth: c.depth ?? 1,
+      start: c.start ?? null, end: c.end ?? null, includeInfrastructure: false};
+  }
   #query(params) {
-    const q = new URLSearchParams({profile: "viewport"});
+    const c = BundleExportController.criteriaOf(params), q = new URLSearchParams({profile: c.profile});
     if (params.revision) q.set("revision", String(params.revision));
-    if (params.includeInfrastructure) q.set("include_infrastructure", "1");
+    if (c.profile === "viewport") { if (c.includeInfrastructure) q.set("include_infrastructure", "1"); return q; }
+    if (c.query) q.set("query", c.query);
+    if (c.protocol) q.set("protocol", c.protocol);
+    if (c.focusId) { q.set("focus_id", c.focusId); q.set("depth", String(c.depth)); }
+    if (c.start != null) q.set("start", String(c.start));
+    if (c.end != null) q.set("end", String(c.end));
     return q;
   }
   async #json(url, init) {
@@ -83,23 +94,27 @@ export class BundleExportController {
 
   /** Ask which cached bundles match the scope and how current each is. */
   async checkCache(params) {
+    const token = ++this.seq;
     this.#set({phase: "checking", params, message: "", result: null, job: null});
     try {
       const {ok, status, body} = await this.#json(`/api/bundles/cache?${this.#query(params)}`);
+      if (token !== this.seq) return;                      // a newer request (other criteria, or a build) owns the state now
       if (!ok) return this.#unavailable(status, body);
       const matches = body.matches ?? [];
       this.#set({phase: "ready", cache: {matches, usable: matches.find((m) => m.usable) ?? null, newest: matches[0] ?? null}});
     } catch (error) {
+      if (token !== this.seq) return;
       this.#set({phase: "unavailable", message: `Server bundle service unreachable (${error.message}).`, cache: null});
     }
   }
 
   /** Start (or join) a job; a usable cached bundle is answered immediately unless fresh=true. */
   async start(params, {fresh = false} = {}) {
+    ++this.seq;
     this.#set({phase: "building", params, message: "", result: null, job: null});
     try {
       const {ok, status, body} = await this.#json("/api/bundles/jobs", {method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({profile: "viewport", includeInfrastructure: params.includeInfrastructure === true, revision: params.revision || undefined, reuse: !fresh})});
+        body: JSON.stringify({...BundleExportController.criteriaOf(params), revision: params.revision || undefined, reuse: !fresh})});
       if (!ok) { if (status === 400) return this.#set({phase: "error", message: body?.error ?? "the request was refused"}); return this.#unavailable(status, body); }
       if (body.outcome === "cached") return this.download(body.artifact.artifactId, body.artifact.sha256);
       this.#set({job: body.job});

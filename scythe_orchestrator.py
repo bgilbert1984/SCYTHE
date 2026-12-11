@@ -2403,8 +2403,13 @@ def _bundle_service():
 
 
 def _bundle_params_from_query():
-    return {'profile': request.args.get('profile', 'viewport'), 'nodeLimit': request.args.get('node_limit', 500), 'edgeLimit': request.args.get('edge_limit', 1000),
-            'focusId': request.args.get('focus_id', ''), 'includeInfrastructure': request.args.get('include_infrastructure') == '1'}
+    args = request.args
+    params = {'profile': args.get('profile', 'viewport'), 'nodeLimit': args.get('node_limit', 500), 'edgeLimit': args.get('edge_limit', 1000),
+              'focusId': args.get('focus_id', ''), 'includeInfrastructure': args.get('include_infrastructure') == '1'}
+    if params['profile'] == 'investigation':      # the same criteria the job POST carries, so the cache lookup normalizes to the identical identity
+        params.update({'query': args.get('query', ''), 'protocol': args.get('protocol', ''), 'depth': args.get('depth', 1),
+                       'start': args.get('start'), 'end': args.get('end')})
+    return params
 
 
 def _bundle_error(exc, status=400):

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {buildExplorerQuery, explorerEntityKind, formatExplorerCounts} from "./graphExplorerView.js";
+import {GraphExplorerView, buildExplorerQuery, explorerEntityKind, formatExplorerCounts} from "./graphExplorerView.js";
 
 test("explorer query is bounded and includes explicit focus and epoch time", () => {
   const query = buildExplorerQuery({text: " google ", protocol: "TCP", start: "2026-08-09T10:00",
@@ -27,4 +27,37 @@ test("explorer selections preserve graph entity type", () => {
   assert.equal(explorerEntityKind({kind: "network_flow"}), "graph-edge");
   assert.equal(explorerEntityKind({kind: "network_burst"}), "event");
   assert.equal(explorerEntityKind({kind: "network_host"}), "graph-node");
+});
+
+function explorerWith(result, applied, state, formValues) {
+  const view = Object.create(GraphExplorerView.prototype);
+  Object.assign(view, {result, applied, state, form: {values: formValues}});
+  return view;
+}
+const OK = (extra = {}) => ({graphRevision: "r1", query: {text: "36352", protocol: "", start: null, end: null, focusId: "", depth: 1}, focus: {requested: false},
+  counts: {matchedNodes: 4, matchedEdges: 3}, scanTruncated: false, ...extra});
+
+test("applied criteria are exactly what the server applied; depth only travels with a focus", () => {
+  const a = explorerWith(OK(), null, {}, {}).appliedCriteria();
+  assert.deepEqual(a.criteria, {query: "36352", protocol: "", start: null, end: null, focusId: "", depth: 1}); assert.equal(a.narrowing, true); assert.equal(a.graphRevision, "r1");
+  const f = explorerWith(OK({query: {text: "", protocol: "", start: 5, end: 9}, focus: {requested: true, found: true, id: "host:a", depth: 2}}), null, {}, {}).appliedCriteria();
+  assert.deepEqual(f.criteria, {query: "", protocol: "", start: 5, end: 9, focusId: "host:a", depth: 2});
+});
+
+test("nothing is exportable when there is no result, no narrowing criterion, or the focus was not found", () => {
+  assert.equal(explorerWith(null, null, {}, {}).appliedCriteria(), null);
+  assert.equal(explorerWith(OK({query: {text: "", protocol: ""}}), null, {}, {}).appliedCriteria().narrowing, false);
+  assert.equal(explorerWith(OK({focus: {requested: true, found: false, id: "nope", depth: 1}}), null, {}, {}).appliedCriteria(), null);
+});
+
+test("the explorer reports drift between the form and the applied result", () => {
+  const saved = globalThis.FormData; globalThis.FormData = class { constructor(f) { this.v = f.values; } get(k) { return this.v[k]; } };
+  try {
+    const applied = {text: "36352", protocol: "", start: "", end: "", depth: 1, focusEnabled: false, focusId: ""};
+    const same = {q: "36352", protocol: "", start: "", end: "", depth: "1"};
+    assert.equal(explorerWith(OK(), applied, {focusEnabled: false, focusId: ""}, same).isDirty(), false);
+    assert.equal(explorerWith(OK(), applied, {focusEnabled: false, focusId: ""}, {...same, protocol: "tcp"}).isDirty(), true);
+    assert.equal(explorerWith(OK(), applied, {focusEnabled: true, focusId: "host:a"}, same).isDirty(), true);
+    assert.equal(explorerWith(null, null, {}, same).isDirty(), true);
+  } finally { globalThis.FormData = saved; }
 });
