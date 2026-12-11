@@ -31031,6 +31031,16 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #explorer-pane .res:hover{background:rgba(74,158,255,0.1)}
 #explorer-pane .dim{color:#667}
 #explorer-pane h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
+#fd-panel{position:absolute;top:44px;right:8px;bottom:8px;width:400px;z-index:26;overflow:auto;background:rgba(5,5,25,0.96);border:1px solid #1a4a6a;border-radius:6px;padding:8px;font-size:10px;color:#9fb3c8}
+#fd-panel .dim{color:#667;margin:3px 0}
+#fd-panel .warn{color:#e8b04a;border:1px solid #5a4a1a;padding:3px 5px;margin:4px 0}
+#fd-panel .fd-rec{border:1px solid #1a3a5a;border-radius:4px;padding:5px;margin:6px 0}
+#fd-panel .fd-rec.model{border-color:#7a4a1a;background:rgba(60,30,0,0.25)}
+#fd-panel .fd-rec.draft{border-color:#4a9eff}
+#fd-panel .fd-text{white-space:pre-wrap;margin:4px 0;color:#cde}
+#fd-panel .fd-ref a{color:#6cf;cursor:pointer;text-decoration:underline}
+#fd-panel input,#fd-panel textarea,#fd-panel select,#fd-panel button{background:#0a0a1a;color:#cde;border:1px solid #1a3a5a;border-radius:3px;font-size:10px}
+#fd-panel textarea,#fd-panel input[type=text],#fd-panel input:not([type]){width:96%;margin:2px 0}
 #tl-bar{position:absolute;left:8px;right:8px;bottom:8px;z-index:24;background:rgba(5,5,25,0.94);border:1px solid #1a4a6a;border-radius:6px;padding:6px 8px;font-size:10px;color:#9fb3c8}
 #tl-bar .tl-row{display:flex;gap:6px;align-items:center;margin:2px 0;flex-wrap:wrap}
 #tl-bar .dim{color:#667}
@@ -31163,6 +31173,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     if (panel) panel.style.display = 'none';
     document.querySelectorAll('.n-row').forEach(function(r) { r.style.background = ''; });
     window._bundleNodeCursor = -1;
+    window._bundleSelectedEdge = null;
   }
   window._bundleClearSelection = _bundleClearSelection;
 
@@ -31226,6 +31237,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   });
 
   function _bundleSelectNode(id, origin) {
+    if (id !== window._graphSelectedId) window._bundleSelectedEdge = null;
     var panel = document.getElementById('sel-panel');
     // Toggle: re-clicking the same selected node clears highlight and closes panel
     if (id === window._graphSelectedId) {
@@ -31323,6 +31335,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     members.slice(0, 6).forEach(function(m, k) {
       rows += '<div class="row"><span class="key">' + (k === 0 ? 'endpoints' : '') + '</span><span class="val" title="' + he(m) + '">' + he(String(m).slice(0, 24)) + '</span></div>';
     });
+    window._bundleSelectedEdge = e.id;
     document.getElementById('sel-rows').innerHTML = rows;
     panel.style.display = 'block';
     document.querySelectorAll('.e-row').forEach(function(r) { r.style.background = +r.dataset.i === i ? 'rgba(74,158,255,0.12)' : ''; });
@@ -31540,6 +31553,111 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       if (t.id === 'tl-speed') speed = Number(t.value); else if (t.id === 'tl-mode') { mode = t.value; draw(); apply(true); } else if (t.id === 'tl-win') { winMs = Number(t.value); draw(); apply(true); }
       else if (t.id === 'tl-untimed') { untimed = t.checked; draw(); apply(true); } });
     btn.onclick = function() { open(tb.style.display === 'none'); };
+  }
+
+  function _bundleWireFindings() {
+    var NL = String.fromCharCode(10), FD = window.BundleFindings, wrap = document.getElementById('graph-wrap'), bar3 = document.getElementById('gm-3d');
+    if (!FD || !wrap || !bar3) return;
+    var man = {}; try { man = JSON.parse(document.getElementById('g-manifest').textContent); } catch (e) { man = {}; }
+    var sha = (man.embedded && man.embedded.graphSha256) || '', sid = man.sessionId || '', key = 'scythe-bundle-findings:' + sha;
+    var look = FD.lookup(GDATA.nodes, GDATA.edges), list = [], draft = null, msg = '', ai = { enabled: false, endpoint: 'http://127.0.0.1:11434', model: '', api: 'ollama' }, aiOut = '', aiBusy = false, aiOpen = false;
+    function load(src) { var imp = FD.importEnvelope(src, sha); (imp.findings || []).forEach(function(r) { if (!list.some(function(x) { return x.id === r.id; })) list.push(r); }); return imp; }
+    var seed = document.getElementById('g-findings'); if (seed) { try { load(JSON.parse(seed.textContent)); } catch (e) { msg = 'embedded findings could not be read'; } }
+    try { var st = window.localStorage.getItem(key); if (st) { var imp0 = FD.importEnvelope(JSON.parse(st), sha); var byId = {}; list.forEach(function(r) { byId[r.id] = r; }); imp0.findings.forEach(function(r) { byId[r.id] = r; }); list = Object.keys(byId).map(function(k) { return byId[k]; }); } } catch (e) {}
+    function save() { try { window.localStorage.setItem(key, JSON.stringify(FD.exportEnvelope(list, { graphSha256: sha, sessionId: sid, exportedAtUtc: new Date().toISOString() }))); } catch (e) { msg = 'not saved in this browser (storage unavailable); use Export'; } }
+    function esc(s) { return he(s); }
+    function nid() { return 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+    var btn = document.createElement('button'); btn.id = 'gm-findings'; btn.className = 'gbtn'; btn.textContent = 'Findings'; bar3.parentNode.appendChild(btn);
+    var pn = document.createElement('div'); pn.id = 'fd-panel'; pn.style.display = 'none'; wrap.appendChild(pn);
+    function selected() {
+      var out = [];
+      if (window._graphSelectedId) out.push({ type: 'node', id: window._graphSelectedId });
+      if (window._bundleSelectedEdge) out.push({ type: 'edge', id: window._bundleSelectedEdge });
+      return out;
+    }
+    function textOf(r) {
+      if (r.type === 'node') { var n = nodeIndex[r.id]; return n && n.__inspect && n.__inspect.tooltip ? n.__inspect.tooltip : r.id; }
+      var e = GDATA.edges.filter(function(x) { return x.id === r.id; })[0]; var rows = e && e.__style && e.__style.rows ? e.__style.rows : [];
+      return rows.length ? rows.map(function(x) { return x[0] + ': ' + x[1]; }).join(NL) : r.id;
+    }
+    function refRow(r, i, rec, mine) {
+      var x = look[r.type + '|' + r.id], role = rec.kind === 'hypothesis' ? '<select data-role="' + i + '">' + FD.ROLES.map(function(o) { return '<option' + (o === r.role ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select> ' : '<span class="dim">context</span> ';
+      return '<div class="fd-ref">' + role + '<a data-ref="' + esc(r.type + '|' + r.id) + '">' + esc(r.type) + ' ' + esc(r.id.slice(0, 40)) + '</a> <span class="dim">' + (x ? esc(x.evidence) + (x.derived ? ' · derived' : '') : 'NOT IN THIS SNAPSHOT') + '</span>' + (mine ? ' <button data-rm="' + i + '">x</button>' : '') + '</div>';
+    }
+    function recHtml(rec) {
+      var c = FD.check(rec, look), model = rec.author === 'model';
+      var stat = '<select data-st="' + esc(rec.id) + '"' + (model ? ' disabled' : '') + '>' + (rec.kind === 'hypothesis' ? FD.HYPOTHESIS_STATUS : FD.FINDING_STATUS).map(function(o) { return '<option' + (o === rec.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+      return '<div class="fd-rec' + (model ? ' model' : '') + '"><div><b>' + esc(rec.title) + '</b> <span class="dim">' + esc(rec.kind) + ' · ' + esc(rec.provenance) + ' · ' + esc(rec.createdAtUtc || '') + '</span> ' + stat + ' <button data-del="' + esc(rec.id) + '">delete</button></div>' +
+        (rec.text ? '<div class="fd-text">' + esc(rec.text) + '</div>' : '') + (rec.tags.length ? '<div class="dim">' + esc(rec.tags.join(', ')) + '</div>' : '') +
+        c.refs.map(function(r, i) { return '<div class="fd-ref"><span class="dim">' + esc(r.role) + '</span> <a data-ref="' + esc(r.type + '|' + r.id) + '">' + esc(r.type) + ' ' + esc(r.id.slice(0, 40)) + '</a> <span class="dim">' + (r.present ? esc(r.evidenceClass) + (r.derived ? ' · derived' : '') : 'NOT IN THIS SNAPSHOT') + '</span></div>'; }).join('') +
+        (rec.kind === 'hypothesis' ? '<div class="dim">supports ' + esc(JSON.stringify(c.mix.supports)) + ' · contradicts ' + esc(JSON.stringify(c.mix.contradicts)) + ' · this is a listing of what is referenced, not a score</div>' : '') +
+        c.warnings.map(function(w) { return '<div class="warn">' + esc(w) + '</div>'; }).join('') + '</div>';
+    }
+    function draftHtml() {
+      var d = draft; return '<div class="fd-rec draft"><div><select id="fd-kind"><option value="finding"' + (d.kind === 'finding' ? ' selected' : '') + '>finding</option><option value="hypothesis"' + (d.kind === 'hypothesis' ? ' selected' : '') + '>hypothesis</option></select> ' +
+        '<input id="fd-title" placeholder="title" value="' + esc(d.title) + '"></div><textarea id="fd-text" rows="3" placeholder="what you found or suspect, and why">' + esc(d.text) + '</textarea>' +
+        '<input id="fd-tags" placeholder="tags, comma separated" value="' + esc(d.tags.join(', ')) + '">' + d.refs.map(function(r, i) { return refRow(r, i, d, true); }).join('') +
+        '<div class="dim">add the current selection (click a node in the graph or an edge in the edge list first):</div>' +
+        '<button data-add="context">+ context</button> <button data-add="supports"' + (d.kind === 'hypothesis' ? '' : ' disabled') + '>+ supports</button> <button data-add="contradicts"' + (d.kind === 'hypothesis' ? '' : ' disabled') + '>+ contradicts</button> <button data-addset="1">+ isolated set (max 50)</button>' +
+        '<div><button id="fd-ok">save</button> <button id="fd-cancel">cancel</button></div></div>';
+    }
+    function aiHtml() {
+      var h = '<details' + (aiOpen ? ' open' : '') + ' id="fd-ai"><summary>Local AI (optional, off by default)</summary>' +
+        '<div class="dim">Sends the text of the records you choose to an endpoint on THIS machine (localhost, 127.0.0.1 or [::1]) and nothing else. The answer is a model-generated note, not evidence, and cannot set a hypothesis status. The endpoint must allow requests from this page (for Ollama, set OLLAMA_ORIGINS).</div>' +
+        '<label><input id="ai-on" type="checkbox"' + (ai.enabled ? ' checked' : '') + '> enable for this session</label><br>' +
+        '<input id="ai-ep" value="' + esc(ai.endpoint) + '"> <input id="ai-model" placeholder="model name" value="' + esc(ai.model) + '"> <select id="ai-api"><option value="ollama"' + (ai.api === 'ollama' ? ' selected' : '') + '>Ollama</option><option value="openai"' + (ai.api === 'openai' ? ' selected' : '') + '>OpenAI-compatible</option></select>' +
+        '<textarea id="ai-q" rows="2" placeholder="question about the selected node/edge"></textarea><button id="ai-ask"' + (ai.enabled && !aiBusy ? '' : ' disabled') + '>' + (aiBusy ? 'asking...' : 'ask about the selection') + '</button>';
+      if (aiOut) h += '<div class="fd-rec model"><b>MODEL OUTPUT: NOT EVIDENCE, UNVERIFIED</b><div class="fd-text">' + esc(aiOut) + '</div><button id="ai-save">save as model-generated note</button></div>';
+      return h + '</details>';
+    }
+    function draw() {
+      var imp = '';
+      var h = '<div><b>Findings and hypotheses</b> <button id="fd-newf">new</button> <button id="fd-export">export</button> <label class="dim"><input id="fd-import" type="file" accept=".json"></label> <button id="fd-close">close</button></div>' +
+        '<div class="dim">Your statements about this snapshot. They are not evidence, never change the graph, and are bound to this snapshot' + "'" + 's digest (' + esc(sha.slice(0, 12)) + '). Saved in this browser and exportable.</div>';
+      if (msg) h += '<div class="warn">' + esc(msg) + '</div>';
+      if (draft) h += draftHtml();
+      h += list.length ? list.map(recHtml).join('') : '<div class="dim">none yet</div>';
+      pn.innerHTML = h + aiHtml();
+    }
+    function flash(m) { msg = m; draw(); }
+    function addRefs(rs, role) {
+      rs.forEach(function(r) { if (draft.refs.length < FD.LIMITS.refs && !draft.refs.some(function(x) { return x.type === r.type && x.id === r.id && x.role === role; })) draft.refs.push({ type: r.type, id: r.id, role: role }); });
+    }
+    function readDraft() { var t = document.getElementById('fd-title'); if (!t) return; draft.title = t.value; draft.text = document.getElementById('fd-text').value; draft.kind = document.getElementById('fd-kind').value; draft.tags = document.getElementById('fd-tags').value.split(',').map(function(x) { return x.trim(); }).filter(Boolean); }
+    pn.addEventListener('click', function(ev) {
+      var t = ev.target, d = t.dataset || {}; msg = '';
+      if (t.id === 'fd-close') { pn.style.display = 'none'; btn.className = 'gbtn'; return; }
+      if (t.id === 'fd-newf') { draft = { kind: 'finding', title: '', text: '', tags: [], refs: [] }; addRefs(selected(), 'context'); draw(); return; }
+      if (t.id === 'fd-cancel') { draft = null; draw(); return; }
+      if (t.id === 'fd-ok') { readDraft(); var r = FD.normalize({ id: nid(), kind: draft.kind, title: draft.title, text: draft.text, tags: draft.tags, refs: draft.refs, author: 'analyst', createdAtUtc: new Date().toISOString() });
+        if (r.error) { flash(r.error); return; } list.unshift(r.record); draft = null; save(); draw(); return; }
+      if (d.add && draft) { readDraft(); var s = selected(); if (!s.length) { flash('nothing is selected: click a node in the graph or an edge in the list first'); return; } addRefs(s, d.add); draw(); return; }
+      if (d.addset && draft) { readDraft(); var set = window._bundleVisibleSet(), ids = set ? Object.keys(set).filter(function(k) { return nodeIndex[k]; }).slice(0, 50) : [];
+        if (!ids.length) { flash('no isolated set: isolate nodes with the Explorer, Infrastructure or Replay first'); return; } addRefs(ids.map(function(k) { return { type: 'node', id: k }; }), 'context'); draw(); return; }
+      if (d.rm !== undefined && draft) { readDraft(); draft.refs.splice(Number(d.rm), 1); draw(); return; }
+      if (d.del) { list = list.filter(function(x) { return x.id !== d.del; }); save(); draw(); return; }
+      if (d.ref) { var p = d.ref.split('|'); if (p[0] === 'node' && nodeIndex[p[1]]) _bundleSelectNode(p[1]); else if (p[0] === 'edge') { var i = GDATA.edges.map(function(x) { return x.id; }).indexOf(p.slice(1).join('|')); if (i >= 0) _bundleSelectEdge(i); } return; }
+      if (t.id === 'fd-export') { var blob = new Blob([JSON.stringify(FD.exportEnvelope(list, { graphSha256: sha, sessionId: sid, exportedAtUtc: new Date().toISOString() }), null, 1)], { type: 'application/json' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bundle-findings-' + sha.slice(0, 12) + '.json'; a.click(); return; }
+      if (t.id === 'ai-ask') { readDraft(); ai.endpoint = document.getElementById('ai-ep').value; ai.model = document.getElementById('ai-model').value; ai.api = document.getElementById('ai-api').value;
+        var sel = selected(); if (!sel.length) { flash('select a node or edge first; only the selection is sent'); return; }
+        var q = document.getElementById('ai-q').value, pr = FD.buildPrompt(sel.map(function(r) { return { type: r.type, id: r.id, text: textOf(r) }; }), q); aiBusy = true; aiOpen = true; draw();
+        FD.ask(ai, pr.prompt, function(u, i) { return window.fetch(u, i); }).then(function(r) { aiOut = r.text; aiBusy = false; draw(); }, function(e) { aiBusy = false; aiOut = ''; flash('local AI: ' + e.message); }); return; }
+      if (t.id === 'ai-save') { var sv = FD.normalize({ id: nid(), kind: 'finding', title: 'Model-generated note', text: aiOut, author: 'model', refs: selected().map(function(r) { return { type: r.type, id: r.id, role: 'context' }; }), createdAtUtc: new Date().toISOString() });
+        if (sv.error) { flash(sv.error); return; } list.unshift(sv.record); aiOut = ''; save(); draw(); }
+    });
+    pn.addEventListener('change', function(ev) {
+      var t = ev.target, d = t.dataset || {};
+      if (t.id === 'fd-kind') { readDraft(); if (draft.kind !== 'hypothesis') draft.refs.forEach(function(r) { r.role = 'context'; }); draw(); return; }
+      if (d.role !== undefined && draft) { readDraft(); draft.refs[Number(d.role)].role = t.value; draw(); return; }
+      if (d.st) { var rec = list.filter(function(x) { return x.id === d.st; })[0]; if (rec) { rec.status = t.value; save(); draw(); } return; }
+      if (t.id === 'ai-on') { ai.enabled = t.checked; ai.endpoint = document.getElementById('ai-ep').value; ai.model = document.getElementById('ai-model').value; aiOpen = true; draw(); return; }
+      if (t.id === 'fd-import' && t.files && t.files[0]) { var rd = new FileReader(); rd.onload = function() { var o; try { o = JSON.parse(String(rd.result)); } catch (e) { flash('not JSON'); return; }
+        var imp = FD.importEnvelope(o, sha); if (!imp.ok) { flash(imp.problems.join('; ')); return; }
+        if (!imp.bindingMatches) { flash('REFUSED: this file is bound to a different snapshot (' + (imp.boundTo || 'unbound').slice(0, 12) + '); this bundle is ' + sha.slice(0, 12)); return; }
+        var n0 = list.length; load(o); save(); flash((list.length - n0) + ' records imported' + (imp.problems.length ? ' · ' + imp.problems.length + ' skipped (' + imp.problems.join('; ') + ')' : '')); }; rd.readAsText(t.files[0]); }
+    });
+    btn.onclick = function() { var on = pn.style.display === 'none'; pn.style.display = on ? 'block' : 'none'; btn.className = 'gbtn' + (on ? ' on' : ''); if (on) draw(); };
   }
 
   function _bundleWireInfra() {
@@ -31995,6 +32113,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     _bundleWireGeo();
     _bundleWireInfra();
     _bundleWireTimeline();
+    _bundleWireFindings();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {

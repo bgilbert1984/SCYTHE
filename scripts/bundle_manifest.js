@@ -189,6 +189,10 @@ function verifyBundleHtml(html) {
       add('infrastructure sidecar SHA-256 matches the manifest and its own record', d === man.infrastructure.responseSha256 && d === (env.acquisition || {}).responseSha256, d);
     }
   }
+  const gf = html.match(/<script[^>]*id="g-findings"[^>]*>([\s\S]*?)<\/script>/);
+  if (man.findings || gf) {
+    add('findings seed present and matches the manifest', gf && man.findings && sha256Hex(JSON.stringify(JSON.parse(gf[1]))) === man.findings.envelopeSha256, '');
+  }
   add('no external URLs to load', html.match(/(?:src|href)=["']https?:\/\/[^"']+/g) === null, '');
   return { ok: checks.every(c => c.ok), checks };
 }
