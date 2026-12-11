@@ -38,6 +38,7 @@ MAX_NODES, MAX_EDGES = 500, 1000
 INV_MAX_NODES, INV_MAX_EDGES = 1000, 1500          # investigation caps, gathered in Explorer pages
 EXPLORER_NODE_PAGE, EXPLORER_EDGE_PAGE = 200, 300  # the Explorer's own per-call limits
 PROTOCOL_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+INSTANCE_RE = re.compile(r"^scythe-[0-9a-f]{8}$")
 ID_RE = re.compile(r"^(job|bnd)-[0-9a-f]{12,40}$")
 
 
@@ -84,8 +85,17 @@ def normalize_params(raw):
         raise BundleError("nodeLimit and edgeLimit must be integers")
     if not (1 <= nodes <= MAX_NODES and 1 <= edges <= MAX_EDGES):
         raise BundleError("the viewport profile is bounded to %d nodes and %d edges" % (MAX_NODES, MAX_EDGES))
-    return {"profile": profile, "nodeLimit": nodes, "edgeLimit": edges, "focusId": str(raw.get("focusId") or "")[:256],
+    return {"profile": profile, "instance": _instance_of(raw), "nodeLimit": nodes, "edgeLimit": edges, "focusId": str(raw.get("focusId") or "")[:256],
             "includeInfrastructure": raw.get("includeInfrastructure") is True}
+
+
+def _instance_of(raw):
+    """Which SCYTHE instance's graph is bundled. Empty means the caller did not say (the orchestrator then pins the actual instance before the job exists,
+    so a cached bundle can never be matched to a different instance than the one it was built from)."""
+    inst = str(raw.get("instance") or "").strip()
+    if inst and not INSTANCE_RE.match(inst):
+        raise BundleError("instance must look like scythe-xxxxxxxx")
+    return inst
 
 
 def _epoch(v, name):
@@ -124,7 +134,7 @@ def _normalize_investigation(raw):
         raise BundleError("the Infrastructure Lens covers the live viewport, not an investigation subgraph, so it cannot be combined with this profile")
     if not (query or protocol or focus or start is not None or end is not None):
         raise BundleError("an investigation needs a text query, a protocol, a time window or a focus entity; without one it would be the whole graph (use the viewport profile)")
-    return {"profile": "investigation", "query": query, "protocol": protocol, "focusId": focus, "depth": depth, "start": start, "end": end,
+    return {"profile": "investigation", "instance": _instance_of(raw), "query": query, "protocol": protocol, "focusId": focus, "depth": depth, "start": start, "end": end,
             "includeInfrastructure": False}
 
 
@@ -506,7 +516,12 @@ class InstanceCapture:
     """Reads the live instance through GET endpoints only. fetch_text(path, timeout) -> (response_text, http_status) or raises."""
 
     def __init__(self, fetch_text):
-        self.fetch_text = fetch_text
+        self._fetch = fetch_text
+
+    def _get(self, params, path, timeout):
+        """The instance is passed only when the request names one (a fetcher that serves just the primary keeps its two-argument form)."""
+        inst = params.get("instance")
+        return self._fetch(path, timeout, inst) if inst else self._fetch(path, timeout)
 
     def graph(self, params):
         if params.get("profile") == "investigation":
@@ -516,7 +531,7 @@ class InstanceCapture:
         if params["focusId"]:
             q["focus_id"] = params["focusId"]
         try:
-            text, status = self.fetch_text("/api/graphops/selection/graph?" + urlencode(q), 60)
+            text, status = self._get(params, "/api/graphops/selection/graph?" + urlencode(q), 60)
         except Exception:
             raise BundleError("the graph instance is unreachable")
         if status != 200:
@@ -540,7 +555,7 @@ class InstanceCapture:
                 if params[key] is not None:
                     q[key] = params[key]
             try:
-                text, status = self.fetch_text("/api/graphops/explorer?" + urlencode(q), 30)
+                text, status = self._get(params, "/api/graphops/explorer?" + urlencode(q), 30)
             except Exception:
                 raise BundleError("the graph instance is unreachable")
             if status != 200:
@@ -594,6 +609,6 @@ class InstanceCapture:
         if params["focusId"]:
             q["focus_id"] = params["focusId"]
         try:
-            return self.fetch_text("/api/graphops/infrastructure/snapshot?" + urlencode(q), 100)
+            return self._get(params, "/api/graphops/infrastructure/snapshot?" + urlencode(q), 100)
         except Exception:
             raise BundleError("the Infrastructure Lens is unreachable")
