@@ -169,3 +169,30 @@ test('without a styler no geography engine or manifest section is embedded', () 
   const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
   assert.ok(!r.html.includes('id="g-geo"')); assert.strictEqual(r.manifest.geography, undefined);
 });
+
+test('slice 5: an infrastructure sidecar is embedded verbatim, hashed in the manifest, and tampering is caught by the verifier', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const crypto = require('crypto'), bm = require('./bundle_manifest.js');
+  const body = { schemaVersion: 'graphops.infrastructure.v1', status: 'ok', graphRevision: 'graph-1', capturedAt: 9, domains: [{ id: 'asn:1', asn: 1, organization: 'O <b>', hostCount: 1, observedHostIds: ['host:10.0.0.1'], prefixes: ['10.0.0.0/24'], evidenceClass: 'INFERRED' }],
+    observedFlows: [], peeringdbEvidence: { status: 'stale', cache: 'STALE_FALLBACK', refreshError: 'HTTPError', networks: [] }, controlPlaneEvidence: { status: 'ok', collectors: [], controlPlanePaths: [] }, infrastructureContradictions: { status: 'ok', findings: [], changes: [], withheld: [] } };
+  const text = JSON.stringify(body);
+  const env = { schema: 'scythe.infrastructure-sidecar.v1', acquisition: { responseSha256: crypto.createHash('sha256').update(text).digest('hex'), responseBytes: Buffer.byteLength(text), fetchedAtUtc: '2026-12-10T00:00:00Z' }, responseText: text };
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, infrastructure: env, ...libs });
+  assert.ok(r.html.includes('id="g-infra"') && r.html.includes('root.BundleInfra'));
+  assert.ok(!r.html.includes('O <b>'));                                              // markup in sidecar text cannot break out of the script element
+  const m = r.html.match(/<script type="application\/json" id="g-infra">([\s\S]*?)<\/script>/);
+  assert.strictEqual(JSON.parse(m[1]).responseText, text);                           // verbatim
+  assert.strictEqual(r.manifest.infrastructure.responseSha256, env.acquisition.responseSha256);
+  assert.strictEqual(r.manifest.infrastructure.sources.peeringdb.stale, true);
+  assert.strictEqual(r.manifest.infrastructure.crossCheck.inBoth, 1);
+  assert.strictEqual(bm.verifyBundleHtml(r.html).ok, true);
+  const tampered = r.html.split('graph-1').join('graph-2');
+  const v = bm.verifyBundleHtml(tampered); assert.strictEqual(v.ok, false); assert.ok(v.checks.some(c => /infrastructure sidecar SHA-256/.test(c.name) && !c.ok));
+  assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', styler, infrastructure: { ...env, responseText: text.replace('graph-1', 'graph-2') }, ...libs }), /rejected/);
+  assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', infrastructure: env, ...libs }), /styler/);
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
+  const plain = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
+  assert.ok(!plain.html.includes('id="g-infra"')); assert.strictEqual(plain.manifest.infrastructure, undefined); assert.strictEqual(bm.verifyBundleHtml(plain.html).ok, true);
+});

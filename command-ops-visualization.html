@@ -31031,6 +31031,16 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #explorer-pane .res:hover{background:rgba(74,158,255,0.1)}
 #explorer-pane .dim{color:#667}
 #explorer-pane h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
+#infra-overlay{position:absolute;inset:0;z-index:25;background:#05070f;overflow:auto;padding:44px 12px 12px;font-size:11px;color:#9fb3c8}
+#infra-overlay table{border-collapse:collapse;width:100%;margin-top:6px}
+#infra-overlay td{padding:2px 6px;border-bottom:1px solid #1a2a3a;vertical-align:top}
+#infra-overlay tr.irow{cursor:pointer}
+#infra-overlay tr.irow:hover{background:rgba(74,158,255,0.1)}
+#infra-overlay h4{font-size:10px;color:#4a9eff;margin:10px 0 3px}
+#infra-overlay .dim{color:#667;margin:3px 0}
+#infra-overlay .warn{color:#e8b04a;border:1px solid #5a4a1a;padding:4px 6px;margin:6px 0}
+#infra-overlay .foot{margin-top:14px;font-size:9px}
+#infra-overlay select,#infra-overlay button{background:#0a0a1a;color:#cde;border:1px solid #1a3a5a;border-radius:3px;font-size:10px}
 #geo-overlay{position:absolute;inset:0;z-index:20;background:#05070f}
 #geo-panel{position:absolute;top:44px;left:8px;width:230px;max-height:calc(100% - 120px);overflow:auto;background:rgba(5,5,25,0.94);border:1px solid #1a4a6a;border-radius:6px;padding:8px;font-size:10px;color:#9fb3c8}
 #geo-panel h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
@@ -31458,6 +31468,81 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     run();
   }
   // ---- Slice 4: geography view. GeoIP ESTIMATES of IP network locations, never device locations; offline; no basemap beyond a graticule ----
+  function _bundleWireInfra() {
+    var NL = String.fromCharCode(10), BI = window.BundleInfra, wrap = document.getElementById('graph-wrap'), bar3 = document.getElementById('gm-3d');
+    if (!BI || !wrap || !bar3) return;
+    var raw = document.getElementById('g-infra'), env = null, body = null, problem = '';
+    if (raw) { try { env = JSON.parse(raw.textContent); } catch (e) { problem = 'sidecar element does not parse'; }
+      if (env) { var ps = BI.parseSidecar(env); body = ps.body; if (!ps.ok) problem = ps.problems.join('; '); } }
+    var ids = {}; GDATA.nodes.forEach(function(n) { ids[n.id] = 1; });
+    var src = body ? 'sidecar' : 'snapshot', by = 'asn', tab = 'groups', rows = [], msg = '';
+    var btn = document.createElement('button'); btn.id = 'gm-infra'; btn.className = 'gbtn'; btn.textContent = 'Infrastructure'; bar3.parentNode.appendChild(btn);
+    var ov = document.createElement('div'); ov.id = 'infra-overlay'; ov.style.display = 'none'; wrap.appendChild(ov);
+    function esc(s) { return he(s); }
+    function sel(id, val, opts) { return '<select id="' + id + '">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+    function isolate(list) {
+      var s = {}, n = 0; list.forEach(function(i) { if (ids[i]) { s[i] = 1; n++; } });
+      if (!n) { msg = 'NONE OF THOSE HOSTS ARE IN THIS BUNDLE (the sidecar lists hosts from the live graph at its capture time; the bundle holds the snapshot)'; draw(); return; }
+      window._bundleNodeSet = s; window._bundleApplyLayers(); ov.style.display = 'none'; bar3.click();
+    }
+    function groups() {
+      if (src === 'sidecar') return BI.sidecarGroups(body, by, ids);
+      return BI.hostGroups(GDATA.nodes, by);
+    }
+    function drawGroups(h) {
+      var g = groups(), list = src === 'sidecar' ? g : g.rows; rows = list;
+      if (src === 'snapshot') h += '<div class="dim">' + esc(g.authority) + NL + g.withNetwork + ' of ' + g.hosts + ' hosts carry network enrichment; ' + g.withoutNetwork + ' do not and are not guessed.</div>';
+      else h += '<div class="dim">Domains as the Infrastructure Lens grouped them (INFERRED ownership from a local host/prefix database). Host counts are the live graph at capture time, not this bundle.</div>';
+      h += '<table>' + list.slice(0, 300).map(function(r, i) {
+        var inb = r.hostsInBundle ? r.hostsInBundle.length : r.ids.length, total = r.hostCount !== undefined ? r.hostCount : r.count;
+        return '<tr class="irow" data-g="' + i + '"><td>' + esc(r.label) + '</td><td>' + total + ' hosts' + (r.hostsTruncated ? ' (host list truncated by the lens)' : '') + '</td><td>' + inb + ' in bundle</td><td class="dim">' + esc((r.prefixes || []).slice(0, 3).join(' ')) + (r.note ? ' · ' + esc(r.note) : '') + '</td></tr>'; }).join('') + '</table>';
+      if (list.length > 300) h += '<div class="dim">+ ' + (list.length - 300) + ' more groups not listed</div>';
+      return h;
+    }
+    function drawFlows(h) {
+      if (!body) return h + '<div class="dim">Flow aggregation between domains comes only from the sidecar; this bundle has none. The edges of the 3D graph are the observed flows.</div>';
+      var f = BI.flowRows(body); rows = f;
+      h += '<div class="dim">Observed graph edges aggregated between ASN domains. Counts are of recorded flows; bytes and packets are shown only where the lens recorded them. Direction is each flow tuple (source to target). No route or path is claimed.</div>';
+      h += '<table>' + f.slice(0, 200).map(function(r, i) { return '<tr class="irow" data-f="' + i + '"><td>' + esc(r.sourceLabel) + '</td><td>to</td><td>' + esc(r.targetLabel) + '</td><td>' + esc(r.protocol) + '</td><td>' + r.flowCount + ' flows</td><td class="dim">' + (r.bytes === null ? 'bytes not recorded' : r.bytes + ' B') + '</td></tr>'; }).join('') + '</table>';
+      return h;
+    }
+    function drawSources(h) {
+      if (!body) return h + '<div class="dim">No sidecar was embedded. PeeringDB (self-reported) and RIS Live (collector-vantage control-plane) evidence are not in this bundle and are not reconstructed.</div>';
+      var s = BI.sources(body), cc = BI.crossCheck(GDATA.nodes, body), a = env.acquisition || {};
+      h += '<h4>Capture</h4><div>Fetched ' + esc(a.fetchedAtUtc) + ' · lens graph revision ' + esc(body.graphRevision) + ' · response ' + esc(String(a.responseSha256).slice(0, 16)) + '… (' + a.responseBytes + ' bytes, verified in the manifest)</div>';
+      h += '<h4>PeeringDB (self-reported)</h4><div>' + (s.peeringdb.stale ? '<b>STALE</b> · ' : '') + esc(s.peeringdb.status) + ' · cache ' + esc(s.peeringdb.cache) + (s.peeringdb.refreshError ? ' · refresh error ' + esc(s.peeringdb.refreshError) : '') + ' · retrieved ' + esc(s.peeringdb.retrievedAt) + ' · ' + s.peeringdb.networks + ' networks, ' + s.peeringdb.ixMemberships + ' IX memberships</div><div class="dim">' + esc(s.peeringdb.boundary) + '</div>';
+      h += '<h4>RIS Live (control plane)</h4><div>' + esc(s.controlPlane.status) + ' · ' + s.controlPlane.collectors.length + ' collectors · ' + s.controlPlane.paths + ' observed paths' + (s.controlPlane.lastError ? ' · error ' + esc(s.controlPlane.lastError) : '') + '</div><div class="dim">' + esc(s.controlPlane.boundary) + '</div>';
+      h += '<h4>Contradictions</h4><div>' + s.contradictions.findings + ' findings · ' + s.contradictions.changes + ' observed changes · ' + s.contradictions.withheld.length + ' tests withheld</div>' +
+        s.contradictions.withheld.map(function(w) { return '<div class="dim">withheld ' + esc(w.kind) + ': ' + esc(w.reason) + '</div>'; }).join('') + '<div class="dim">' + esc(s.contradictions.boundary) + '</div>';
+      h += '<h4>Declared shared IX presence</h4><div>' + s.declaredSharedIx + ' candidate pairs (declared presence only; no traffic or route observed) · ' + s.modeledPaths + ' modeled path candidates</div>';
+      h += '<h4>Local databases</h4>' + s.freshness.localEnrichmentDatabases.map(function(d) { return '<div class="dim">' + esc(d.database) + ' built ' + esc(d.buildEpoch) + ' sha ' + esc(String(d.sha256).slice(0, 12)) + '…</div>'; }).join('');
+      h += '<h4>Sidecar vs this bundle</h4><div>' + cc.inBoth + ' of ' + cc.sidecarListedHosts + ' sidecar-listed hosts are in this bundle; ' + cc.compared + ' compared by ASN, ' + cc.agree + ' agree' + (cc.disagree.length ? ', ' + cc.disagree.length + ' differ (' + esc(cc.disagree.slice(0, 5).map(function(d) { return d.id + ' AS' + d.snapshotAsn + ' vs AS' + d.sidecarAsn; }).join('; ')) + ')' : '') + '. The two describe different moments; neither is corrected by the other.</div>';
+      return h;
+    }
+    function draw() {
+      var h = '<div class="irow-h"><b>Infrastructure grouping</b> ' + sel('in-src', src, body ? [['sidecar', 'Infrastructure Lens sidecar'], ['snapshot', 'Snapshot enrichment']] : [['snapshot', 'Snapshot enrichment']]) +
+        ' ' + sel('in-tab', tab, [['groups', 'Groups'], ['flows', 'Flows'], ['sources', 'Sources']]) + (tab === 'groups' ? ' ' + sel('in-by', by, [['asn', 'by ASN'], ['org', 'by organization'], ['prefix', 'by prefix']]) : '') + ' <button id="in-close">close</button></div>';
+      if (problem) h += '<div class="warn">SIDECAR PROBLEM: ' + esc(problem) + '</div>';
+      if (!body) h += '<div class="warn">No infrastructure sidecar embedded: grouping below is from per-host enrichment in the snapshot only (INFERRED).</div>';
+      if (msg) h += '<div class="warn">' + esc(msg) + '</div>';
+      h += tab === 'groups' ? drawGroups('') : tab === 'flows' ? drawFlows('') : drawSources('');
+      h += '<div class="dim foot">' + esc(BI.boundary()) + '</div>';
+      ov.innerHTML = h;
+    }
+    ov.addEventListener('change', function(ev) { var t = ev.target; msg = '';
+      if (t.id === 'in-src') src = t.value; else if (t.id === 'in-tab') tab = t.value; else if (t.id === 'in-by') by = t.value; draw(); });
+    ov.addEventListener('click', function(ev) {
+      var t = ev.target; if (t.id === 'in-close') { ov.style.display = 'none'; return; }
+      var tr = t.closest ? t.closest('tr') : null; if (!tr) return; msg = '';
+      if (tr.dataset.g !== undefined) { var r = rows[Number(tr.dataset.g)]; isolate(r.hostsInBundle || r.ids || []); }
+      else if (tr.dataset.f !== undefined) { var f = rows[Number(tr.dataset.f)], pick = [];
+        (body.domains || []).forEach(function(d) { if (d.id === f.source || d.id === f.target) pick = pick.concat(d.observedHostIds || []); }); isolate(pick); }
+    });
+    btn.onclick = function() { var on = ov.style.display === 'none'; ov.style.display = on ? 'block' : 'none'; msg = ''; if (on) draw(); };
+    document.getElementById('gm-3d').addEventListener('click', function() { ov.style.display = 'none'; });
+    var gm = document.getElementById('gm-map'); if (gm) gm.addEventListener('click', function() { ov.style.display = 'none'; });
+  }
+
   function _bundleWireGeo() {
     var NL = String.fromCharCode(10), BG = window.BundleGeo, wrap = document.getElementById('graph-wrap');
     if (!BG || !wrap) return;
@@ -31834,6 +31919,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     _bundleWireSlice2();
     _bundleWireExplorer();
     _bundleWireGeo();
+    _bundleWireInfra();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {
