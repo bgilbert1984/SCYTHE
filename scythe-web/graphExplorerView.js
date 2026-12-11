@@ -62,11 +62,19 @@ export class GraphExplorerView {
     }
     this.state = {text: "", protocol: "", start: "", end: "", focusId: "", focusEnabled: false,
       depth: 1, nodeLimit: 100, edgeLimit: 150, nodeOffset: 0, edgeOffset: 0};
-    this.visible = false; this.sequence = 0; this.result = null;
+    this.visible = false; this.sequence = 0; this.result = null; this.applied = null;
+    this.exportButton = root.querySelector("[data-graph-explorer-export]");
+    this.exportButton?.addEventListener("click", () => {
+      const a = this.appliedCriteria();
+      if (this.isDirty() || !a?.narrowing) return;           // only the exact, applied, narrowed criteria may be exported
+      this.root.dispatchEvent(new this.window.CustomEvent("scythe-web:bundle-investigation", {bubbles: true, detail: a}));
+    });
     this.form.addEventListener("submit", (event) => { event.preventDefault(); this.#readFilters(); this.#resetPage(); void this.refresh(); });
     root.querySelector("[data-graph-explorer-clear]")?.addEventListener("click", () => this.clear());
     this.focus?.addEventListener("click", () => { this.#readFilters(); this.state.focusEnabled = !this.state.focusEnabled;
       this.focus.setAttribute("aria-pressed", String(this.state.focusEnabled)); this.#resetPage(); void this.refresh(); });
+    this.form.addEventListener("input", () => this.#notifyApplied());
+    this.form.addEventListener("change", () => this.#notifyApplied());
     this.previous?.addEventListener("click", () => this.page(-1));
     this.next?.addEventListener("click", () => this.page(1));
   }
@@ -80,7 +88,31 @@ export class GraphExplorerView {
     if (!selection?.entityId) return;
     this.state.focusId = String(selection.entityId);
     this.focus.textContent = `FOCUS // ${this.state.focusId}`;
-    this.focus.disabled = false;
+    this.focus.disabled = false; this.#notifyApplied();
+  }
+
+  /** The criteria of the last SUCCESSFUL result, exactly as the server applied them (null before one exists, or when the focus was not found). */
+  appliedCriteria() {
+    const r = this.result; if (!r?.query) return null;
+    if (r.focus?.requested && !r.focus.found) return null;
+    const q = r.query, focusId = r.focus?.requested ? String(r.focus.id) : "";
+    const criteria = {query: q.text ?? "", protocol: q.protocol ?? "", start: q.start ?? null, end: q.end ?? null, focusId, depth: focusId ? Number(r.focus.depth ?? 1) : 1};
+    const narrowing = Boolean(criteria.query || criteria.protocol || criteria.focusId || criteria.start != null || criteria.end != null);
+    return {criteria, narrowing, graphRevision: r.graphRevision, counts: r.counts ?? null, scanTruncated: Boolean(r.scanTruncated)};
+  }
+
+  /** True when the form or the focus toggle no longer matches what produced the shown result. */
+  isDirty() {
+    if (!this.result) return true;
+    const data = new FormData(this.form), a = this.applied ?? {};
+    return String(data.get("q") ?? "") !== (a.text ?? "") || String(data.get("protocol") ?? "") !== (a.protocol ?? "") ||
+      String(data.get("start") ?? "") !== (a.start ?? "") || String(data.get("end") ?? "") !== (a.end ?? "") ||
+      Number(data.get("depth") ?? 1) !== (a.depth ?? 1) || this.state.focusEnabled !== (a.focusEnabled ?? false) ||
+      (this.state.focusEnabled && this.state.focusId !== (a.focusId ?? ""));
+  }
+
+  #notifyApplied() {
+    this.root.dispatchEvent(new this.window.CustomEvent("scythe-web:explorer-state", {bubbles: true, detail: {dirty: this.isDirty(), applied: this.appliedCriteria()}}));
   }
 
   #readFilters() {
@@ -124,11 +156,11 @@ export class GraphExplorerView {
         throw new Error("explorer response violated its bounded contract");
       }
       if (sequence !== this.sequence) return;
-      this.result = result; this.#render(result);
+      this.result = result; this.applied = {...this.state}; this.#render(result); this.#notifyApplied();
     } catch (error) {
       if (sequence !== this.sequence) return;
       this.counts.textContent = `GRAPH EXPLORER // UNAVAILABLE // ${error.message}`;
-      this.nodes.replaceChildren(); this.edges.replaceChildren();
+      this.nodes.replaceChildren(); this.edges.replaceChildren(); this.result = null; this.#notifyApplied();
     }
   }
 

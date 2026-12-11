@@ -115,6 +115,8 @@ def _normalize_investigation(raw):
         raise BundleError("depth must be 0, 1 or 2")
     if not 0 <= depth <= 2:
         raise BundleError("depth must be 0, 1 or 2")
+    if not focus:
+        depth = 1      # depth only means something with a focus entity; the same selection must not get two cache identities
     start, end = _epoch(raw.get("start"), "start"), _epoch(raw.get("end"), "end")
     if start is not None and end is not None and start > end:
         start, end = end, start

@@ -89,7 +89,8 @@ class ParamsTests(unittest.TestCase):
 
     def test_investigation_params(self):
         n = bj.normalize_params({"profile": "investigation", "query": " 10.0.0.1 ", "protocol": "TCP", "depth": 2, "start": "200", "end": 100})
-        self.assertEqual((n["query"], n["protocol"], n["depth"], n["start"], n["end"]), ("10.0.0.1", "tcp", 2, 100.0, 200.0))     # swapped window is ordered
+        self.assertEqual((n["query"], n["protocol"], n["depth"], n["start"], n["end"]), ("10.0.0.1", "tcp", 1, 100.0, 200.0))     # depth means nothing without a focus
+        self.assertEqual(bj.normalize_params({"profile": "investigation", "focusId": "h", "depth": 2})["depth"], 2)     # swapped window is ordered
         self.assertTrue(bj.normalize_params({"profile": "investigation", "focusId": "host:a"})["focusId"])
         for bad in ({}, {"query": "  "}, {"query": "x" * 129}, {"query": "a", "protocol": "t cp"}, {"query": "a", "depth": 3}, {"query": "a", "depth": "x"},
                     {"query": "a", "start": "nan"}, {"query": "a", "end": -1}, {"query": "a", "includeInfrastructure": True}):
@@ -97,6 +98,13 @@ class ParamsTests(unittest.TestCase):
                 bj.normalize_params({"profile": "investigation", **bad})
         a, b = (bj.normalize_params({"profile": "investigation", "query": q}) for q in ("a", "b"))
         self.assertNotEqual(bj.identity_of(a, "v"), bj.identity_of(b, "v"))
+
+    def test_cache_query_strings_and_post_body_share_one_identity(self):
+        post = bj.normalize_params({"profile": "investigation", "query": "36352", "protocol": "tcp", "focusId": None, "depth": 1, "start": None, "end": None, "includeInfrastructure": False})
+        query = bj.normalize_params({"profile": "investigation", "query": "36352", "protocol": "TCP", "focus_id": "", "focusId": "", "depth": "1", "start": "", "end": None})
+        self.assertEqual(bj.identity_of(post, "v"), bj.identity_of(query, "v"))
+        win = bj.normalize_params({"profile": "investigation", "query": "x", "start": "1796900000.0", "end": "1796900100"})
+        self.assertEqual(bj.identity_of(win, "v"), bj.identity_of(bj.normalize_params({"profile": "investigation", "query": "x", "start": 1796900000, "end": 1796900100.0}), "v"))
 
     def test_infrastructure_must_be_explicitly_true(self):
         self.assertFalse(bj.normalize_params({"includeInfrastructure": "yes"})["includeInfrastructure"])
@@ -269,6 +277,15 @@ class RouteTests(ServiceBase):
         c = self.client.get("/api/bundles/cache?revision=graph-1").get_json(); self.assertTrue(c["matches"][0]["usable"])
         again = self.client.post("/api/bundles/jobs", json={"revision": "graph-1"}); self.assertEqual((again.status_code, again.get_json()["outcome"]), (200, "cached"))
         ev = self.client.get(f"/api/bundles/jobs/{jid}/events"); self.assertEqual(ev.mimetype, "text/event-stream"); self.assertIn(b'"state": "complete"', ev.data)
+
+    def test_investigation_cache_lookup_finds_the_artifact_the_post_built(self):
+        r = self.client.post("/api/bundles/jobs", json={"profile": "investigation", "query": "36352", "protocol": "tcp", "focusId": None, "includeInfrastructure": False})
+        self.assertEqual(r.status_code, 202); self.svc.wait(r.get_json()["job"]["jobId"])
+        hit = self.client.get("/api/bundles/cache?profile=investigation&query=36352&protocol=tcp&revision=graph-1").get_json()
+        self.assertTrue(hit["matches"] and hit["matches"][0]["usable"])
+        miss = self.client.get("/api/bundles/cache?profile=investigation&query=other&protocol=tcp&revision=graph-1").get_json()
+        self.assertEqual(miss["matches"], [])                                                      # every criterion is part of the identity
+        self.assertEqual(self.client.get("/api/bundles/cache?profile=investigation").status_code, 400)   # no narrowing criterion
 
     def test_bad_requests_get_plain_errors(self):
         self.assertEqual(self.client.post("/api/bundles/jobs", json={"profile": "full"}).status_code, 400)
