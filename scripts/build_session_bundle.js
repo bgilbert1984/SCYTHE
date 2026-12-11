@@ -68,6 +68,15 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
+  // the embedded copy omits the write-provenance blocks (metadata.provenance_write: request ids, operator ids, write fingerprints), which are audit data, not evidence the
+  // views use; they dominate entry size. The snapshot hash in the manifest still covers the ORIGINAL entries, and the omission is recorded there.
+  const omit = { field: 'metadata.provenance_write', entries: 0, bytes: 0 };
+  const slim = x => {
+    if (!x || !x.metadata || x.metadata.provenance_write === undefined) return x;
+    omit.entries++; omit.bytes += Buffer.byteLength(JSON.stringify(x.metadata.provenance_write), 'utf8');
+    const { provenance_write, ...rest } = x.metadata; return { ...x, metadata: rest };
+  };
+  graph = { ...graph, nodes: graph.nodes.map(slim), edges: graph.edges.map(slim) };
   // the sensor/operator location is never embedded: the geo block is dropped from sensor nodes (the snapshot hash below still covers the original)
   let sensorLocationsWithheld = 0;
   const nodes = graph.nodes.map(n => {
@@ -98,6 +107,7 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
   manifest.locationDisclosure.sensorLocationsWithheld = sensorLocationsWithheld;
+  manifest.embeddedCopy = { omitted: [omit.field], entriesAffected: omit.entries, approxBytesOmitted: omit.bytes, note: 'audit data left out of the embedded copy; the snapshot sha256 covers the original entries' };
   if (styler) { const TL = require('./bundle_timeline.js'); manifest.timeline = TL.coverage(TL.index(snapshotNodes, snapshotEdges)); }   // what the replay can say, from the snapshot's own recorded times
   if (styler) manifest.geography = require('./bundle_geo.js').coverage(snapshotNodes);   // coverage of the GeoIP estimates the map draws (host nodes of the snapshot only)
   let infraBlock = '';
