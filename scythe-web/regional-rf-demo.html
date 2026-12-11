@@ -116,6 +116,19 @@
     .live-hypergraph__bundle:hover,.live-hypergraph__bundle:focus-visible { color:#fff; border-color:#63ffd1;
       outline:none; box-shadow:0 0 10px rgba(99,255,209,.3); }
     .live-hypergraph__bundle:disabled { color:#526674; border-color:#24404f; cursor:wait; }
+    .bundle-panel { position:absolute; z-index:7; top:26px; right:8px; width:min(340px,calc(100% - 16px)); padding:8px 10px;
+      background:rgba(3,9,20,.97); border:1px solid #26765f; color:#ccefff; font:10px/1.45 ui-monospace,monospace; box-shadow:0 6px 22px rgba(0,0,0,.6); }
+    .bundle-panel[hidden] { display:none; }
+    .bundle-panel h3 { margin:0 0 4px; font-size:10px; letter-spacing:.08em; color:#63ffd1; }
+    .bundle-panel .bp-dim { color:#7f98a8; }
+    .bundle-panel .bp-warn { color:#ffcf66; border:1px solid #6a5420; padding:3px 5px; margin:4px 0; }
+    .bundle-panel .bp-row { margin:4px 0; }
+    .bundle-panel button { margin:2px 4px 2px 0; padding:3px 7px; color:#63ffd1; background:#071422; border:1px solid #26765f; font:9px ui-monospace,monospace; cursor:pointer; }
+    .bundle-panel button:disabled { color:#526674; border-color:#24404f; cursor:not-allowed; }
+    .bundle-panel .bp-stages { display:flex; gap:3px; margin:4px 0; }
+    .bundle-panel .bp-stages i { flex:1; height:5px; background:#17303f; }
+    .bundle-panel .bp-stages i[data-s="done"] { background:#63ffd1; }
+    .bundle-panel .bp-stages i[data-s="running"] { background:#ffcf66; }
     .live-hypergraph__modes { display:flex; flex-wrap:wrap; gap:4px; padding:5px 8px;
       border-bottom:1px dashed rgba(0,212,255,.25); }
     .live-hypergraph__modes button { color:#7f9bad; background:#071422; border:1px solid #24506a;
@@ -441,7 +454,8 @@
     <aside id="live-hypergraph" class="live-hypergraph" aria-label="Live network hypergraph">
       <button class="live-hypergraph__resize" type="button" data-live-graph-resize aria-label="Resize live hypergraph">↗</button>
       <button id="live-hypergraph-bundle" class="live-hypergraph__bundle" type="button"
-        title="Download a self-contained offline snapshot of the current live hypergraph">📦 BUNDLE</button>
+        title="Build and download a self-contained offline Hypergraph Bundle V2 of the current live hypergraph" aria-haspopup="dialog" aria-expanded="false">📦 BUNDLE</button>
+      <div id="bundle-panel" class="bundle-panel" role="dialog" aria-label="Hypergraph Bundle export" hidden></div>
       <div class="live-hypergraph__status" data-live-graph-status>LIVE HYPERGRAPH // CONNECTING…</div>
       <div class="live-hypergraph__modes" role="tablist" aria-label="Hypergraph views">
         <button id="hypergraph-mode-3d" type="button" role="tab" aria-pressed="true" aria-selected="true" disabled>3D CAUSAL CHAMBER</button>
@@ -606,6 +620,7 @@
     import { GraphExplorerView } from "./graphExplorerView.js";
     import { GraphOpsInvestigationTabs, investigationKey } from "./graphOpsInvestigationTabs.js";
     import { downloadOfflineHypergraphBundle } from "./offlineHypergraphBundle.js";
+    import { BundleExportController, PROFILES, describeCache, describeJob } from "./bundleExportController.js";
     import { HypergraphLocationView } from "./hypergraphLocationView.js";
     import { InfrastructureController } from "./infrastructureController.js";
     import { InfrastructureLensView } from "./infrastructureLensView.js";
@@ -808,25 +823,64 @@
       document.querySelector("[data-live-graph-status]").textContent = `LIVE HYPERGRAPH // UNAVAILABLE // ${error.message}`;
     });
     window.scytheLiveHypergraph = liveHypergraph;
-    document.getElementById("live-hypergraph-bundle").addEventListener("click", async (event) => {
-      const button = event.currentTarget;
-      const graph = liveHypergraph.latestGraph;
-      if (!graph?.nodes?.length) {
-        button.textContent = "EMPTY";
-        setTimeout(() => { button.textContent = "📦 BUNDLE"; }, 1800);
-        return;
+    {
+      const bundleButton = document.getElementById("live-hypergraph-bundle"), panel = document.getElementById("bundle-panel");
+      const exporter = new BundleExportController();
+      let includeInfra = false, v1Note = "";
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+      const revision = () => liveHypergraph.latestGraph?.graphRevision ?? null;
+      const params = () => ({revision: revision(), includeInfrastructure: includeInfra});
+      async function buildV1() {
+        const graph = liveHypergraph.latestGraph;
+        if (!graph?.nodes?.length) { v1Note = "The live graph is empty."; return render(exporter.state); }
+        v1Note = "Building the v1 snapshot in this browser…"; render(exporter.state);
+        try { const artifact = await downloadOfflineHypergraphBundle(graph); v1Note = `Saved v1 snapshot · ${(artifact.bytes / 1024).toFixed(0)} KB (500 nodes and 1,000 edges at most; no Explorer, Geography, Infrastructure or Replay views).`; }
+        catch (error) { console.error("[Offline Hypergraph Bundle v1]", error); v1Note = `v1 snapshot failed: ${error.message}`; }
+        render(exporter.state);
       }
-      button.disabled = true; button.textContent = "BUILDING…";
-      try {
-        const artifact = await downloadOfflineHypergraphBundle(graph);
-        button.textContent = `SAVED ${artifact.bytes > 999999 ? `${(artifact.bytes / 1048576).toFixed(1)}M` : `${Math.ceil(artifact.bytes / 1024)}K`}`;
-      } catch (error) {
-        console.error("[Offline Hypergraph Bundle]", error);
-        button.textContent = "FAILED"; button.title = `Bundle failed: ${error.message}`;
-      } finally {
-        setTimeout(() => { button.disabled = false; button.textContent = "📦 BUNDLE"; }, 2200);
+      function render(s) {
+        const busy = ["checking", "building", "downloading"].includes(s.phase);
+        bundleButton.textContent = s.phase === "building" ? `BUILDING ${s.job ? Math.min(s.job.stagesDone + 1, s.job.stageCount) + "/" + s.job.stageCount : "…"}` : s.phase === "downloading" ? "VERIFYING…" : "📦 BUNDLE";
+        if (panel.hidden) return;
+        const usable = s.cache?.usable ?? null, shown = usable ?? s.cache?.newest ?? null, ready = s.phase === "ready" || s.phase === "done" || s.phase === "error" || s.phase === "idle";
+        const scope = PROFILES.map((p) => `<div class="bp-row"><label><input type="radio" name="bundle-scope" ${p.id === "viewport" ? "checked" : ""} ${p.available ? "" : "disabled"}> ${esc(p.label)}</label>
+          <span class="bp-dim">${esc(p.detail)}${p.available ? "" : " · " + esc(p.reason)}</span></div>`).join("");
+        let h = `<h3>HYPERGRAPH BUNDLE V2</h3><div class="bp-dim">Self-contained offline workstation: Explorer, evidence and protocol styling, Geography, Infrastructure, Replay, Findings.</div>${scope}
+          <div class="bp-row"><label><input id="bundle-infra" type="checkbox" ${includeInfra ? "checked" : ""} ${busy ? "disabled" : ""}> include the Infrastructure Lens</label>
+          <div class="bp-dim">Captures the lens response (PeeringDB self-reported, RIS control-plane). The capture refreshes PeeringDB for this graph's ASNs and updates the RIS Live scope, as this page's own Infrastructure tab does.</div></div>`;
+        if (s.phase === "checking") h += `<div class="bp-row bp-dim">Checking for a cached bundle…</div>`;
+        if (s.phase === "unavailable") h += `<div class="bp-warn">${esc(s.message)} The v1 browser-built snapshot is still available below.</div>`;
+        if (s.cache && ready) h += `<div class="bp-row">${esc(describeCache(shown))}</div>
+          <div class="bp-row">${usable ? `<button id="bundle-use-cache">DOWNLOAD CACHED</button>` : ""}<button id="bundle-build">${usable ? "GENERATE FRESH" : "GENERATE BUNDLE"}</button></div>`;
+        if (s.phase === "idle" && !s.cache) h += `<div class="bp-row"><button id="bundle-build">GENERATE BUNDLE</button></div>`;
+        if (s.phase === "building") {
+          h += `<div class="bp-row">${esc(describeJob(s.job) || "Starting…")}</div><div class="bp-stages">${(s.job?.stages ?? [1, 2, 3, 4].map(() => ({status: "pending"}))).map((x) => `<i data-s="${x.status}"></i>`).join("")}</div>
+            <div class="bp-row"><button id="bundle-cancel">CANCEL</button> <span class="bp-dim">stage count only; no percentage is estimated</span></div>`;
+        }
+        if (s.phase === "downloading" || s.phase === "done" || s.phase === "error") h += `<div class="${s.phase === "error" ? "bp-warn" : "bp-row"}">${esc(s.message)}</div>`;
+        h += `<div class="bp-row bp-dim">Bounded to the current live view: up to 500 nodes and 1,000 edges. Location estimates are inferred GeoIP; no operator or receiver location is included.</div>
+          <div class="bp-row"><button id="bundle-v1" ${busy ? "disabled" : ""}>V1 SNAPSHOT (this browser)</button><button id="bundle-close">CLOSE</button></div>${v1Note ? `<div class="bp-dim">${esc(v1Note)}</div>` : ""}`;
+        panel.innerHTML = h;
       }
-    });
+      exporter.subscribe(render);
+      function openPanel() {
+        panel.hidden = false; bundleButton.setAttribute("aria-expanded", "true"); v1Note = "";
+        if (!liveHypergraph.latestGraph?.nodes?.length) { exporter.reset(); render({...exporter.state, phase: "idle"}); panel.insertAdjacentHTML("afterbegin", `<div class="bp-warn">The live graph is empty; there is nothing to bundle yet.</div>`); return; }
+        exporter.checkCache(params());
+      }
+      function closePanel() { panel.hidden = true; bundleButton.setAttribute("aria-expanded", "false"); }
+      bundleButton.addEventListener("click", () => (panel.hidden ? openPanel() : closePanel()));
+      panel.addEventListener("click", (event) => {
+        const id = event.target.id;
+        if (id === "bundle-close") closePanel();
+        else if (id === "bundle-use-cache") { const m = exporter.state.cache?.usable; if (m) exporter.download(m.artifactId, m.sha256); }
+        else if (id === "bundle-build") exporter.start(params(), {fresh: Boolean(exporter.state.cache?.usable)});
+        else if (id === "bundle-cancel") exporter.cancel();
+        else if (id === "bundle-v1") buildV1();
+      });
+      panel.addEventListener("change", (event) => { if (event.target.id === "bundle-infra") { includeInfra = event.target.checked; exporter.checkCache(params()); } });
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !panel.hidden) closePanel(); });
+    }
     let liveHypergraph3D = null;
     const mode3D = document.getElementById("hypergraph-mode-3d");
     const mode2D = document.getElementById("hypergraph-mode-2d");
