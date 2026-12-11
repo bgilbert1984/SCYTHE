@@ -31031,6 +31031,19 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #explorer-pane .res:hover{background:rgba(74,158,255,0.1)}
 #explorer-pane .dim{color:#667}
 #explorer-pane h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
+#geo-overlay{position:absolute;inset:0;z-index:20;background:#05070f}
+#geo-panel{position:absolute;top:44px;left:8px;width:230px;max-height:calc(100% - 120px);overflow:auto;background:rgba(5,5,25,0.94);border:1px solid #1a4a6a;border-radius:6px;padding:8px;font-size:10px;color:#9fb3c8}
+#geo-panel h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
+#geo-panel .gp-row{margin:3px 0}
+#geo-panel .gp-item{padding:2px 0;border-bottom:1px solid #1a2a3a;cursor:pointer}
+#geo-panel .gp-item:hover{background:rgba(74,158,255,0.1)}
+#geo-panel .dim{color:#667}
+#geo-panel select,#geo-panel input{background:#0a0a1a;color:#cde;border:1px solid #1a3a5a;border-radius:3px;font-size:10px}
+#geo-panel button{background:#0d2540;color:#8cf;border:1px solid #1a4a6a;border-radius:3px;font-size:10px;padding:1px 6px;cursor:pointer}
+#geo-tip{display:none;position:absolute;max-width:250px;background:rgba(5,5,25,0.97);border:1px solid #1a4a6a;border-radius:4px;padding:6px;font-size:10px;color:#cde;white-space:pre-wrap;pointer-events:none;z-index:40}
+#geo-status{position:absolute;left:250px;bottom:6px;font-size:9px;color:#667;white-space:pre-line;max-width:60%}
+.gbtn{background:#0d2540;color:#8cf;border:1px solid #1a4a6a;border-radius:3px;font-size:10px;padding:3px 9px;cursor:pointer}
+.gbtn.on{background:#1a4a7a;color:#fff}
 pre.ins{white-space:pre-wrap;font-size:10px;color:#9fb3c8;margin:6px 0 0;padding:6px;border:1px solid #223;border-radius:3px;max-height:220px;overflow:auto}
 #sel-panel{display:none;position:fixed;top:56px;right:12px;width:220px;background:rgba(5,5,25,0.97);border:1px solid #1a4a6a;border-radius:6px;padding:10px;font-size:11px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
 #sel-panel h2{font-size:11px;color:#4a9eff;margin-bottom:6px}
@@ -31128,6 +31141,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   // Centralized deselect — all clear paths route through here
   function _bundleClearSelection() {
     _bundleHighlightMesh(null);
+    if (window._bundleMapSelect) window._bundleMapSelect(null);
     var panel = document.getElementById('sel-panel');
     if (panel) panel.style.display = 'none';
     document.querySelectorAll('.n-row').forEach(function(r) { r.style.background = ''; });
@@ -31229,6 +31243,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       if (r.dataset.id === id) r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     _bundleHighlightMesh(id);
+    if (window._bundleMapSelect) window._bundleMapSelect(id);
     // Sync keyboard cursor so ↑↓ continues from this node
     if (window._bundleNodeIdxMap && window._bundleNodeIdxMap[id] !== undefined)
       window._bundleNodeCursor = window._bundleNodeIdxMap[id];
@@ -31260,6 +31275,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     L.nodeSet = window._bundleNodeSet || null;
     if (window._graphSelectedId) _bundleClearSelection();
     window._bundleRebuildEdges();
+    if (window._bundleMapRefresh) window._bundleMapRefresh();
     if (window._graphHyperGroup) window._graphHyperGroup.visible = L.hyperedges !== false;
     var meshes = window._graphMeshById || {};
     Object.keys(meshes).forEach(function(id) {
@@ -31440,6 +31456,153 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     $('ex-comp').innerHTML = '<div class="dim">' + comp.count + ' component' + (comp.count === 1 ? '' : 's') + '; click to isolate</div>' +
       comp.components.slice(0, 6).map(function(c, i) { return '<div class="res" data-comp="' + i + '"><b>component ' + (i + 1) + '</b> <span class="dim">' + c.size + ' nodes</span></div>'; }).join('');
     run();
+  }
+  // ---- Slice 4: geography view. GeoIP ESTIMATES of IP network locations, never device locations; offline; no basemap beyond a graticule ----
+  function _bundleWireGeo() {
+    var NL = String.fromCharCode(10), BG = window.BundleGeo, wrap = document.getElementById('graph-wrap');
+    if (!BG || !wrap) return;
+    var est = BG.estimates(GDATA.nodes), pts = est.points, byId = {};
+    pts.forEach(function(p) { byId[p.id] = p; });
+    var listing = null, view = BG.fullWorld(), mode = 'hosts', showRadius = true, selected = null, W = 800, H = 500;
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:absolute;top:8px;left:8px;z-index:30;display:flex;gap:4px';
+    bar.innerHTML = '<button id="gm-3d" class="gbtn on">3D graph</button><button id="gm-map" class="gbtn">Geography</button>';
+    wrap.appendChild(bar);
+    var ov = document.createElement('div'); ov.id = 'geo-overlay';
+    ov.innerHTML = '<svg id="geo-svg" width="100%" height="100%"></svg><div id="geo-panel"></div><div id="geo-tip"></div><div id="geo-status"></div>';
+    wrap.appendChild(ov);
+    var svg = document.getElementById('geo-svg'), panel = document.getElementById('geo-panel'), tip = document.getElementById('geo-tip');
+    function esc(s) { return he(s); }
+    function visiblePoints() {
+      var set = window._bundleNodeSet; return set ? pts.filter(function(p) { return set[p.id]; }) : pts;
+    }
+    function el(tag, attrs, parent) {
+      var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e); return e;
+    }
+    function nodeTip(id) { var n = nodeIndex[id]; return n && n.__inspect && n.__inspect.tooltip ? n.__inspect.tooltip : id; }
+    function showTip(ev, text) {
+      var b = ov.getBoundingClientRect(); tip.textContent = text; tip.style.display = 'block';
+      tip.style.left = Math.min(b.width - 260, ev.clientX - b.left + 12) + 'px'; tip.style.top = Math.min(b.height - 140, ev.clientY - b.top + 12) + 'px';
+    }
+    function render() {
+      if (ov.style.display === 'none') return;
+      var r = svg.getBoundingClientRect(); W = Math.max(300, r.width); H = Math.max(200, r.height);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.replaceChildren();
+      var g = el('g', {}, svg), P = visiblePoints();
+      el('rect', { x: 18, y: 18, width: W - 36, height: H - 36, fill: '#030914', stroke: '#24506a' }, g);
+      var span = view.lon1 - view.lon0, step = span > 200 ? 30 : span > 80 ? 10 : span > 30 ? 5 : span > 10 ? 2 : span > 4 ? 1 : span > 1 ? 0.25 : 0.05;
+      var x0 = Math.ceil(view.lon0 / step) * step, y0 = Math.ceil(view.lat0 / step) * step, i, a, b;
+      for (i = x0; i <= view.lon1; i += step) { a = BG.project(view.lat0, i, view, W, H); b = BG.project(view.lat1, i, view, W, H);
+        el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#183349', 'stroke-dasharray': '2 4' }, g);
+        var tx = el('text', { x: a.x + 2, y: H - 20, fill: '#35607a', 'font-size': 9 }, g); tx.textContent = (Math.round(i * 100) / 100) + '°'; }
+      for (i = y0; i <= view.lat1; i += step) { a = BG.project(i, view.lon0, view, W, H); b = BG.project(i, view.lon1, view, W, H);
+        el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#183349', 'stroke-dasharray': '2 4' }, g);
+        var ty = el('text', { x: 20, y: a.y - 2, fill: '#35607a', 'font-size': 9 }, g); ty.textContent = (Math.round(i * 100) / 100) + '°'; }
+      var drawn = 0;
+      if (mode === 'hosts') {
+        BG.cluster(P, view, W, H, 24).forEach(function(c) {
+          var multi = c.count > 1, ids = c.ids, rad = multi ? Math.min(22, 7 + Math.log2(c.count) * 3) : 5;
+          if (!multi && showRadius && byId[ids[0]].radiusKm !== null) {
+            var pr = BG.radiusToPixels(byId[ids[0]].radiusKm, c.lat, view, W, H);
+            if (pr > 3) el('circle', { cx: c.x, cy: c.y, r: Math.min(pr, 400), fill: 'rgba(247,209,84,.07)', stroke: 'rgba(247,209,84,.45)', 'stroke-dasharray': '3 3' }, g);
+          }
+          var isSel = selected && ids.indexOf(selected) >= 0;
+          var m = el('circle', { cx: c.x, cy: c.y, r: rad, fill: multi ? 'rgba(247,209,84,.55)' : '#f7d154', stroke: isSel ? '#fff' : '#a88a1c', 'stroke-width': isSel ? 2.5 : 1, style: 'cursor:pointer' }, g);
+          if (multi) { var t = el('text', { x: c.x, y: c.y + 3, 'text-anchor': 'middle', 'font-size': 9, fill: '#111', style: 'pointer-events:none' }, g); t.textContent = c.count; }
+          m.addEventListener('mousemove', function(ev) { showTip(ev, multi ? c.count + ' GeoIP-estimated hosts in this cell (estimates, not device locations)' + NL + '' + c.points.slice(0, 6).map(function(p) { return p.id + '  ' + [p.city, p.country].filter(Boolean).join(', '); }).join('' + NL + '') + (c.count > 6 ? '' + NL + '+ ' + (c.count - 6) + ' more' : '') : nodeTip(ids[0])); });
+          m.addEventListener('mouseleave', function() { tip.style.display = 'none'; });
+          m.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            if (!multi) { _bundleSelectNode(ids[0]); return; }
+            var nb = BG.boundsFor(c.points, 0.3);
+            if ((nb.lon1 - nb.lon0) >= (view.lon1 - view.lon0) * 0.9) { listing = { title: c.count + ' hosts at this GeoIP estimate (they share a stated position; zooming cannot separate them)', ids: c.ids }; renderPanel(visiblePoints()); }
+            else { view = nb; render(); }
+          });
+          drawn++;
+        });
+      } else {
+        BG.aggregate(P, mode).forEach(function(a) {
+          var s = BG.project(a.lat, a.lon, view, W, H);
+          if (s.x < 0 || s.x > W || s.y < 0 || s.y > H) return;
+          var rad = Math.min(30, 8 + Math.log2(a.count + 1) * 4);
+          var m = el('circle', { cx: s.x, cy: s.y, r: rad, fill: 'rgba(93,225,197,.35)', stroke: '#5de1c5', style: 'cursor:pointer' }, g);
+          var t = el('text', { x: s.x, y: s.y + 3, 'text-anchor': 'middle', 'font-size': 9, fill: '#e8fff9', style: 'pointer-events:none' }, g); t.textContent = a.count;
+          if (rad + 6 < 40 && a.label) { var lb = el('text', { x: s.x, y: s.y - rad - 3, 'text-anchor': 'middle', 'font-size': 9, fill: '#7fd1be', style: 'pointer-events:none' }, g); lb.textContent = a.label.split(',')[0].slice(0, 22); }
+          m.addEventListener('mousemove', function(ev) { showTip(ev, a.label + '' + NL + '' + a.count + ' GeoIP-estimated hosts' + NL + 'marker = mean of host estimates, not a place' + (a.maxRadiusKm !== null ? '' + NL + 'largest stated radius ' + a.maxRadiusKm + ' km (' + a.withRadius + ' of ' + a.count + ' have one)' : '' + NL + 'no uncertainty radius provided')); });
+          m.addEventListener('mouseleave', function() { tip.style.display = 'none'; });
+          m.addEventListener('click', function(ev) { ev.stopPropagation(); view = BG.boundsFor(a.ids.map(function(id) { return byId[id]; }), 0.3); render(); });
+          drawn++;
+        });
+      }
+      // scale bar (kilometres at the window's centre latitude)
+      var cl = (view.lat0 + view.lat1) / 2, kpp = BG.kmPerPixel(view, W, 18, cl), nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], km = nice[0];
+      nice.forEach(function(v) { if (v / kpp < 140) km = v; });
+      el('line', { x1: W - 24 - km / kpp, y1: H - 26, x2: W - 24, y2: H - 26, stroke: '#7fb', 'stroke-width': 2 }, g);
+      var sb = el('text', { x: W - 24 - km / kpp, y: H - 30, fill: '#7fb', 'font-size': 9 }, g); sb.textContent = km + ' km at ' + Math.round(cl) + '°';
+      document.getElementById('geo-status').textContent = BG.boundary(P.length, est.total - (pts.length - P.length)) + (window._bundleNodeSet ? '' + NL + 'SHOWING THE EXPLORER ISOLATION ONLY' : '') +
+        '' + NL + 'MAP // GRATICULE ONLY (no coastlines) · EQUIRECTANGULAR · ' + drawn + ' MARKERS DRAWN · UNCERTAINTY CIRCLES ONLY WHERE A RADIUS IS PROVIDED';
+      renderPanel(P);
+    }
+    function renderPanel(P) {
+      var ctry = BG.aggregate(P, 'country'), city = BG.aggregate(P, 'city').slice(0, 12), cov = BG.coverage(GDATA.nodes);
+      var h = listing ? '<div class="gp-row"><b>' + esc(listing.title) + '</b> <button id="gp-close">close</button></div>' + listing.ids.slice(0, 60).map(function(id) {
+        var p = byId[id]; return '<div class="gp-item" data-n="' + esc(id) + '"><b>' + esc(id.replace('host:', '')) + '</b> <span class="dim">' + esc([p.city, p.country].filter(Boolean).join(', ')) + (p.radiusKm !== null ? ' · ±' + p.radiusKm + ' km' : ' · no radius stated') + '</span></div>'; }).join('') +
+        (listing.ids.length > 60 ? '<div class="dim">+ ' + (listing.ids.length - 60) + ' more (use the Explorer to list them)</div>' : '') + '<hr>' : '';
+      h += '<div class="gp-row"><b>View</b> <select id="gp-mode"><option value="hosts"' + (mode === 'hosts' ? ' selected' : '') + '>individual hosts</option><option value="city"' + (mode === 'city' ? ' selected' : '') +
+        '>by city</option><option value="country"' + (mode === 'country' ? ' selected' : '') + '>by country</option></select></div>' +
+        '<div class="gp-row"><label><input type="checkbox" id="gp-rad"' + (showRadius ? ' checked' : '') + '> uncertainty circles</label> <button id="gp-fit">fit all</button></div>' +
+        '<div class="gp-row dim">' + cov.located + ' located of ' + cov.hostsConsidered + ' hosts · ' + cov.withUncertaintyRadius + ' with a stated radius · ' + cov.countries + ' countries · ' + cov.cities + ' cities' +
+        (cov.sensorNodesExcluded ? ' · sensor node not plotted' : '') + '</div>' +
+        '<div class="gp-row"><b>Within</b> <input id="gp-km" type="number" min="1" value="500" style="width:56px"> km of the map centre <button id="gp-near">isolate</button></div>' +
+        '<h4>COUNTRIES</h4>' + ctry.slice(0, 14).map(function(a, i) { return '<div class="gp-item" data-c="' + i + '"><b>' + esc(a.label) + '</b> <span class="dim">' + a.count + '</span></div>'; }).join('') +
+        '<h4>CITIES</h4>' + city.map(function(a, i) { return '<div class="gp-item" data-y="' + i + '"><b>' + esc(a.label) + '</b> <span class="dim">' + a.count + '</span></div>'; }).join('');
+      panel.innerHTML = h; panel._ctry = ctry; panel._city = city;
+    }
+    panel.addEventListener('click', function(ev) {
+      var t = ev.target, it = t.closest ? t.closest('.gp-item') : null, P = visiblePoints();
+      if (it && it.dataset.n !== undefined) { _bundleSelectNode(it.dataset.n); }
+      else if (t.id === 'gp-close') { listing = null; renderPanel(P); }
+      else if (it && it.dataset.c !== undefined) { var a = panel._ctry[+it.dataset.c]; view = BG.boundsFor(a.ids.map(function(i) { return byId[i]; }), 0.15); render(); }
+      else if (it && it.dataset.y !== undefined) { var c = panel._city[+it.dataset.y]; view = BG.boundsFor(c.ids.map(function(i) { return byId[i]; }), 0.4); render(); }
+      else if (t.id === 'gp-fit') { view = BG.boundsFor(P, 0.1); render(); }
+      else if (t.id === 'gp-near') {
+        var cx = (view.lat0 + view.lat1) / 2, cy = (view.lon0 + view.lon1) / 2, km = Number(document.getElementById('gp-km').value) || 500;
+        var sel = BG.within(P, cx, cy, km);
+        if (!sel.length) { document.getElementById('geo-status').textContent = 'NO GEOIP ESTIMATE WITHIN ' + km + ' KM OF THE MAP CENTRE (distance between estimates, not devices)'; return; }
+        var s = {}; sel.forEach(function(p) { s[p.id] = 1; }); window._bundleNodeSet = s; window._bundleApplyLayers(); render();
+      }
+    });
+    panel.addEventListener('change', function(ev) {
+      if (ev.target.id === 'gp-mode') { mode = ev.target.value; render(); }
+      if (ev.target.id === 'gp-rad') { showRadius = ev.target.checked; render(); }
+    });
+    var drag = null;
+    svg.addEventListener('wheel', function(ev) {
+      ev.preventDefault(); var b = svg.getBoundingClientRect(), p = BG.unproject(ev.clientX - b.left, ev.clientY - b.top, view, b.width, b.height);
+      view = BG.zoomView(view, ev.deltaY < 0 ? 0.7 : 1 / 0.7, p.lat, p.lon); render();
+    }, { passive: false });
+    svg.addEventListener('mousedown', function(ev) { drag = { x: ev.clientX, y: ev.clientY, v: view, moved: false }; });
+    window.addEventListener('mouseup', function() { drag = null; });
+    window.addEventListener('mousemove', function(ev) {
+      if (!drag) return; var b = svg.getBoundingClientRect();
+      var dx = (ev.clientX - drag.x) / Math.max(1, b.width - 36) * (drag.v.lon1 - drag.v.lon0), dy = (ev.clientY - drag.y) / Math.max(1, b.height - 36) * (drag.v.lat1 - drag.v.lat0);
+      if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > 3) drag.moved = true;
+      if (drag.moved) { view = BG.clampView({ lon0: drag.v.lon0 - dx, lon1: drag.v.lon1 - dx, lat0: drag.v.lat0 + dy, lat1: drag.v.lat1 + dy }); render(); }
+    });
+    var holder = document.getElementById('pcap-graph-3d-container');
+    function showMap(on) {
+      ov.style.display = on ? 'block' : 'none'; if (holder) holder.style.visibility = on ? 'hidden' : '';
+      document.getElementById('gm-map').className = 'gbtn' + (on ? ' on' : ''); document.getElementById('gm-3d').className = 'gbtn' + (on ? '' : ' on');
+      if (on) render();
+    }
+    document.getElementById('gm-map').onclick = function() { showMap(true); };
+    document.getElementById('gm-3d').onclick = function() { showMap(false); };
+    window._bundleMapSelect = function(id) { selected = id; if (ov.style.display !== 'none') { if (id && byId[id]) { var p = byId[id]; if (p.lon < view.lon0 || p.lon > view.lon1 || p.lat < view.lat0 || p.lat > view.lat1) view = BG.boundsFor([p], 0.15); } render(); } };
+    window._bundleMapRefresh = function() { if (ov.style.display !== 'none') render(); };
+    window.addEventListener('resize', function() { render(); });
+    ov.style.display = 'none';
   }
   window._bundleSelectNode = _bundleSelectNode;
 
@@ -31670,6 +31833,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     renderSession3DGraph(GDATA.nodes, GDATA.edges, kindColors, null);
     _bundleWireSlice2();
     _bundleWireExplorer();
+    _bundleWireGeo();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {
