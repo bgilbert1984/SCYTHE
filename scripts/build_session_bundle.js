@@ -33,6 +33,7 @@ const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
 const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
 const INFRA_LIB = path.join(__dirname, 'bundle_infra.js');
 const TIMELINE_LIB = path.join(__dirname, 'bundle_timeline.js');
+const FINDINGS_LIB = path.join(__dirname, 'bundle_findings.js');
 const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
@@ -63,7 +64,7 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt, infrastructure }) {
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt, infrastructure, findings }) {
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
@@ -117,13 +118,25 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
       authority: body.authority || {}, note: 'embedded verbatim as captured; PeeringDB is self-reported, RIS is collector-vantage control-plane evidence, ASN ownership is inferred; no route or data-plane path is claimed' };
     infraBlock = `\n<script type="application/json" id="g-infra">${JSON.stringify(infrastructure).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
   }
+  let findingsBlock = '';
+  if (findings) {   // prior analyst findings travel with the bundle as a seed; they are bound to the graph digest and kept apart from the evidence
+    if (!styler) throw new Error('findings need the shared styler');
+    const FD = require('./bundle_findings.js'), graphSha = bm.sha256Hex(built.match(bm.G_DATA_RE)[2]);
+    const imp = FD.importEnvelope(findings, graphSha);
+    if (!imp.ok) throw new Error('findings rejected: ' + imp.problems.join('; '));
+    if (!imp.bindingMatches) throw new Error('findings are bound to a different snapshot (' + (imp.boundTo || 'unbound').slice(0, 12) + ' vs ' + graphSha.slice(0, 12) + '); refusing to attach them');
+    const env = FD.exportEnvelope(imp.findings, findings.binding), text = JSON.stringify(env);
+    manifest.findings = { count: imp.findings.length, hypotheses: imp.findings.filter(f => f.kind === 'hypothesis').length, modelAuthored: imp.findings.filter(f => f.author === 'model').length,
+      envelopeSha256: bm.sha256Hex(text), droppedOnImport: imp.problems.length, note: 'analyst statements about the snapshot; not evidence and not part of the hashed graph data' };
+    findingsBlock = `\n<script type="application/json" id="g-findings">${text.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>`;
+  }
   const out = bm.embedManifest(built, manifest);
   let html = out.html;
   if (styler) {   // the edge-geometry library is embedded so the bundle needs nothing else; older bundles simply lack it
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
     const geo = fs.readFileSync(GEO_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');     // offline geography engine (GeoIP estimates only)
     const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-timeline">${fs.readFileSync(TIMELINE_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-timeline">${fs.readFileSync(TIMELINE_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-findings-lib">${fs.readFileSync(FINDINGS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${findingsBlock}\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
@@ -143,7 +156,7 @@ async function main(argv) {
   }
   if (pos.length !== 2 || !opt.three || !opt.orbit) {
     console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]\n' +
-      '                                [--city-context [LIMIT]] [--city-membership-limit N] [--infrastructure SIDECAR.json]   |   build_session_bundle.js --verify BUNDLE.html');
+      '                                [--city-context [LIMIT]] [--city-membership-limit N] [--infrastructure SIDECAR.json] [--findings FINDINGS.json]   |   build_session_bundle.js --verify BUNDLE.html');
     return 2;
   }
   let projectCityContext, cityContext;
@@ -162,6 +175,7 @@ async function main(argv) {
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
     seed: opt.seed ? Number(opt.seed) : undefined,
+    findings: opt.findings ? JSON.parse(fs.readFileSync(opt.findings, 'utf8')) : undefined,
     infrastructure: opt.infrastructure ? JSON.parse(fs.readFileSync(opt.infrastructure, 'utf8')) : undefined,
   });
   fs.writeFileSync(pos[1], r.html);

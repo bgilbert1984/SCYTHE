@@ -213,3 +213,25 @@ test('slice 6: the replay engine is embedded, edges carry their ids to the rende
   const plain = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
   assert.ok(!plain.html.includes('id="g-timeline"')); assert.strictEqual(plain.manifest.timeline, undefined);
 });
+
+test('slice 7: findings are embedded as a seed bound to the graph digest, kept out of the hashed graph data, and refused when bound to another snapshot', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const bm = require('./bundle_manifest.js'), F = require('./bundle_findings.js');
+  const base = buildBundle({ snapshot: snap, sessionId: 'u', styler, ...libs });
+  const sha = base.manifest.embedded.graphSha256;
+  assert.ok(base.html.includes('id="g-findings-lib"') && base.html.includes('_bundleWireFindings') && !base.html.includes('id="g-findings"'));
+  const rec = F.normalize({ id: 'h1', kind: 'hypothesis', title: 'T <b>', status: 'OPEN', refs: [{ type: 'node', id: 'host:10.0.0.1', role: 'supports' }] }).record;
+  const env = F.exportEnvelope([rec], { graphSha256: sha, sessionId: 'u', exportedAtUtc: 't' });
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, findings: env, ...libs });
+  assert.strictEqual(r.manifest.embedded.graphSha256, sha);                          // findings do not change the evidence digest
+  assert.strictEqual(r.manifest.findings.count, 1); assert.strictEqual(r.manifest.findings.hypotheses, 1);
+  assert.ok(!r.html.includes('T <b>'));
+  assert.strictEqual(bm.verifyBundleHtml(r.html).ok, true);
+  const tampered = r.html.replace('"status":"OPEN"', '"status":"SUPPORTED"');
+  assert.notStrictEqual(tampered, r.html); assert.strictEqual(bm.verifyBundleHtml(tampered).ok, false);
+  assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', styler, findings: { ...env, binding: { graphSha256: 'deadbeef' } }, ...libs }), /different snapshot/);
+  assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', styler, findings: { schema: 'x' }, ...libs }), /rejected/);
+  assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', findings: env, ...libs }), /styler/);
+});
