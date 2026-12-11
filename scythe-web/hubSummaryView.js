@@ -10,7 +10,7 @@ const TARGETS = [["globe", "Globe"], ["regional", "Regional"], ["ops", "Mission 
  * every render so the page's header can show the same figures.
  */
 export function mountHub({root, base = "", fetchImpl = globalThis.fetch?.bind(globalThis), now = () => Date.now(), pollMs = 10000,
-                          missionPollMs = 60000, setTimer = globalThis.setInterval?.bind(globalThis), document: doc = globalThis.document, onUpdate = null} = {}) {
+                          missionPollMs = 60000, setTimer = globalThis.setInterval?.bind(globalThis), document: doc = globalThis.document, onUpdate = null, onBundle = null} = {}) {
   const state = {instances: null, error: null, uptime: null, expanded: new Set(), missions: new Map()};
 
   const el = (tag, className, text) => {
@@ -95,6 +95,12 @@ export function mountHub({root, base = "", fetchImpl = globalThis.fetch?.bind(gl
       health.append(item);
     }
     node.append(health, links(instance.id, {}, "hub__links"));
+    if (onBundle && (instance.status === "running" || instance.status === "ready")) {      // bundles THIS instance's graph, never "whichever is largest"
+      const bundle = el("button", "hub__toggle", "📦 Bundle");
+      bundle.type = "button"; bundle.dataset.bundleInstance = instance.id; bundle.title = "Export this instance's bounded live graph as a Hypergraph Bundle V2";
+      bundle.addEventListener("click", () => onBundle(instance.id));
+      node.append(bundle);
+    }
     if (instance.status === "running") {
       const toggle = el("button", "hub__toggle", state.expanded.has(instance.id) ? "Hide missions" : "Missions");
       toggle.type = "button";

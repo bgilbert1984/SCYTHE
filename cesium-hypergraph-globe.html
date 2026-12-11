@@ -776,6 +776,7 @@
       <div class="hud-badge desktop-only" id="badge-nodes">Nodes: 0</div>
       <div class="hud-badge desktop-only" id="badge-edges">Edges: 0</div>
       <div class="hud-badge desktop-only" id="badge-clusters">Clusters: 0</div>
+      <button id="scythe-bundle-btn" class="hud-badge" type="button" style="cursor:pointer" title="Export this instance's bounded live graph as a Hypergraph Bundle V2 (server-built, verified)">📦 BUNDLE</button>
       <div class="sep"></div>
       <div id="live-dot" title="Live stream"></div>
       <div class="hud-badge" id="badge-conf">Conf: –</div>
@@ -4377,5 +4378,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 </script>
 
+<script type="module">
+  // Hypergraph Bundle V2 export through the server-side job service (this page's own instance when served under /scythe/i/<id>/)
+  import { installBundlePanel } from "./scythe-web/bundleLauncher.js";
+  const bundleButton = document.getElementById("scythe-bundle-btn");
+  if (bundleButton) { const bundlePanel = installBundlePanel(); bundleButton.addEventListener("click", () => bundlePanel.open()); }
+</script>
 </body>
 </html>
