@@ -235,3 +235,18 @@ test('slice 7: findings are embedded as a seed bound to the graph digest, kept o
   assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', styler, findings: { schema: 'x' }, ...libs }), /rejected/);
   assert.throws(() => buildBundle({ snapshot: snap, sessionId: 'u', findings: env, ...libs }), /styler/);
 });
+
+test('the embedded copy omits write-provenance blocks, says so, and the snapshot hash still covers the original entries', () => {
+  const pw = { request_id: 'eve-1', operator_id: 'SYSTEM:X' };
+  const withPw = { nodes: snap.nodes.map(n => ({ ...n, metadata: { source: 's', provenance_write: pw } })), edges: snap.edges.map(e => ({ ...e, metadata: { evidence_class: 'OBSERVED', provenance_write: pw } })) };
+  const r = buildBundle({ snapshot: withPw, sessionId: 'u', ...libs }), plain = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  const d = embedded(r.html);
+  assert.ok(d.nodes.every(n => n.metadata.provenance_write === undefined && n.metadata.source === 's'));
+  assert.ok(d.edges.every(e => e.metadata.provenance_write === undefined && e.metadata.evidence_class === 'OBSERVED'));
+  assert.ok(!r.html.includes('SYSTEM:X'));
+  assert.strictEqual(r.manifest.embeddedCopy.entriesAffected, 5); assert.deepStrictEqual(r.manifest.embeddedCopy.omitted, ['metadata.provenance_write']);
+  assert.ok(r.manifest.embeddedCopy.approxBytesOmitted > 0); assert.strictEqual(plain.manifest.embeddedCopy.entriesAffected, 0);
+  const sha = require('crypto').createHash('sha256').update(JSON.stringify({ nodes: withPw.nodes, edges: withPw.edges }), 'utf8').digest('hex');
+  assert.strictEqual(r.manifest.snapshot.sha256, sha);                              // the original, with the blocks
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
+});

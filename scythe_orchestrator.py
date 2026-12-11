@@ -2368,6 +2368,145 @@ def orchestrator_graphops_selection_graph():
     return jsonify(data)
 
 
+# ---------------------------------------------------------------------------
+# Hypergraph Bundle V2 export jobs (bounded live viewport). Read-only on the graph; the artifact is the only side effect.
+# ---------------------------------------------------------------------------
+from flask import send_file as _send_file
+_BUNDLE_SERVICE = None
+_BUNDLE_SERVICE_LOCK = threading.Lock()
+
+
+def _bundle_fetch_text(path, timeout):
+    """GET a path on the primary instance and return (exact response text, status). GET only."""
+    import urllib.error as _uerr
+    import urllib.request as _ureq
+    port = _get_primary_instance_port()
+    if not port:
+        raise RuntimeError('no primary instance')
+    req = _ureq.Request(f'http://127.0.0.1:{port}{path}', headers={'X-Internal-Token': _INTERNAL_TOKEN})
+    try:
+        with _ureq.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode('utf-8'), resp.status
+    except _uerr.HTTPError as exc:
+        return exc.read().decode('utf-8', 'replace'), exc.code
+
+
+def _bundle_service():
+    global _BUNDLE_SERVICE
+    with _BUNDLE_SERVICE_LOCK:
+        if _BUNDLE_SERVICE is None:
+            from bundle_jobs import BundleJobService, InstanceCapture
+            root = os.environ.get('SCYTHE_BUNDLE_DIR') or str(_SCRIPT_DIR / 'bundle_artifacts')
+            vendor = os.environ.get('SCYTHE_BUNDLE_VENDOR_DIR') or os.path.expanduser('~/.cache/scythe_bundle_vendor')
+            _BUNDLE_SERVICE = BundleJobService(root, repo_dir=str(_SCRIPT_DIR), capture=InstanceCapture(_bundle_fetch_text), vendor_dir=vendor)
+        return _BUNDLE_SERVICE
+
+
+def _bundle_params_from_query():
+    return {'profile': request.args.get('profile', 'viewport'), 'nodeLimit': request.args.get('node_limit', 500), 'edgeLimit': request.args.get('edge_limit', 1000),
+            'focusId': request.args.get('focus_id', ''), 'includeInfrastructure': request.args.get('include_infrastructure') == '1'}
+
+
+def _bundle_error(exc, status=400):
+    return jsonify({'error': str(exc)}), status
+
+
+def _bundle_requester():
+    return 'loopback' if request.remote_addr in {'127.0.0.1', '::1'} else 'bearer'
+
+
+@app.route('/api/bundles/cache', methods=['GET'])
+def bundles_cache():
+    """Discover cached artifacts matching the request, with an honest statement of how current each is."""
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError
+    try:
+        return jsonify(_bundle_service().lookup(_bundle_params_from_query(), request.args.get('revision') or None))
+    except BundleError as exc:
+        return _bundle_error(exc)
+
+
+@app.route('/api/bundles/jobs', methods=['POST'])
+def bundles_create_job():
+    """Create or join an export job, or answer from a current cached artifact (reuse=false forces a fresh build)."""
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError
+    body = request.get_json(silent=True) or {}
+    try:
+        result = _bundle_service().submit(body, requester=_bundle_requester(), reuse=body.get('reuse', True) is not False,
+                                          revision=str(body['revision']) if body.get('revision') else None)
+    except BundleError as exc:
+        return _bundle_error(exc)
+    return jsonify(result), (200 if result['outcome'] == 'cached' else 202)
+
+
+@app.route('/api/bundles/jobs/<job_id>', methods=['GET'])
+def bundles_job(job_id):
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError
+    try:
+        return jsonify(_bundle_service().get(job_id))
+    except BundleError as exc:
+        return _bundle_error(exc, 404)
+
+
+@app.route('/api/bundles/jobs/<job_id>/events', methods=['GET'])
+def bundles_job_events(job_id):
+    """Server-sent progress. Sends the job view whenever it changes and ends when the job does (bounded to 15 minutes)."""
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError, TERMINAL
+    service = _bundle_service()
+    try:
+        service.get(job_id)
+    except BundleError as exc:
+        return _bundle_error(exc, 404)
+
+    def stream():
+        last, deadline = None, time.monotonic() + 900
+        while time.monotonic() < deadline:
+            view = service.get(job_id)
+            frame = json.dumps(view, sort_keys=True)
+            if frame != last:
+                yield f'data: {frame}\n\n'
+                last = frame
+            if view['state'] in TERMINAL:
+                return
+            time.sleep(0.5)
+    return _FlaskResponse(stream(), mimetype='text/event-stream', headers={'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no'})
+
+
+@app.route('/api/bundles/jobs/<job_id>/cancel', methods=['POST'])
+def bundles_cancel(job_id):
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError
+    try:
+        return jsonify(_bundle_service().cancel(job_id, requester=_bundle_requester()))
+    except BundleError as exc:
+        return _bundle_error(exc, 404)
+
+
+@app.route('/api/bundles/artifacts/<artifact_id>', methods=['GET'])
+def bundles_artifact(artifact_id):
+    """Download a bundle after re-verifying its stored bytes against the recorded SHA-256."""
+    if not _graphops_directive_authorized():
+        return jsonify({'error': 'Authentication required'}), 401
+    from bundle_jobs import BundleError
+    try:
+        path, meta = _bundle_service().open_artifact(artifact_id)
+    except BundleError as exc:
+        return _bundle_error(exc, 404)
+    resp = _send_file(path, mimetype='text/html', as_attachment=True, download_name=f"hypergraph-bundle-v2-{meta['graphRevision']}.html".replace('/', '-'))
+    resp.headers['X-Bundle-SHA256'] = meta['sha256']
+    resp.headers['X-Bundle-Graph-Revision'] = str(meta['graphRevision'])
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
 @app.route('/api/graphops/infrastructure/snapshot', methods=['GET'])
 def orchestrator_graphops_infrastructure_snapshot():
     """Proxy the evidence-partitioned infrastructure projection."""
