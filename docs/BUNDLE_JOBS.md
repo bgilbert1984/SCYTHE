@@ -34,3 +34,10 @@ and is never served silently. No "edges behind" figure is produced: a net count 
 
 ## Limits
 One build at a time (others queue); 300 s wall clock; CPU, file-size and core-dump rlimits; Node heap 2 GiB; 256 MiB per artifact; 8 artifacts / 1 GiB total; 24 h retention.
+
+## Large graphs (slice 10)
+- **Layout:** above 1,500 nodes the builder uses a Barnes-Hut force layout (`scripts/bundle_layout.js`, same constants and clamps as the page's large-graph solver, deterministic) instead of the all-pairs solver. Measured: 10,000 nodes / 178,000 edges lay out in about 6 s; the all-pairs solver is estimated at about 40 min there. Up to 1,500 nodes the page's exact solver is still used, so existing bundles lay out as before. Positions are cached under `layout_cache/` by a digest of topology only (node ids and connected pairs), so changed labels, evidence or times reuse them. The manifest records the algorithm, cache hit and seconds; positions carry no meaning beyond adjacency.
+- **Size guard:** the embedded graph is one string in one file, so before any layout work the builder estimates its size (measured ratio 1.02 of the slimmed entries on a 3,000-node / 30,000-edge export) and refuses over `--max-embedded-mb` (default 200) with the estimate. At about 2.2 KB per edge that is roughly 90,000 edges; the whole dedirock graph (178,216 edges) would be about 400 MB and is refused.
+- **Slimmer entries:** besides `metadata.provenance_write`, `metadata.provenance` is dropped only when it is identical to it (the live graph stores the same audit block twice); a different one is kept. Counted in the manifest.
+- **Level of detail:** the host and edge tables list at most 2,000 rows each and say so; the graph, Explorer and map cover everything.
+- **Not in this slice:** the `full` profile stays unavailable in the service. The live graph API serves at most 500 nodes / 1,000 edges, so a full capture needs a new endpoint that returns the whole graph, with its own authorization decision. The builder CLI can already build a large offline snapshot within the size limit.

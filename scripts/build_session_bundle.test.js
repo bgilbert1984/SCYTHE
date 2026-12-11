@@ -250,3 +250,34 @@ test('the embedded copy omits write-provenance blocks, says so, and the snapshot
   assert.strictEqual(r.manifest.snapshot.sha256, sha);                              // the original, with the blocks
   assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);
 });
+
+test('slice 10: graphs over the exact-solver limit use the scalable layout, which is cached by topology and recorded in the manifest', () => {
+  const dir = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'bl-'));
+  const nodes = Array.from({ length: 1600 }, (_, i) => ({ id: `host:10.1.${Math.floor(i / 250)}.${i % 250}`, kind: 'network_host', labels: {}, metadata: {} }));
+  const edges = nodes.slice(1).map((n, i) => ({ id: `flow:${i}`, kind: 'network_flow', nodes: [nodes[i].id, n.id] }));
+  const a = buildBundle({ snapshot: { nodes, edges }, sessionId: 'u', layoutCacheDir: dir, ...libs });
+  assert.strictEqual(a.manifest.layout.algorithm, 'force-barnes-hut-v1'); assert.strictEqual(a.manifest.layout.cacheHit, false); assert.strictEqual(a.manifest.layout.topologyOnly, true);
+  const b = buildBundle({ snapshot: { nodes: nodes.map(n => ({ ...n, labels: { ip: 'x' } })), edges }, sessionId: 'u', layoutCacheDir: dir, ...libs });
+  assert.strictEqual(b.manifest.layout.cacheHit, true);                                  // labels changed, topology did not
+  assert.deepStrictEqual(embedded(a.html).nodes.map(n => n.__pos), embedded(b.html).nodes.map(n => n.__pos));
+  const small = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.strictEqual(small.manifest.layout.algorithm, 'force-exact-pairs');              // existing bundles lay out as before
+  require('fs').rmSync(dir, { recursive: true, force: true });
+});
+
+test('slice 10: a graph that would not fit in a browser is refused before any layout work, with the estimate', () => {
+  const pad = 'x'.repeat(2000);
+  const nodes = [1, 2, 3].map(i => ({ id: `host:10.0.0.${i}`, kind: 'network_host', labels: { pad }, metadata: {} }));
+  const edges = [{ id: 'f1', kind: 'network_flow', nodes: ['host:10.0.0.1', 'host:10.0.0.2'], labels: { pad } }];
+  assert.throws(() => buildBundle({ snapshot: { nodes, edges }, sessionId: 'u', maxEmbeddedMb: 0.001, ...libs }), /would be about \d+ MB \(3 nodes, 1 edges\), over the 0\.001 MB limit; reduce the scope/);
+  assert.doesNotThrow(() => buildBundle({ snapshot: { nodes, edges }, sessionId: 'u', ...libs }));
+});
+
+test('slice 10: metadata.provenance is dropped only when it is identical to the omitted write provenance', () => {
+  const same = { request_id: 'r1' }, other = { request_id: 'r2' };
+  const mk = (id, prov) => ({ id, kind: 'network_host', labels: {}, metadata: { provenance_write: same, provenance: prov } });
+  const r = buildBundle({ snapshot: { nodes: [mk('host:a', same), mk('host:b', other)], edges: [] }, sessionId: 'u', ...libs });
+  const d = embedded(r.html);
+  assert.strictEqual(d.nodes[0].metadata.provenance, undefined); assert.deepStrictEqual(d.nodes[1].metadata.provenance, other);
+  assert.strictEqual(r.manifest.embeddedCopy.duplicateProvenanceEntries, 1); assert.ok(r.manifest.embeddedCopy.omitted.includes('metadata.provenance (identical duplicate)'));
+});

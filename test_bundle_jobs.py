@@ -121,7 +121,7 @@ class JobTests(ServiceBase):
         run = fake_runner(); s = self.service(runner=run)
         s.wait(s.submit({})["job"]["jobId"])
         argv = run.state["argv"][0]
-        self.assertIn("--max-old-space-size=2048", argv); self.assertIn("--city-context", argv); self.assertNotIn("--infrastructure", argv)
+        self.assertIn("--layout-cache", argv); self.assertTrue(argv[argv.index("--layout-cache") + 1].endswith("layout_cache")); self.assertIn("--max-old-space-size=2048", argv); self.assertIn("--city-context", argv); self.assertNotIn("--infrastructure", argv)
         self.assertTrue(any(a.endswith("three.min.js") for a in argv))
 
     def test_identical_concurrent_requests_join_one_job(self):

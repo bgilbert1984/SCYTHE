@@ -34,6 +34,8 @@ const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
 const INFRA_LIB = path.join(__dirname, 'bundle_infra.js');
 const TIMELINE_LIB = path.join(__dirname, 'bundle_timeline.js');
 const FINDINGS_LIB = path.join(__dirname, 'bundle_findings.js');
+const layoutLib = require('./bundle_layout.js');
+const EMBED_FACTOR = 1.05;   // measured: embedded graph data / raw (slimmed) entries = 1.02 on a 3,000-node, 30,000-edge export; the margin covers presentation records
 const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
@@ -64,17 +66,21 @@ function seededRandom(seed) {
   return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt, infrastructure, findings }) {
+function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pageHtml, projectCityContext, cityContext, tooltip, styler, exportedAt, infrastructure, findings, layoutCacheDir, maxEmbeddedMb = 200 }) {
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
   // the embedded copy omits the write-provenance blocks (metadata.provenance_write: request ids, operator ids, write fingerprints), which are audit data, not evidence the
   // views use; they dominate entry size. The snapshot hash in the manifest still covers the ORIGINAL entries, and the omission is recorded there.
-  const omit = { field: 'metadata.provenance_write', entries: 0, bytes: 0 };
+  const omit = { field: 'metadata.provenance_write', entries: 0, bytes: 0, duplicates: 0, duplicateBytes: 0 };
   const slim = x => {
     if (!x || !x.metadata || x.metadata.provenance_write === undefined) return x;
-    omit.entries++; omit.bytes += Buffer.byteLength(JSON.stringify(x.metadata.provenance_write), 'utf8');
-    const { provenance_write, ...rest } = x.metadata; return { ...x, metadata: rest };
+    const pw = JSON.stringify(x.metadata.provenance_write);
+    omit.entries++; omit.bytes += Buffer.byteLength(pw, 'utf8');
+    const { provenance_write, ...rest } = x.metadata;
+    // metadata.provenance is dropped ONLY when it is identical to the write-provenance just omitted (the live graph stores the same audit block twice); a different one is kept
+    if (rest.provenance !== undefined && JSON.stringify(rest.provenance) === pw) { omit.duplicates++; omit.duplicateBytes += Buffer.byteLength(pw, 'utf8'); delete rest.provenance; }
+    return { ...x, metadata: rest };
   };
   graph = { ...graph, nodes: graph.nodes.map(slim), edges: graph.edges.map(slim) };
   // the sensor/operator location is never embedded: the geo block is dropped from sensor nodes (the snapshot hash below still covers the original)
@@ -94,7 +100,21 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   vm.createContext(ctx);
   vm.runInContext(extractBuilderSource(pageHtml || fs.readFileSync(PAGE, 'utf8')) +
     '\n;this.pre=_precomputeGraphPositions;this.build=_buildSessionGraphBundle;', ctx);
-  const pos = ctx.pre(nodes, edges);
+  // refuse early, before any long computation, when the embedded graph could not be opened in a browser (the data is one string in one file)
+  let estimated = 0; for (const n of nodes) estimated += JSON.stringify(n).length; for (const e of edges) estimated += JSON.stringify(e).length;
+  estimated = Math.round(estimated * EMBED_FACTOR);
+  if (estimated > maxEmbeddedMb * 1048576) {
+    throw new Error(`the embedded graph would be about ${Math.round(estimated / 1048576)} MB (${nodes.length} nodes, ${edges.length} edges), over the ${maxEmbeddedMb} MB limit; reduce the scope (the viewport profile, or an investigation subgraph) or raise --max-embedded-mb knowingly`);
+  }
+  let layoutInfo;
+  let pos;
+  if (nodes.length > layoutLib.EXACT_LIMIT) {            // large graph: Barnes-Hut layout (the page's all-pairs solver would take tens of minutes), cached by topology
+    const r = layoutLib.computeLayout(nodes, edges, bm.edgeMembers, { cacheDir: layoutCacheDir });
+    pos = r.positions; layoutInfo = r.info;
+  } else {
+    const t0 = Date.now(); pos = ctx.pre(nodes, edges);
+    layoutInfo = { algorithm: 'force-exact-pairs', nodes: nodes.length, pairs: null, iterations: nodes.length > 1000 ? 80 : nodes.length > 500 ? 120 : 160, cacheHit: false, seconds: (Date.now() - t0) / 1000 };
+  }
   const hood = bm.neighborhoods(nodes, edges);
   const withPos = nodes.map(n => {
     const x = pos[n.id] ? { ...n, __pos: pos[n.id] } : { ...n };
@@ -107,7 +127,8 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
   manifest.locationDisclosure.sensorLocationsWithheld = sensorLocationsWithheld;
-  manifest.embeddedCopy = { omitted: [omit.field], entriesAffected: omit.entries, approxBytesOmitted: omit.bytes, note: 'audit data left out of the embedded copy; the snapshot sha256 covers the original entries' };
+  manifest.embeddedCopy = { omitted: [omit.field].concat(omit.duplicates ? ['metadata.provenance (identical duplicate)'] : []), entriesAffected: omit.entries, approxBytesOmitted: omit.bytes + omit.duplicateBytes, duplicateProvenanceEntries: omit.duplicates, estimatedEmbeddedBytes: estimated, note: 'audit data left out of the embedded copy; the snapshot sha256 covers the original entries' };
+  manifest.layout = { ...layoutInfo, seconds: Math.round(layoutInfo.seconds * 10) / 10, topologyOnly: true, note: 'positions are a deterministic force layout; they carry no meaning beyond adjacency' };
   if (styler) { const TL = require('./bundle_timeline.js'); manifest.timeline = TL.coverage(TL.index(snapshotNodes, snapshotEdges)); }   // what the replay can say, from the snapshot's own recorded times
   if (styler) manifest.geography = require('./bundle_geo.js').coverage(snapshotNodes);   // coverage of the GeoIP estimates the map draws (host nodes of the snapshot only)
   let infraBlock = '';
@@ -166,7 +187,7 @@ async function main(argv) {
   }
   if (pos.length !== 2 || !opt.three || !opt.orbit) {
     console.error('usage: build_session_bundle.js SNAPSHOT.json OUT.html --three three.min.js --orbit OrbitControls.js [--session-id ID] [--seed N]\n' +
-      '                                [--city-context [LIMIT]] [--city-membership-limit N] [--infrastructure SIDECAR.json] [--findings FINDINGS.json]   |   build_session_bundle.js --verify BUNDLE.html');
+      '                                [--city-context [LIMIT]] [--city-membership-limit N] [--infrastructure SIDECAR.json] [--findings FINDINGS.json] [--layout-cache DIR] [--max-embedded-mb N]   |   build_session_bundle.js --verify BUNDLE.html');
     return 2;
   }
   let projectCityContext, cityContext;
@@ -185,6 +206,7 @@ async function main(argv) {
     sessionId: opt['session-id'] || path.basename(path.dirname(path.resolve(pos[0]))),
     threeJs: fs.readFileSync(opt.three, 'utf8'), orbitJs: fs.readFileSync(opt.orbit, 'utf8'),
     seed: opt.seed ? Number(opt.seed) : undefined,
+    layoutCacheDir: opt['layout-cache'], maxEmbeddedMb: opt['max-embedded-mb'] ? Number(opt['max-embedded-mb']) : undefined,
     findings: opt.findings ? JSON.parse(fs.readFileSync(opt.findings, 'utf8')) : undefined,
     infrastructure: opt.infrastructure ? JSON.parse(fs.readFileSync(opt.infrastructure, 'utf8')) : undefined,
   });
