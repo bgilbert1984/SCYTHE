@@ -42,6 +42,16 @@ class BundleError(Exception):
     """A plain-language failure that is safe to show to the operator."""
 
 
+def _read_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _write_json(path, value, **kw):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(value, fh, **kw)
+
+
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -88,7 +98,8 @@ def builder_version(repo_dir, vendor_dir=None):
     if vendor_dir:
         for name in ("three.min.js", "OrbitControls.js"):
             try:
-                h.update(open(os.path.join(vendor_dir, name), "rb").read())
+                with open(os.path.join(vendor_dir, name), "rb") as fh:
+                    h.update(fh.read())
             except OSError:
                 h.update(b"<missing>")
     return h.hexdigest()[:20]
@@ -174,7 +185,7 @@ class BundleJobService:
         base = os.path.join(self.root, "artifacts")
         for name in sorted(os.listdir(base)):
             try:
-                meta = json.load(open(os.path.join(base, name, "meta.json"), encoding="utf-8"))
+                meta = _read_json(os.path.join(base, name, "meta.json"))
                 out.append(meta)
             except (OSError, ValueError):
                 continue
@@ -205,7 +216,7 @@ class BundleJobService:
         """(path, meta). Re-verifies the stored bytes against the recorded digest and rejects (and removes) an artifact that fails."""
         d = self._artifact_dir(aid)
         try:
-            meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
+            meta = _read_json(os.path.join(d, "meta.json"))
         except (OSError, ValueError):
             raise BundleError("no such artifact")
         path = os.path.join(d, "bundle.html")
@@ -346,7 +357,8 @@ class BundleJobService:
             j["graphRevision"] = str(graph.get("graphRevision", "graph-unknown"))
             snap_bytes = json.dumps(graph, sort_keys=True).encode("utf-8")
             snap_path = os.path.join(workdir, "snapshot.json")
-            open(snap_path, "wb").write(snap_bytes)
+            with open(snap_path, "wb") as fh:
+                fh.write(snap_bytes)
             sidecar_path, sidecar_sha = None, None
             if params["includeInfrastructure"]:
                 got = self.capture.sidecar(params) if hasattr(self.capture, "sidecar") else None
@@ -362,7 +374,7 @@ class BundleJobService:
                 except ValueError as exc:
                     raise BundleError("the Infrastructure Lens response was not usable: %s" % exc)
                 sidecar_path = os.path.join(workdir, "infrastructure_sidecar.json")
-                json.dump(env, open(sidecar_path, "w", encoding="utf-8"), ensure_ascii=False)
+                _write_json(sidecar_path, env, ensure_ascii=False)
                 sidecar_sha = env["acquisition"]["responseSha256"]
             self._stage(j, "capture", "done")
             if cancel.is_set():
@@ -406,7 +418,8 @@ class BundleJobService:
             shutil.move(snap_path, os.path.join(d, "input_graph.json"))
             if sidecar_path:
                 shutil.move(sidecar_path, os.path.join(d, "infrastructure_sidecar.json"))
-            html = open(os.path.join(d, "bundle.html"), encoding="utf-8", errors="replace").read()
+            with open(os.path.join(d, "bundle.html"), encoding="utf-8", errors="replace") as fh:
+                html = fh.read()
             m = re.search(r'id="g-manifest">(.*?)</script>', html, re.S)
             manifest = json.loads(m.group(1)) if m else {}
             meta = {"artifactId": aid, "identity": j["identity"], "params": params, "graphRevision": j["graphRevision"], "createdAt": self.clock(), "bytes": size, "sha256": digest,
@@ -414,7 +427,7 @@ class BundleJobService:
                     "inputGraphSha256": sha256_bytes(snap_bytes), "inputBytes": len(snap_bytes), "manifestGraphSha256": (manifest.get("embedded") or {}).get("graphSha256"),
                     "jobId": jid, "requester": j["requester"],
                     "scope": "bounded live viewport (%d of up to %d nodes, %d of up to %d edges)" % (len(graph["nodes"]), params["nodeLimit"], len(graph["edges"]), params["edgeLimit"])}
-            json.dump(meta, open(os.path.join(d, "meta.json"), "w", encoding="utf-8"), sort_keys=True)
+            _write_json(os.path.join(d, "meta.json"), meta, sort_keys=True)
             self._stage(j, "store", "done")
             self._evict()
             self._finish(j, "complete", artifact=aid)
