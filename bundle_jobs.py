@@ -29,12 +29,15 @@ STAGES = ("capture", "build", "verify", "store")
 TERMINAL = ("complete", "failed", "cancelled")
 PROFILES = {
     "viewport": "the bounded live view (the Regional page's own query)",
+    "investigation": "a bounded subgraph selected with the Explorer's own search (text, protocol, time window, focus and depth)",
 }
 UNAVAILABLE_PROFILES = {
-    "investigation": "selected-subgraph export is not available in this build",
-    "full": "full-graph export is not available in this build (it needs a scalable layout and slimmer embedded entries)",
+    "full": "full-graph export is not available in this build (the live graph API serves at most a bounded view; a whole-graph capture needs its own endpoint and authorization decision)",
 }
 MAX_NODES, MAX_EDGES = 500, 1000
+INV_MAX_NODES, INV_MAX_EDGES = 1000, 1500          # investigation caps, gathered in Explorer pages
+EXPLORER_NODE_PAGE, EXPLORER_EDGE_PAGE = 200, 300  # the Explorer's own per-call limits
+PROTOCOL_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 ID_RE = re.compile(r"^(job|bnd)-[0-9a-f]{12,40}$")
 
 
@@ -72,6 +75,8 @@ def normalize_params(raw):
         raise BundleError(UNAVAILABLE_PROFILES[profile])
     if profile not in PROFILES:
         raise BundleError("unknown profile %r; available: %s" % (profile[:40], ", ".join(sorted(PROFILES))))
+    if profile == "investigation":
+        return _normalize_investigation(raw)
     try:
         nodes = int(raw.get("nodeLimit", MAX_NODES))
         edges = int(raw.get("edgeLimit", MAX_EDGES))
@@ -81,6 +86,44 @@ def normalize_params(raw):
         raise BundleError("the viewport profile is bounded to %d nodes and %d edges" % (MAX_NODES, MAX_EDGES))
     return {"profile": profile, "nodeLimit": nodes, "edgeLimit": edges, "focusId": str(raw.get("focusId") or "")[:256],
             "includeInfrastructure": raw.get("includeInfrastructure") is True}
+
+
+def _epoch(v, name):
+    if v in (None, ""):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        raise BundleError("%s must be an epoch timestamp" % name)
+    if f != f or f in (float("inf"), float("-inf")) or f < 0:
+        raise BundleError("%s must be a finite epoch timestamp" % name)
+    return f
+
+
+def _normalize_investigation(raw):
+    """A subgraph is chosen with the Explorer's own criteria. At least one narrowing criterion is required: an investigation with none would be the whole graph in disguise."""
+    query = str(raw.get("query") or "").strip()[:200]
+    if len(query) > 128:
+        raise BundleError("query exceeds 128 characters")
+    protocol = str(raw.get("protocol") or "").strip().lower()
+    if protocol and not PROTOCOL_RE.match(protocol):
+        raise BundleError("protocol is invalid")
+    focus = str(raw.get("focusId") or "").strip()[:256]
+    try:
+        depth = int(raw.get("depth", 1))
+    except (TypeError, ValueError):
+        raise BundleError("depth must be 0, 1 or 2")
+    if not 0 <= depth <= 2:
+        raise BundleError("depth must be 0, 1 or 2")
+    start, end = _epoch(raw.get("start"), "start"), _epoch(raw.get("end"), "end")
+    if start is not None and end is not None and start > end:
+        start, end = end, start
+    if raw.get("includeInfrastructure") is True:
+        raise BundleError("the Infrastructure Lens covers the live viewport, not an investigation subgraph, so it cannot be combined with this profile")
+    if not (query or protocol or focus or start is not None or end is not None):
+        raise BundleError("an investigation needs a text query, a protocol, a time window or a focus entity; without one it would be the whole graph (use the viewport profile)")
+    return {"profile": "investigation", "query": query, "protocol": protocol, "focusId": focus, "depth": depth, "start": start, "end": end,
+            "includeInfrastructure": False}
 
 
 def builder_version(repo_dir, vendor_dir=None):
@@ -332,6 +375,17 @@ class BundleJobService:
             j["stage"] = None
         self._audit("job_" + state, jobId=j["jobId"], error=error, artifactId=artifact)
 
+    @staticmethod
+    def _scope_text(params, graph):
+        if params["profile"] == "investigation":
+            sc = graph.get("scope") or {}
+            bits = [("text %r" % params["query"]) if params["query"] else "", ("protocol %s" % params["protocol"]) if params["protocol"] else "",
+                    ("focus %s depth %d" % (params["focusId"], params["depth"])) if params["focusId"] else "", "time window" if params["start"] is not None or params["end"] is not None else ""]
+            note = "; the Explorer scanned only the first %s nodes and %s edges of a larger graph" % ((sc.get("scanLimits") or {}).get("nodeScan"), (sc.get("scanLimits") or {}).get("edgeScan")) if sc.get("scanTruncated") else ""
+            return "investigation subgraph (%s): %d nodes, %d edges%s%s" % (", ".join(b for b in bits if b), len(graph["nodes"]), len(graph["edges"]),
+                                                                         "; truncated at the caps" if sc.get("truncatedNodes") or sc.get("truncatedEdges") else "", note)
+        return "bounded live viewport (%d of up to %d nodes, %d of up to %d edges)" % (len(graph["nodes"]), params["nodeLimit"], len(graph["edges"]), params["edgeLimit"])
+
     def _work(self, jid):
         j = self._jobs[jid]
         cancel = self._events[jid]
@@ -352,8 +406,9 @@ class BundleJobService:
                 raise BundleError("the graph source returned no graph")
             if not graph["nodes"]:
                 raise BundleError("the live graph is empty; nothing to bundle")
-            if len(graph["nodes"]) > MAX_NODES or len(graph["edges"]) > MAX_EDGES:
-                raise BundleError("the graph source returned more than the viewport bound; refusing")
+            cap_n, cap_e = (INV_MAX_NODES, INV_MAX_EDGES) if params["profile"] == "investigation" else (MAX_NODES, MAX_EDGES)
+            if len(graph["nodes"]) > cap_n or len(graph["edges"]) > cap_e:
+                raise BundleError("the graph source returned more than the %s bound; refusing" % params["profile"])
             j["graphRevision"] = str(graph.get("graphRevision", "graph-unknown"))
             snap_bytes = json.dumps(graph, sort_keys=True).encode("utf-8")
             snap_path = os.path.join(workdir, "snapshot.json")
@@ -427,7 +482,7 @@ class BundleJobService:
                     "nodes": len(graph["nodes"]), "edges": len(graph["edges"]), "builderVersion": self.version, "includesInfrastructure": bool(sidecar_path), "sidecarSha256": sidecar_sha,
                     "inputGraphSha256": sha256_bytes(snap_bytes), "inputBytes": len(snap_bytes), "manifestGraphSha256": (manifest.get("embedded") or {}).get("graphSha256"),
                     "jobId": jid, "requester": j["requester"],
-                    "scope": "bounded live viewport (%d of up to %d nodes, %d of up to %d edges)" % (len(graph["nodes"]), params["nodeLimit"], len(graph["edges"]), params["edgeLimit"])}
+                    "scope": self._scope_text(params, graph), "selection": graph.get("scope")}
             _write_json(os.path.join(d, "meta.json"), meta, sort_keys=True)
             self._stage(j, "store", "done")
             self._evict()
@@ -452,6 +507,8 @@ class InstanceCapture:
         self.fetch_text = fetch_text
 
     def graph(self, params):
+        if params.get("profile") == "investigation":
+            return self._investigation(params)
         from urllib.parse import urlencode
         q = {"node_limit": params["nodeLimit"], "edge_limit": params["edgeLimit"]}
         if params["focusId"]:
@@ -467,9 +524,71 @@ class InstanceCapture:
         except ValueError:
             raise BundleError("the graph instance returned something that is not JSON")
 
+    def _investigation(self, params):
+        """Page through the Explorer (200 nodes and 300 edges per call, same graph revision throughout) up to the investigation caps, then keep only edges whose
+        endpoints were all returned. Everything dropped or truncated is counted in `scope`; nothing is invented."""
+        from urllib.parse import urlencode
+
+        def call(node_off, edge_off):
+            q = {"node_limit": EXPLORER_NODE_PAGE, "edge_limit": EXPLORER_EDGE_PAGE, "node_offset": node_off, "edge_offset": edge_off, "depth": params["depth"]}
+            for key, name in (("query", "q"), ("protocol", "protocol"), ("focusId", "focus_id")):
+                if params[key]:
+                    q[name] = params[key]
+            for key in ("start", "end"):
+                if params[key] is not None:
+                    q[key] = params[key]
+            try:
+                text, status = self.fetch_text("/api/graphops/explorer?" + urlencode(q), 30)
+            except Exception:
+                raise BundleError("the graph instance is unreachable")
+            if status != 200:
+                raise BundleError("the graph instance answered HTTP %s" % status)
+            try:
+                body = json.loads(text)
+            except ValueError:
+                raise BundleError("the graph instance returned something that is not JSON")
+            if body.get("status") != "ok":
+                raise BundleError("the Explorer refused the request: %s" % str(body.get("error", body.get("status")))[:200])
+            return body
+
+        for attempt in (0, 1):
+            nodes, edges, revision, first, n_off, e_off, changed = [], [], None, None, 0, 0, False
+            while True:
+                body = call(n_off, e_off)
+                if first is None:
+                    first, revision = body, body.get("graphRevision")
+                elif body.get("graphRevision") != revision:
+                    changed = True
+                    break
+                nodes += body.get("nodes", [])
+                edges += body.get("edges", [])
+                more_n = len(body.get("nodes", [])) == EXPLORER_NODE_PAGE and len(nodes) < INV_MAX_NODES
+                more_e = len(body.get("edges", [])) == EXPLORER_EDGE_PAGE and len(edges) < INV_MAX_EDGES
+                if not (more_n or more_e):
+                    break
+                n_off += EXPLORER_NODE_PAGE
+                e_off += EXPLORER_EDGE_PAGE
+            if not changed:
+                break
+        if changed:
+            raise BundleError("the graph changed while the subgraph was being captured; try again")
+        if first.get("focus", {}).get("requested") and not first["focus"].get("found"):
+            raise BundleError("the focus entity was not found in the graph")
+        matched_n, matched_e = first["counts"]["matchedNodes"], first["counts"]["matchedEdges"]
+        nodes, edges = nodes[:INV_MAX_NODES], edges[:INV_MAX_EDGES]
+        have = {n["id"] for n in nodes}
+        kept = [e for e in edges if e.get("nodes") and all(m in have for m in e["nodes"])]
+        scope = {"profile": "investigation", "authority": "BOUNDED_EXPLORER_SELECTION", "query": first.get("query"), "counts": first.get("counts"),
+                 "returnedNodes": len(nodes), "returnedEdges": len(kept), "edgesDroppedForMissingEndpoints": len(edges) - len(kept),
+                 "truncatedNodes": matched_n > len(nodes), "truncatedEdges": matched_e > len(edges), "caps": {"nodes": INV_MAX_NODES, "edges": INV_MAX_EDGES},
+                 "scanTruncated": bool(first.get("scanTruncated")), "scanLimits": first.get("limits"),
+                 "boundary": first.get("boundary"), "temporalSemantics": first.get("temporalSemantics")}
+        return {"status": "ok", "graphRevision": revision, "capturedAt": first.get("capturedAt"), "bounded": True, "snapshotAuthority": "BOUNDED_EXPLORER_SELECTION",
+                "nodes": nodes, "edges": kept, "scope": scope}
+
     def sidecar(self, params):
         from urllib.parse import urlencode
-        q = {"node_limit": params["nodeLimit"], "edge_limit": params["edgeLimit"]}
+        q = {"node_limit": params.get("nodeLimit", MAX_NODES), "edge_limit": params.get("edgeLimit", MAX_EDGES)}
         if params["focusId"]:
             q["focus_id"] = params["focusId"]
         try:

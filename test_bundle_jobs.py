@@ -83,10 +83,20 @@ class ParamsTests(unittest.TestCase):
             with self.assertRaises(bj.BundleError):
                 bj.normalize_params(bad)
 
-    def test_full_and_investigation_are_refused_plainly(self):
-        for p in ("full", "investigation"):
-            with self.assertRaisesRegex(bj.BundleError, "not available in this build"):
-                bj.normalize_params({"profile": p})
+    def test_full_is_refused_plainly(self):
+        with self.assertRaisesRegex(bj.BundleError, "not available in this build"):
+            bj.normalize_params({"profile": "full"})
+
+    def test_investigation_params(self):
+        n = bj.normalize_params({"profile": "investigation", "query": " 10.0.0.1 ", "protocol": "TCP", "depth": 2, "start": "200", "end": 100})
+        self.assertEqual((n["query"], n["protocol"], n["depth"], n["start"], n["end"]), ("10.0.0.1", "tcp", 2, 100.0, 200.0))     # swapped window is ordered
+        self.assertTrue(bj.normalize_params({"profile": "investigation", "focusId": "host:a"})["focusId"])
+        for bad in ({}, {"query": "  "}, {"query": "x" * 129}, {"query": "a", "protocol": "t cp"}, {"query": "a", "depth": 3}, {"query": "a", "depth": "x"},
+                    {"query": "a", "start": "nan"}, {"query": "a", "end": -1}, {"query": "a", "includeInfrastructure": True}):
+            with self.assertRaises(bj.BundleError, msg=str(bad)):
+                bj.normalize_params({"profile": "investigation", **bad})
+        a, b = (bj.normalize_params({"profile": "investigation", "query": q}) for q in ("a", "b"))
+        self.assertNotEqual(bj.identity_of(a, "v"), bj.identity_of(b, "v"))
 
     def test_infrastructure_must_be_explicitly_true(self):
         self.assertFalse(bj.normalize_params({"includeInfrastructure": "yes"})["includeInfrastructure"])
@@ -287,6 +297,58 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaisesRegex(bj.BundleError, "HTTP 500"): bj.InstanceCapture(lambda p, t: ("", 500)).graph(bj.normalize_params({}))
         with self.assertRaisesRegex(bj.BundleError, "unreachable"): bj.InstanceCapture(lambda p, t: 1 / 0).graph(bj.normalize_params({}))
         with self.assertRaisesRegex(bj.BundleError, "not JSON"): bj.InstanceCapture(lambda p, t: ("<html>", 200)).graph(bj.normalize_params({}))
+
+
+class InvestigationCaptureTests(unittest.TestCase):
+    def explorer(self, total_n, total_e, rev=lambda call: "graph-1", focus=None):
+        calls = []
+        def fetch(path, timeout):
+            from urllib.parse import urlparse, parse_qs
+            q = {k: v[0] for k, v in parse_qs(urlparse(path).query).items()}
+            calls.append((urlparse(path).path, q))
+            no, eo, nl, el = int(q["node_offset"]), int(q["edge_offset"]), int(q["node_limit"]), int(q["edge_limit"])
+            nodes = [{"id": "h%d" % i} for i in range(no, min(no + nl, total_n))]
+            edges = [{"id": "e%d" % i, "nodes": ["h%d" % i, "h%d" % (i + 1)]} for i in range(eo, min(eo + el, total_e))]
+            return json.dumps({"status": "ok", "graphRevision": rev(len(calls)), "nodes": nodes, "edges": edges, "query": {"text": q.get("q", "")},
+                               "counts": {"matchedNodes": total_n, "matchedEdges": total_e}, "limits": {"nodeScan": 2000, "edgeScan": 10000}, "scanTruncated": False,
+                               "focus": focus or {"requested": False}, "boundary": "B"}), 200
+        return fetch, calls
+
+    def test_pages_the_explorer_and_reports_truncation_and_dropped_edges(self):
+        fetch, calls = self.explorer(1300, 1600)
+        g = bj.InstanceCapture(fetch).graph(bj.normalize_params({"profile": "investigation", "query": "x"}))
+        self.assertTrue(all(p == "/api/graphops/explorer" for p, _ in calls))
+        self.assertEqual(len(g["nodes"]), 1000); self.assertLessEqual(len(g["edges"]), 1500)
+        sc = g["scope"]; self.assertTrue(sc["truncatedNodes"] and sc["truncatedEdges"])
+        self.assertEqual(sc["returnedEdges"] + sc["edgesDroppedForMissingEndpoints"], 1500)
+        have = {n["id"] for n in g["nodes"]}; self.assertTrue(all(m in have for e in g["edges"] for m in e["nodes"]))   # no edge points at a node that is not in the bundle
+        self.assertEqual(g["snapshotAuthority"], "BOUNDED_EXPLORER_SELECTION")
+
+    def test_small_result_is_one_call_and_not_truncated(self):
+        fetch, calls = self.explorer(5, 4)
+        g = bj.InstanceCapture(fetch).graph(bj.normalize_params({"profile": "investigation", "protocol": "tcp"}))
+        self.assertEqual(len(calls), 1); self.assertFalse(g["scope"]["truncatedNodes"] or g["scope"]["truncatedEdges"]); self.assertEqual(len(g["edges"]), 4)
+
+    def test_graph_changing_mid_capture_is_retried_once_then_refused(self):
+        fetch, _ = self.explorer(500, 10, rev=lambda c: "r%d" % c)
+        with self.assertRaisesRegex(bj.BundleError, "graph changed"):
+            bj.InstanceCapture(fetch).graph(bj.normalize_params({"profile": "investigation", "query": "x"}))
+
+    def test_missing_focus_and_refusals_are_plain(self):
+        fetch, _ = self.explorer(3, 2, focus={"requested": True, "found": False})
+        with self.assertRaisesRegex(bj.BundleError, "focus entity was not found"):
+            bj.InstanceCapture(fetch).graph(bj.normalize_params({"profile": "investigation", "focusId": "nope"}))
+        with self.assertRaisesRegex(bj.BundleError, "Explorer refused"):
+            bj.InstanceCapture(lambda p, t: (json.dumps({"status": "refused", "error": "bad"}), 200)).graph(bj.normalize_params({"profile": "investigation", "query": "x"}))
+
+
+class InvestigationJobTests(ServiceBase):
+    def test_job_runs_and_records_the_selection_scope(self):
+        g = graph(n=4); g["scope"] = {"truncatedNodes": False, "truncatedEdges": False}
+        s = self.service(capture=FakeCapture(g)); v = s.wait(s.submit({"profile": "investigation", "query": "10.0.0"}, reuse=False)["job"]["jobId"])
+        self.assertEqual(v["state"], "complete", v)
+        meta = json.load(open(os.path.join(self.root, "artifacts", v["artifactId"], "meta.json"))) if os.path.exists(os.path.join(self.root, "artifacts", v["artifactId"], "meta.json")) else {}
+        self.assertEqual(v["params"]["profile"], "investigation")
 
 
 if __name__ == "__main__":

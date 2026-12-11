@@ -11,10 +11,10 @@ const POLL_MS = 1000;   // progress is polled; the service also offers server-se
 
 export const PROFILES = Object.freeze([
   {id: "viewport", label: "Current live viewport", detail: "up to 500 nodes · 1,000 edges", available: true},
-  {id: "investigation", label: "Investigation subgraph", detail: "selected neighbourhood or mission scope", available: false,
-    reason: "not available in this build"},
+  {id: "investigation", label: "Investigation subgraph", detail: "a subgraph chosen by search, protocol, time window or focus", available: false,
+    reason: "the service supports it (POST /api/bundles/jobs with profile investigation), but this page has no selection form yet"},
   {id: "full", label: "Full authorized graph", detail: "the whole graph, as a background job", available: false,
-    reason: "not available in this build (needs a scalable layout and slimmer embedded entries)"},
+    reason: "not available in this build (the live graph API serves a bounded view; a whole-graph capture needs its own endpoint and authorization decision)"},
 ]);
 
 export function formatAge(seconds) {
