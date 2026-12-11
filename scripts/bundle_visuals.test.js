@@ -72,3 +72,10 @@ test('explorer isolation: only links with both endpoints in the node set are dra
   assert.strictEqual(r.ranges.length, 2);
   assert.deepStrictEqual(BV.buildEdgeBuffers(links, {}, { nodeSet: null }).ranges.map(x => x.count > 0), [true, true]);
 });
+
+test('replay: edges listed as hidden by id are not drawn, others are; links without an id are never hidden', () => {
+  const es = { layer: 'observed', pattern: 'solid', color: '#fff' };
+  const links = [link(es, { eid: 'e1' }), link(es, { eid: 'e2' }), link(es)];
+  assert.deepStrictEqual(BV.buildEdgeBuffers(links, {}, { edgeHidden: { e1: 1 } }).ranges.map(x => x.count > 0), [false, true, true]);
+  assert.deepStrictEqual(BV.buildEdgeBuffers(links, {}, { edgeHidden: null }).ranges.map(x => x.count > 0), [true, true, true]);
+});

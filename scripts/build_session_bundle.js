@@ -32,6 +32,7 @@ const VISUAL_SCALE = path.join(__dirname, '..', 'scythe-web', 'graphVisualScale.
 const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
 const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
 const INFRA_LIB = path.join(__dirname, 'bundle_infra.js');
+const TIMELINE_LIB = path.join(__dirname, 'bundle_timeline.js');
 const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
@@ -96,6 +97,7 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
   manifest.locationDisclosure.sensorLocationsWithheld = sensorLocationsWithheld;
+  if (styler) { const TL = require('./bundle_timeline.js'); manifest.timeline = TL.coverage(TL.index(snapshotNodes, snapshotEdges)); }   // what the replay can say, from the snapshot's own recorded times
   if (styler) manifest.geography = require('./bundle_geo.js').coverage(snapshotNodes);   // coverage of the GeoIP estimates the map draws (host nodes of the snapshot only)
   let infraBlock = '';
   if (infrastructure && !styler) throw new Error('an infrastructure sidecar needs the shared styler (the Regional modules)');
@@ -121,7 +123,7 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
     const geo = fs.readFileSync(GEO_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');     // offline geography engine (GeoIP estimates only)
     const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-timeline">${fs.readFileSync(TIMELINE_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
