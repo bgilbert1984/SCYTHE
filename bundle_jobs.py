@@ -386,7 +386,8 @@ class BundleJobService:
             out_path = os.path.join(workdir, "bundle.html")
             script = os.path.join(self.repo, "scripts", "build_session_bundle.js")
             argv = [self.node, "--max-old-space-size=%d" % self.heap, script, snap_path, out_path, "--three", os.path.join(self.vendor, "three.min.js"),
-                    "--orbit", os.path.join(self.vendor, "OrbitControls.js"), "--session-id", jid[:12], "--city-context"]
+                    "--orbit", os.path.join(self.vendor, "OrbitControls.js"), "--session-id", jid[:12], "--city-context",
+                    "--layout-cache", os.path.join(self.root, "layout_cache")]
             if sidecar_path:
                 argv += ["--infrastructure", sidecar_path]
             limits = {"cpu": int(self.timeout) + 30, "fsize": int(self.max_artifact) * 2}

@@ -30975,7 +30975,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Build collapsible node rows — HTML-escape user data to prevent injection
         const _esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        const nodeRows = nodes.map(n => {
+        // level of detail: the tables list at most ROW_CAP entries each (the graph, the Explorer and the map still cover everything); a large graph would otherwise create hundreds of thousands of DOM rows
+        const ROW_CAP = 2000;
+        const _capNote = (what, shown, total, cols) => total > shown ? '<tr class="cap-note"><td colspan="' + cols + '" style="color:#e8b04a;font-size:10px;">showing the first ' + shown + ' of ' + total + ' ' + what + ' here; use the Explorer to search all of them</td></tr>' : '';
+        const nodeRows = nodes.slice(0, ROW_CAP).map(n => {
             const label = _esc((n.labels && (n.labels.ip || n.labels.name || n.labels.port)) || n.id);
             const color = kindColors[n.kind] || '#888';
             const safeKind = _esc(n.kind);
@@ -30986,9 +30989,9 @@ document.addEventListener('DOMContentLoaded', () => {
   <td>${label}</td>
   <td style="color:#888;font-size:10px;">${safeId}</td>
 </tr>`;
-        }).join('\n');
+        }).join('\n') + _capNote('hosts', Math.min(ROW_CAP, nodes.length), nodes.length, 3);
 
-        const edgeRows = edges.map((e, ei) => {
+        const edgeRows = edges.slice(0, ROW_CAP).map((e, ei) => {
             const mem = _bundleEdgeMembers(e);
             const src = _esc(String(mem[0] || '').slice(0, 26));
             const dst = _esc(String(mem.length > 2 ? (mem[mem.length - 1] + ' (+' + (mem.length - 2) + ' more)') : (mem[1] || '')).slice(0, 34));
@@ -30998,7 +31001,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <td style="color:#888;font-size:10px;">→</td>
   <td style="color:#888;font-size:10px;">${dst}</td>
 </tr>`;
-        }).join('\n');
+        }).join('\n') + _capNote('edges', Math.min(ROW_CAP, edges.length), edges.length, 4);
 
         return `<!DOCTYPE html>
 <html lang="en">
