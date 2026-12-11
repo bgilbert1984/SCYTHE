@@ -145,3 +145,27 @@ test('without a styler no explorer library is embedded (older callers) and the p
   assert.ok(!r.html.includes('id="g-explorer"'));
   assert.ok(r.html.includes('var BX = window.BundleExplorer;\n    if (!BX) return;'));
 });
+
+test('slice 4: the geography engine and view are embedded; the manifest reports map coverage without any sensor location', async () => {
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const geo = { city: 'Seattle', region: 'Washington', country: 'United States', latitude: 47.6, longitude: -122.3, uncertaintyRadiusKm: 20 };
+  const withGeo = { nodes: [...snap.nodes.map((n, i) => (i < 2 ? { ...n, enrichment: { geo } } : n)), { id: 'sensor:x', kind: 'rf_receiver_sensor', labels: {}, enrichment: { geo: { latitude: 47.1, longitude: -122.2 } } }], edges: snap.edges };
+  const r = buildBundle({ snapshot: withGeo, sessionId: 'u', styler, ...libs });
+  assert.ok(r.html.includes('id="g-geo"') && r.html.includes('window.BundleGeo'));
+  for (const frag of ['_bundleWireGeo', 'geo-overlay', 'GeoIP ESTIMATES of IP network locations, never device locations', 'GRATICULE ONLY (no coastlines)', 'share a stated position'])
+    assert.ok(r.html.includes(frag), 'missing: ' + frag);
+  assert.strictEqual(r.manifest.geography.located, 2);
+  assert.strictEqual(r.manifest.geography.sensorNodesExcluded, 1);
+  assert.strictEqual(r.manifest.geography.withUncertaintyRadius, 2);
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
+  assert.strictEqual(r.manifest.locationDisclosure.sensorLocationsWithheld, 1);               // the sensor location in the INPUT is dropped from the bundle ...
+  assert.ok(!/"latitude":47\.1[,}]/.test(r.html));
+  assert.strictEqual(require('./bundle_manifest.js').verifyBundleHtml(r.html).ok, true);       // ... so the verifier passes, and the snapshot hash still covers the original
+});
+
+test('without a styler no geography engine or manifest section is embedded', () => {
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(!r.html.includes('id="g-geo"')); assert.strictEqual(r.manifest.geography, undefined);
+});

@@ -31,6 +31,7 @@ const EVIDENCE_STYLES = path.join(__dirname, '..', 'scythe-web', 'evidenceStyles
 const VISUAL_SCALE = path.join(__dirname, '..', 'scythe-web', 'graphVisualScale.js');
 const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
 const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
+const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
 
@@ -64,7 +65,12 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const snapshotNodes = snapshot.nodes || [], snapshotEdges = snapshot.edges || [];
   let graph = { nodes: snapshotNodes, edges: snapshotEdges };
   if (projectCityContext) graph = projectCityContext(graph);
-  const nodes = graph.nodes;
+  // the sensor/operator location is never embedded: the geo block is dropped from sensor nodes (the snapshot hash below still covers the original)
+  let sensorLocationsWithheld = 0;
+  const nodes = graph.nodes.map(n => {
+    if (n && n.kind === 'rf_receiver_sensor' && n.enrichment && n.enrichment.geo) { sensorLocationsWithheld++; return { ...n, enrichment: { ...n.enrichment, geo: undefined } }; }
+    return n;
+  });
   const normalized = bm.normalizeEdges(nodes, graph.edges);      // one membership reading; omitted edges are reported
   const omitted = normalized.omitted;
   // presentation records come from the shared Regional modules; the snapshot objects themselves are not touched
@@ -88,12 +94,15 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   const built = ctx.build(sessionId, withPos, edges, DEFAULT_KIND_COLORS, stats, threeJs, orbitJs);
   const manifest = bm.buildManifest({ sessionId: (sessionId || 'unknown').slice(0, 64), exportedAt: exportedAt || new Date().toISOString(), snapshotNodes, snapshotEdges,
     stats, omitted, cityContext: projectCityContext ? cityContext : null, builder: BUILDER, nodes });
+  manifest.locationDisclosure.sensorLocationsWithheld = sensorLocationsWithheld;
+  if (styler) manifest.geography = require('./bundle_geo.js').coverage(snapshotNodes);   // coverage of the GeoIP estimates the map draws (host nodes of the snapshot only)
   const out = bm.embedManifest(built, manifest);
   let html = out.html;
   if (styler) {   // the edge-geometry library is embedded so the bundle needs nothing else; older bundles simply lack it
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
+    const geo = fs.readFileSync(GEO_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');     // offline geography engine (GeoIP estimates only)
     const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>`);
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
