@@ -31022,6 +31022,15 @@ body{background:#080810;color:#ccc;font-family:monospace;display:flex;flex-direc
 #layers .cnt{margin-left:auto;color:#667}
 #layers .note{color:#667;margin-top:4px}
 #layers .hd{cursor:pointer;color:#4a9eff;font-weight:600}
+#explorer-pane{padding:6px 8px;font-size:10px;color:#9fb3c8}
+#explorer-pane input,#explorer-pane select{background:#0a0a1a;color:#cde;border:1px solid #1a3a5a;border-radius:3px;font-size:10px;padding:2px 4px;max-width:100%}
+#explorer-pane .row2{display:flex;gap:4px;margin:3px 0;flex-wrap:wrap;align-items:center}
+#explorer-pane button{background:#0d2540;color:#8cf;border:1px solid #1a4a6a;border-radius:3px;font-size:10px;padding:2px 6px;cursor:pointer}
+#explorer-pane .scope{color:#667;margin:2px 0 4px;border-left:2px solid #1a4a6a;padding-left:6px}
+#explorer-pane .res{padding:3px 2px;border-bottom:1px solid #1a2a3a;cursor:pointer}
+#explorer-pane .res:hover{background:rgba(74,158,255,0.1)}
+#explorer-pane .dim{color:#667}
+#explorer-pane h4{font-size:10px;color:#4a9eff;margin:8px 0 3px}
 pre.ins{white-space:pre-wrap;font-size:10px;color:#9fb3c8;margin:6px 0 0;padding:6px;border:1px solid #223;border-radius:3px;max-height:220px;overflow:auto}
 #sel-panel{display:none;position:fixed;top:56px;right:12px;width:220px;background:rgba(5,5,25,0.97);border:1px solid #1a4a6a;border-radius:6px;padding:10px;font-size:11px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
 #sel-panel h2{font-size:11px;color:#4a9eff;margin-bottom:6px}
@@ -31106,6 +31115,8 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     document.getElementById('edges-tbl').style.display = tab === 'edges' ? '' : 'none';
     document.getElementById('tab-nodes').className = 'tab' + (tab === 'nodes' ? ' active' : '');
     document.getElementById('tab-edges').className = 'tab' + (tab === 'edges' ? ' active' : '');
+    var ep = document.getElementById('explorer-pane'); if (ep) ep.style.display = tab === 'explorer' ? '' : 'none';
+    var te = document.getElementById('tab-explorer'); if (te) te.className = 'tab' + (tab === 'explorer' ? ' active' : '');
   };
 
   // Node selection panel (replaces outer-scope _selectNode)
@@ -31246,13 +31257,16 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   };
   window._bundleApplyLayers = function() {
     var L = window._bundleLayers;
+    L.nodeSet = window._bundleNodeSet || null;
     if (window._graphSelectedId) _bundleClearSelection();
     window._bundleRebuildEdges();
     if (window._graphHyperGroup) window._graphHyperGroup.visible = L.hyperedges !== false;
     var meshes = window._graphMeshById || {};
     Object.keys(meshes).forEach(function(id) {
       var n = nodeIndex[id];
-      if (n && n.kind === 'geographic_city_context') meshes[id].visible = L.city !== false;
+      var vis = !(n && n.kind === 'geographic_city_context' && L.city === false);
+      if (L.nodeSet && !L.nodeSet[id]) vis = false;
+      meshes[id].visible = vis;
     });
   };
   function _bundleSelectEdge(i) {
@@ -31320,6 +31334,112 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     document.getElementById('layers-hd').addEventListener('click', function() {
       var b = document.getElementById('layers-body'); b.style.display = b.style.display === 'none' ? '' : 'none';
     });
+  }
+  // ---- Slice 3: offline Graph Explorer (answers about THIS snapshot only; nothing is fetched) ----
+  function _bundleWireExplorer() {
+    var BX = window.BundleExplorer;
+    if (!BX) return;
+    var meta = {};
+    try { var man = JSON.parse(document.getElementById('g-manifest').textContent); meta = { snapshotSha256: man.snapshot && man.snapshot.sha256, graphSha256: man.embedded && man.embedded.graphSha256 }; } catch (e) {}
+    var ix = BX.buildIndex(GDATA.nodes, GDATA.edges, meta);
+    var tabBar = document.querySelector('.tab-bar'), wrap = document.getElementById('tbl-wrap');
+    if (!tabBar || !wrap) return;
+    var tab = document.createElement('div'); tab.className = 'tab'; tab.id = 'tab-explorer'; tab.textContent = 'Explorer';
+    tab.onclick = function() { window.switchTab('explorer'); };
+    tabBar.appendChild(tab);
+    var pane = document.createElement('div'); pane.id = 'explorer-pane'; pane.style.display = 'none';
+    function uniq(arr) { var o = {}; arr.forEach(function(x) { if (x) o[x] = 1; }); return Object.keys(o).sort(); }
+    var kinds = uniq(ix.nodes.map(function(r) { return r.kind; })), edgeKinds = uniq(ix.edges.map(function(r) { return r.kind; }));
+    var evid = uniq(ix.nodes.map(function(r) { return r.evidence; }).concat(ix.edges.map(function(r) { return r.evidence; })));
+    var types = uniq(ix.edges.map(function(r) { return r.type; })), protos = uniq(ix.edges.map(function(r) { return r.proto; }));
+    var tc = ix.timeCoverage;
+    function opts(a) { return '<option value="">any</option>' + a.map(function(x) { return '<option>' + he(x) + '</option>'; }).join(''); }
+    var h = '<div class="scope" id="ex-scope"></div>' +
+      '<div class="row2"><input id="ex-q" type="search" style="flex:1" placeholder="search: id, IP, ASN, org, city; port:443 asn:64500 type:dns"></div>' +
+      '<div class="row2"><select id="ex-mode"><option value="nodes">nodes</option><option value="edges">edges</option></select>' +
+      '<select id="ex-kind" title="kind">' + opts(kinds) + '</select><select id="ex-evid" title="evidence class">' + opts(evid) + '</select></div>' +
+      '<div class="row2"><select id="ex-type" title="flow type (nodes: any incident flow)">' + opts(types) + '</select><select id="ex-proto" title="transport">' + opts(protos) + '</select>' +
+      '<input id="ex-port" type="number" min="0" max="65535" placeholder="port" style="width:56px"><input id="ex-deg" type="number" min="0" placeholder="min deg" style="width:60px"></div>' +
+      '<div class="row2"><label title="include derived GeoIP city context (inferred display context, not observed)"><input id="ex-derived" type="checkbox"> include inferred city context</label></div>' +
+      '<div class="row2" id="ex-time">' + (tc.nodesWithObservedAt ?
+        'observed <input id="ex-from" type="datetime-local" style="width:120px"> to <input id="ex-to" type="datetime-local" style="width:120px">' :
+        '<span class="dim">time range unavailable: no observation timestamps in this snapshot</span>') + '</div>' +
+      '<div class="row2"><select id="ex-sort"><option value="degree">sort: connections</option><option value="label">sort: label</option></select>' +
+      '<button id="ex-iso" title="show only the matching nodes and the links among them">isolate results</button><button id="ex-all">show all</button>' +
+      '<button id="ex-exp" title="download the matching nodes and links among them as JSON">export subgraph</button></div>' +
+      '<div class="row2"><span class="dim">selected node, hops</span><select id="ex-hops"><option>1</option><option>2</option><option selected>3</option></select><button id="ex-nb">neighbourhood</button></div>' +
+      '<div id="ex-count" class="dim" style="margin:4px 0"></div><div id="ex-res"></div>' +
+      '<div class="row2" id="ex-pager"></div><h4>MOST CONNECTED (observed links)</h4><div id="ex-rank"></div><h4>CONNECTED COMPONENTS (observed links)</h4><div id="ex-comp"></div>';
+    pane.innerHTML = h; wrap.appendChild(pane);
+    var page = 1, last = null;
+    function $(id) { return document.getElementById(id); }
+    function ms(id) { var v = $(id) && $(id).value; if (!v) return null; var t = Date.parse(v); return isFinite(t) ? t : null; }
+    function params() {
+      var p = { mode: $('ex-mode').value, text: $('ex-q').value, page: page, pageSize: 25, sort: $('ex-sort').value, includeDerived: $('ex-derived').checked };
+      if ($('ex-kind').value) p.kinds = [$('ex-kind').value];
+      if ($('ex-evid').value) p.evidence = $('ex-evid').value;
+      if ($('ex-type').value) p.types = [$('ex-type').value];
+      if ($('ex-proto').value) p.protos = [$('ex-proto').value];
+      if ($('ex-port').value !== '') p.ports = [Number($('ex-port').value)];
+      if ($('ex-deg').value) p.minDegree = Number($('ex-deg').value);
+      if ($('ex-from')) { p.observedFrom = ms('ex-from'); p.observedTo = ms('ex-to'); if (p.observedFrom === null) delete p.observedFrom; if (p.observedTo === null) delete p.observedTo; }
+      if (window._bundleNodeSet && p.mode === 'nodes') p.nodeSet = window._bundleNodeSet;
+      return p;
+    }
+    function run() {
+      var r = BX.search(ix, params()); last = r;
+      $('ex-scope').textContent = r.scope.note;
+      $('ex-count').textContent = r.total + ' ' + r.mode + ' match' + (r.total === 1 ? '' : 'es') + (window._bundleNodeSet ? ' (within the isolated set)' : '') + ' · page ' + r.page + ' of ' + r.pages;
+      var out = '';
+      r.items.forEach(function(it) {
+        if (r.mode === 'nodes') out += '<div class="res" data-n="' + he(it.id) + '"><b>' + he(it.label) + '</b> <span class="dim">' + he(it.kind) + ' · ' + it.degree + ' links' + (it.hyperedges ? ' · ' + it.hyperedges + ' hyperedge' + (it.hyperedges > 1 ? 's' : '') : '') + ' · ' + he(it.evidence === 'UNCLASSIFIED' ? 'unclassified' : it.evidence) + (it.derived ? ' · inferred context' : '') + '</span></div>';
+        else out += '<div class="res" data-e="' + it.index + '"><b>' + he(it.kind) + '</b> <span class="dim">' + he(it.members.slice(0, 2).join(' → ')) + (it.members.length > 2 ? ' +' + (it.members.length - 2) : '') + (it.type ? ' · ' + he(it.type) : '') + ' · ' + he(it.evidence === 'UNCLASSIFIED' ? 'unclassified' : it.evidence) + '</span></div>';
+      });
+      $('ex-res').innerHTML = out || '<div class="dim">no matches in this snapshot</div>';
+      $('ex-pager').innerHTML = r.pages > 1 ? '<button id="ex-prev"' + (r.page <= 1 ? ' disabled' : '') + '>prev</button><button id="ex-next"' + (r.page >= r.pages ? ' disabled' : '') + '>next</button>' : '';
+    }
+    function setSet(ids) {
+      var s = {}; ids.forEach(function(i) { s[i] = 1; }); window._bundleNodeSet = ids.length ? s : null;
+      window._bundleApplyLayers(); page = 1; run();
+    }
+    function resultNodeIds() {
+      if (!last) return [];
+      if (last.mode === 'nodes') return last.allIds;
+      var s = {}; last.allIds.forEach(function(i) { ix.edges[i].members.forEach(function(m) { s[m] = 1; }); }); return Object.keys(s);
+    }
+    pane.addEventListener('input', function(ev) { if (ev.target && ev.target.id && ev.target.id.indexOf('ex-') === 0) { page = 1; run(); } });
+    pane.addEventListener('change', function(ev) { if (ev.target && ev.target.id && ev.target.id.indexOf('ex-') === 0) { page = 1; run(); } });
+    pane.addEventListener('click', function(ev) {
+      var t = ev.target; if (!t) return;
+      var row = t.closest ? t.closest('.res') : null;
+      if (row && row.dataset.n) { _bundleSelectNode(row.dataset.n); return; }
+      if (row && row.dataset.e) { _bundleSelectEdge(+row.dataset.e); return; }
+      var cm = t.closest ? t.closest('[data-comp]') : null;
+      if (cm) { setSet(comp.components[+cm.dataset.comp].ids); return; }
+      if (t.id === 'ex-prev') { page = Math.max(1, page - 1); run(); }
+      else if (t.id === 'ex-next') { page += 1; run(); }
+      else if (t.id === 'ex-iso') setSet(resultNodeIds());
+      else if (t.id === 'ex-all') { window._bundleNodeSet = null; window._bundleApplyLayers(); page = 1; run(); }
+      else if (t.id === 'ex-nb') {
+        var id = window._graphSelectedId; if (!id) { $('ex-count').textContent = 'select a node first (click it in the graph or in the results)'; return; }
+        var nb = BX.neighborhood(ix, [id], Number($('ex-hops').value), { includeDerived: $('ex-derived').checked });
+        setSet(nb.nodeIds);
+        $('ex-count').textContent = nb.nodeIds.length + ' nodes within ' + $('ex-hops').value + ' hops of the selection' + (nb.truncated ? ' (truncated at ' + nb.limit + ')' : '') + ' · ' + nb.scope.note;
+      }
+      else if (t.id === 'ex-exp') {
+        var ids = window._bundleNodeSet && !(last && last.total) ? Object.keys(window._bundleNodeSet) : resultNodeIds();
+        var sub = BX.exportSubgraph(ix, ids, { sessionId: GDATA.sessionId, query: params() });
+        var blob = new Blob([JSON.stringify(sub, null, 1)], { type: 'application/json' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'subgraph_' + String(GDATA.sessionId || 'session').replace(/[^A-Za-z0-9._-]/g, '-') + '.json';
+        document.body.appendChild(a); a.click(); setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        $('ex-count').textContent = 'exported ' + sub.selection.nodeCount + ' nodes and ' + sub.selection.edgeCount + ' edges';
+      }
+    });
+    var comp = BX.components(ix), rk = BX.ranking(ix, 8);
+    $('ex-rank').innerHTML = rk.map(function(r) { return '<div class="res" data-n="' + he(r.id) + '"><b>' + he(r.label) + '</b> <span class="dim">' + r.degree + ' links</span></div>'; }).join('');
+    $('ex-comp').innerHTML = '<div class="dim">' + comp.count + ' component' + (comp.count === 1 ? '' : 's') + '; click to isolate</div>' +
+      comp.components.slice(0, 6).map(function(c, i) { return '<div class="res" data-comp="' + i + '"><b>component ' + (i + 1) + '</b> <span class="dim">' + c.size + ' nodes</span></div>'; }).join('');
+    run();
   }
   window._bundleSelectNode = _bundleSelectNode;
 
@@ -31549,6 +31669,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       window.ThreeOrbitControls = window.THREE.OrbitControls;
     renderSession3DGraph(GDATA.nodes, GDATA.edges, kindColors, null);
     _bundleWireSlice2();
+    _bundleWireExplorer();
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {

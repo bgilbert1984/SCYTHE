@@ -64,3 +64,11 @@ test('a link with no style record (older bundle data) is drawn as one solid obse
   const r = BV.buildEdgeBuffers([{ source: P('a', 0), target: P('b', 9), kind: 'k' }], { k: '#00ff00' });
   assert.strictEqual(segs(r), 1); assert.deepStrictEqual(r.colors.slice(0, 3), [0, 1, 0]);
 });
+
+test('explorer isolation: only links with both endpoints in the node set are drawn; ranges stay aligned', () => {
+  const links = [link({ layer: 'observed', pattern: 'solid' }), { source: P('a', 0), target: P('c', 9), kind: 'k', es: { layer: 'observed', pattern: 'solid' } }];
+  const r = BV.buildEdgeBuffers(links, {}, { nodeSet: { a: 1, b: 1 } });
+  assert.deepStrictEqual(r.ranges.map(x => x.count > 0), [true, false]);
+  assert.strictEqual(r.ranges.length, 2);
+  assert.deepStrictEqual(BV.buildEdgeBuffers(links, {}, { nodeSet: null }).ranges.map(x => x.count > 0), [true, true]);
+});

@@ -30,6 +30,7 @@ const CITY_PROJECTION = path.join(__dirname, '..', 'scythe-web', 'cityContextPro
 const EVIDENCE_STYLES = path.join(__dirname, '..', 'scythe-web', 'evidenceStyles.js');
 const VISUAL_SCALE = path.join(__dirname, '..', 'scythe-web', 'graphVisualScale.js');
 const VISUALS_LIB = path.join(__dirname, 'bundle_visuals.js');
+const EXPLORER_LIB = path.join(__dirname, 'bundle_explorer.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
 
@@ -91,7 +92,8 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
   let html = out.html;
   if (styler) {   // the edge-geometry library is embedded so the bundle needs nothing else; older bundles simply lack it
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>`);
+    const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }
