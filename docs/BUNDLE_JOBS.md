@@ -22,7 +22,10 @@ Slice 8 of the bundle plan: the service. The Regional button, scope selector and
 | POST | `/api/bundles/jobs/{id}/cancel` | stop a job (kills the build process group) |
 | GET | `/api/bundles/artifacts/{id}` | download; the stored bytes are re-hashed first and a mismatch removes the artifact |
 
-Profiles: `viewport` (at most 500 nodes, 1,000 edges). `investigation` and `full` are refused with a plain message in this build.
+Profiles: `viewport` (at most 500 nodes, 1,000 edges) and `investigation`; `full` is refused with a plain message in this build.
+
+### Investigation profile
+A subgraph chosen with the Explorer's own criteria: `query` (text, 128 chars), `protocol`, `start`/`end` (epoch seconds, ordered if swapped), `focusId` with `depth` 0-2. At least one narrowing criterion is required, because an investigation with none would be the whole graph in disguise. The service pages `/api/graphops/explorer` (200 nodes / 300 edges per call) up to 1,000 nodes and 1,500 edges, requiring the same graph revision on every page (one retry, then it refuses). Edges whose endpoints did not make it into the node set are dropped and counted. The manifest scope records the criteria, the matched/returned counts, whether the result was truncated at the caps, and whether the Explorer's own scan limits (2,000 nodes / 10,000 edges of the live graph) cut the search short; nothing is presented as complete when it is not. A missing focus entity is an error. `includeInfrastructure` is refused with this profile (the Lens covers the live viewport, not a selection). Authority label: `BOUNDED_EXPLORER_SELECTION`.
 
 ## Progress
 Stages: `capture`, `build`, `verify`, `store`. `percent` is always `null`: only the stage count is real. No fake percentage is reported.
