@@ -65,13 +65,15 @@ export class BundleExportController {
   #set(patch) { if (this.destroyed) return; this.state = {...this.state, ...patch}; for (const l of this.listeners) l(this.state); }
   /** The request fields a profile sends; the cache lookup and the job request use the same ones so both normalize to one identity. */
   static criteriaOf(params) {
-    if (params.profile !== "investigation") return {profile: "viewport", includeInfrastructure: params.includeInfrastructure === true};
+    const instance = params.instance ? {instance: String(params.instance)} : {};     // which SCYTHE instance's graph; omitted, the server pins its primary
+    if (params.profile !== "investigation") return {profile: "viewport", ...instance, includeInfrastructure: params.includeInfrastructure === true};
     const c = params.criteria ?? {};
-    return {profile: "investigation", query: c.query ?? "", protocol: c.protocol ?? "", focusId: c.focusId ?? "", depth: c.depth ?? 1,
+    return {profile: "investigation", ...instance, query: c.query ?? "", protocol: c.protocol ?? "", focusId: c.focusId ?? "", depth: c.depth ?? 1,
       start: c.start ?? null, end: c.end ?? null, includeInfrastructure: false};
   }
   #query(params) {
     const c = BundleExportController.criteriaOf(params), q = new URLSearchParams({profile: c.profile});
+    if (c.instance) q.set("instance", c.instance);
     if (params.revision) q.set("revision", String(params.revision));
     if (c.profile === "viewport") { if (c.includeInfrastructure) q.set("include_infrastructure", "1"); return q; }
     if (c.query) q.set("query", c.query);

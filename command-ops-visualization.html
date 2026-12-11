@@ -3947,6 +3947,7 @@
                 <div id="header-actions" style="display:flex; gap:8px; align-items:center; margin-left:16px;">
                     <button id="menu-query-btn" class="btn" style="background:#08306b;padding:6px 10px;font-size:13px;">Queries</button>
                     <button id="show-operators-btn" class="btn ghost" style="padding:6px 10px;font-size:13px;">Show Operators</button>
+                    <button id="scythe-bundle-btn" class="btn ghost" style="padding:6px 10px;font-size:13px;" title="Export this instance's bounded live graph as a Hypergraph Bundle V2 (server-built, verified)">📦 BUNDLE</button>
                 </div>
     </div>
 
@@ -36034,6 +36035,12 @@ ${unconfirmedBanner}
     const startPropagation = () => setTimeout(() => workspace.activate("propagation-ui").catch((error) => console.warn("[Workspace] propagation did not start:", error)), 2500);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startPropagation, { once: true });
     else startPropagation();
+</script>
+<script type="module">
+  // Hypergraph Bundle V2 export through the server-side job service (this page's own instance when served under /scythe/i/<id>/)
+  import { installBundlePanel } from "./scythe-web/bundleLauncher.js";
+  const bundleButton = document.getElementById("scythe-bundle-btn");
+  if (bundleButton) { const bundlePanel = installBundlePanel(); bundleButton.addEventListener("click", () => bundlePanel.open()); }
 </script>
 </body>
 </html>

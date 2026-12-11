@@ -2376,13 +2376,39 @@ _BUNDLE_SERVICE = None
 _BUNDLE_SERVICE_LOCK = threading.Lock()
 
 
-def _bundle_fetch_text(path, timeout):
-    """GET a path on the primary instance and return (exact response text, status). GET only."""
+def _bundle_instance_port(instance_id):
+    with _registry_lock:
+        entry = _instances.get(instance_id)
+        if entry and entry.get('status') in {'running', 'ready'} and entry.get('port'):
+            return entry['port']
+    return None
+
+
+def _bundle_resolve_instance(explicit=None):
+    """The instance a bundle request is about, always a concrete id. A named instance must be running; with none named the primary (the instance with the most
+    nodes, the same rule every other orchestrator endpoint uses) is pinned by id so the job and its cache entry are tied to it."""
+    from bundle_jobs import BundleError, INSTANCE_RE
+    explicit = str(explicit or '').strip()
+    if explicit:
+        if not INSTANCE_RE.match(explicit):
+            raise BundleError('instance must look like scythe-xxxxxxxx')
+        if not _bundle_instance_port(explicit):
+            raise BundleError('instance %s is not running' % explicit)
+        return explicit
+    with _registry_lock:
+        running = [(k, v) for k, v in _instances.items() if v.get('status') in {'running', 'ready', 'starting'} and v.get('port')]
+    if not running:
+        raise BundleError('no SCYTHE instance is running')
+    return max(running, key=lambda kv: (kv[1].get('info') or {}).get('node_count', 0))[0]
+
+
+def _bundle_fetch_text(path, timeout, instance=None):
+    """GET a path on a SCYTHE instance (the named one, else the primary) and return (exact response text, status). GET only."""
     import urllib.error as _uerr
     import urllib.request as _ureq
-    port = _get_primary_instance_port()
+    port = _bundle_instance_port(instance) if instance else _get_primary_instance_port()
     if not port:
-        raise RuntimeError('no primary instance')
+        raise RuntimeError('instance not available')
     req = _ureq.Request(f'http://127.0.0.1:{port}{path}', headers={'X-Internal-Token': _INTERNAL_TOKEN})
     try:
         with _ureq.urlopen(req, timeout=timeout) as resp:
@@ -2402,14 +2428,19 @@ def _bundle_service():
         return _BUNDLE_SERVICE
 
 
-def _bundle_params_from_query():
+def _bundle_params_from_query(instance_id=None):
     args = request.args
-    params = {'profile': args.get('profile', 'viewport'), 'nodeLimit': args.get('node_limit', 500), 'edgeLimit': args.get('edge_limit', 1000),
+    params = {'profile': args.get('profile', 'viewport'), 'instance': _bundle_resolve_instance(instance_id or args.get('instance')), 'nodeLimit': args.get('node_limit', 500), 'edgeLimit': args.get('edge_limit', 1000),
               'focusId': args.get('focus_id', ''), 'includeInfrastructure': args.get('include_infrastructure') == '1'}
     if params['profile'] == 'investigation':      # the same criteria the job POST carries, so the cache lookup normalizes to the identical identity
         params.update({'query': args.get('query', ''), 'protocol': args.get('protocol', ''), 'depth': args.get('depth', 1),
                        'start': args.get('start'), 'end': args.get('end')})
     return params
+
+
+def _bundle_in_scope(recorded_params, instance_id):
+    """A path-scoped request (/scythe/i/<id>/api/bundles/...) may only touch jobs and artifacts built from that instance."""
+    return not instance_id or (recorded_params or {}).get('instance') == instance_id
 
 
 def _bundle_error(exc, status=400):
@@ -2421,25 +2452,28 @@ def _bundle_requester():
 
 
 @app.route('/api/bundles/cache', methods=['GET'])
-def bundles_cache():
+@app.route('/scythe/i/<instance_id>/api/bundles/cache', methods=['GET'])
+def bundles_cache(instance_id=None):
     """Discover cached artifacts matching the request, with an honest statement of how current each is."""
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError
     try:
-        return jsonify(_bundle_service().lookup(_bundle_params_from_query(), request.args.get('revision') or None))
+        return jsonify(_bundle_service().lookup(_bundle_params_from_query(instance_id), request.args.get('revision') or None))
     except BundleError as exc:
         return _bundle_error(exc)
 
 
 @app.route('/api/bundles/jobs', methods=['POST'])
-def bundles_create_job():
+@app.route('/scythe/i/<instance_id>/api/bundles/jobs', methods=['POST'])
+def bundles_create_job(instance_id=None):
     """Create or join an export job, or answer from a current cached artifact (reuse=false forces a fresh build)."""
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError
     body = request.get_json(silent=True) or {}
     try:
+        body = {**body, 'instance': _bundle_resolve_instance(instance_id or body.get('instance'))}
         result = _bundle_service().submit(body, requester=_bundle_requester(), reuse=body.get('reuse', True) is not False,
                                           revision=str(body['revision']) if body.get('revision') else None)
     except BundleError as exc:
@@ -2448,25 +2482,31 @@ def bundles_create_job():
 
 
 @app.route('/api/bundles/jobs/<job_id>', methods=['GET'])
-def bundles_job(job_id):
+@app.route('/scythe/i/<instance_id>/api/bundles/jobs/<job_id>', methods=['GET'])
+def bundles_job(job_id, instance_id=None):
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError
     try:
-        return jsonify(_bundle_service().get(job_id))
+        view = _bundle_service().get(job_id)
+        if not _bundle_in_scope(view.get('params'), instance_id):
+            raise BundleError('unknown job')
+        return jsonify(view)
     except BundleError as exc:
         return _bundle_error(exc, 404)
 
 
 @app.route('/api/bundles/jobs/<job_id>/events', methods=['GET'])
-def bundles_job_events(job_id):
+@app.route('/scythe/i/<instance_id>/api/bundles/jobs/<job_id>/events', methods=['GET'])
+def bundles_job_events(job_id, instance_id=None):
     """Server-sent progress. Sends the job view whenever it changes and ends when the job does (bounded to 15 minutes)."""
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError, TERMINAL
     service = _bundle_service()
     try:
-        service.get(job_id)
+        if not _bundle_in_scope(service.get(job_id).get('params'), instance_id):
+            raise BundleError('unknown job')
     except BundleError as exc:
         return _bundle_error(exc, 404)
 
@@ -2485,24 +2525,30 @@ def bundles_job_events(job_id):
 
 
 @app.route('/api/bundles/jobs/<job_id>/cancel', methods=['POST'])
-def bundles_cancel(job_id):
+@app.route('/scythe/i/<instance_id>/api/bundles/jobs/<job_id>/cancel', methods=['POST'])
+def bundles_cancel(job_id, instance_id=None):
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError
     try:
+        if not _bundle_in_scope(_bundle_service().get(job_id).get('params'), instance_id):
+            raise BundleError('unknown job')
         return jsonify(_bundle_service().cancel(job_id, requester=_bundle_requester()))
     except BundleError as exc:
         return _bundle_error(exc, 404)
 
 
 @app.route('/api/bundles/artifacts/<artifact_id>', methods=['GET'])
-def bundles_artifact(artifact_id):
+@app.route('/scythe/i/<instance_id>/api/bundles/artifacts/<artifact_id>', methods=['GET'])
+def bundles_artifact(artifact_id, instance_id=None):
     """Download a bundle after re-verifying its stored bytes against the recorded SHA-256."""
     if not _graphops_directive_authorized():
         return jsonify({'error': 'Authentication required'}), 401
     from bundle_jobs import BundleError
     try:
         path, meta = _bundle_service().open_artifact(artifact_id)
+        if not _bundle_in_scope(meta.get('params'), instance_id):
+            raise BundleError('unknown artifact')
     except BundleError as exc:
         return _bundle_error(exc, 404)
     resp = _send_file(path, mimetype='text/html', as_attachment=True, download_name=f"hypergraph-bundle-v2-{meta['graphRevision']}.html".replace('/', '-'))

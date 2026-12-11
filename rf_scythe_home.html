@@ -1058,7 +1058,11 @@
 <script type="module">
     import { mountHub } from "./scythe-web/hubSummaryView.js";
     import { mountPalette } from "./scythe-web/commandPaletteView.js";
-    window.scytheHub = mountHub({ root: document.getElementById("hub-summary-list"), onUpdate: (update) => window.scytheShell.update(update) });
+    import { installBundlePanel } from "./scythe-web/bundleLauncher.js";
+    const bundlePanel = installBundlePanel();
+    // one shared panel, retargeted to the card that was clicked; the instance id travels in the path so the card can only bundle its own instance
+    const openBundle = (id) => bundlePanel.open({ apiBase: `${location.origin}/scythe/i/${encodeURIComponent(id)}`, instance: id });
+    window.scytheHub = mountHub({ root: document.getElementById("hub-summary-list"), onUpdate: (update) => window.scytheShell.update(update), onBundle: openBundle });
     // Ctrl+K: go to a hub action, a running instance's view, or a mission the hub has loaded. The hub's own state is the only source.
     window.scythePalette = mountPalette({
         getState: () => ({ instances: window.scytheHub.state.instances ?? [], missions: window.scytheHub.state.missions }),

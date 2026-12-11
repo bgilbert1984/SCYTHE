@@ -78,7 +78,9 @@ class ServiceBase(unittest.TestCase):
 
 class ParamsTests(unittest.TestCase):
     def test_defaults_and_bounds(self):
-        self.assertEqual(bj.normalize_params({}), {"profile": "viewport", "nodeLimit": 500, "edgeLimit": 1000, "focusId": "", "includeInfrastructure": False})
+        self.assertEqual(bj.normalize_params({}), {"profile": "viewport", "instance": "", "nodeLimit": 500, "edgeLimit": 1000, "focusId": "", "includeInfrastructure": False})
+        with self.assertRaises(bj.BundleError): bj.normalize_params({"instance": "../etc"})
+        self.assertNotEqual(bj.identity_of(bj.normalize_params({"instance": "scythe-aaaaaaaa"}), "v"), bj.identity_of(bj.normalize_params({"instance": "scythe-bbbbbbbb"}), "v"))
         for bad in ({"nodeLimit": 501}, {"edgeLimit": 1001}, {"nodeLimit": 0}, {"nodeLimit": "x"}, {"profile": "nope"}):
             with self.assertRaises(bj.BundleError):
                 bj.normalize_params(bad)
@@ -260,7 +262,9 @@ class RouteTests(ServiceBase):
         import scythe_orchestrator as so
         self.so = so
         self.svc = self.service()
-        self.patches = [patch.object(so, "_bundle_service", return_value=self.svc), patch.object(so, "_graphops_directive_authorized", return_value=True)]
+        reg = {"scythe-aaaaaaaa": {"status": "running", "port": 1, "info": {"node_count": 9}}, "scythe-bbbbbbbb": {"status": "ready", "port": 2, "info": {"node_count": 1}},
+               "scythe-cccccccc": {"status": "terminated", "port": 3, "info": {}}}
+        self.patches = [patch.object(so, "_bundle_service", return_value=self.svc), patch.object(so, "_graphops_directive_authorized", return_value=True), patch.dict(so._instances, reg, clear=True)]
         for p in self.patches: p.start()
         self.client = so.app.test_client()
 
@@ -287,6 +291,27 @@ class RouteTests(ServiceBase):
         self.assertEqual(miss["matches"], [])                                                      # every criterion is part of the identity
         self.assertEqual(self.client.get("/api/bundles/cache?profile=investigation").status_code, 400)   # no narrowing criterion
 
+    def test_a_request_without_an_instance_is_pinned_to_the_primary_and_a_named_one_is_kept(self):
+        r = self.client.post("/api/bundles/jobs", json={}); self.assertEqual(self.svc.wait(r.get_json()["job"]["jobId"])["params"]["instance"], "scythe-aaaaaaaa")   # most nodes
+        r = self.client.post("/api/bundles/jobs", json={"instance": "scythe-bbbbbbbb"}); self.assertEqual(self.svc.wait(r.get_json()["job"]["jobId"])["params"]["instance"], "scythe-bbbbbbbb")
+        for bad in ("scythe-cccccccc", "scythe-dddddddd", "nope"):
+            self.assertEqual(self.client.post("/api/bundles/jobs", json={"instance": bad}).status_code, 400, bad)
+
+    def test_path_scoped_routes_are_confined_to_their_instance(self):
+        b = "/scythe/i/scythe-bbbbbbbb/api/bundles"; a = "/scythe/i/scythe-aaaaaaaa/api/bundles"
+        r = self.client.post(b + "/jobs", json={}); self.assertEqual(r.status_code, 202); jid = r.get_json()["job"]["jobId"]; v = self.svc.wait(jid)
+        self.assertEqual(v["params"]["instance"], "scythe-bbbbbbbb")
+        self.assertEqual(self.client.post(b + "/jobs", json={"instance": "scythe-aaaaaaaa"}).get_json()["job"]["params"]["instance"], "scythe-bbbbbbbb")   # the path wins over the body
+        self.assertEqual(self.client.get(b + "/cache?revision=graph-1").get_json()["matches"][0]["usable"], True)
+        self.assertEqual(self.client.get(a + "/cache?revision=graph-1").get_json()["matches"], [])                       # the same scope on another instance is a different bundle
+        self.assertEqual(self.client.get(f"{b}/jobs/{jid}").status_code, 200)
+        self.assertEqual(self.client.get(f"{a}/jobs/{jid}").status_code, 404)
+        self.assertEqual(self.client.get(f"{a}/jobs/{jid}/events").status_code, 404)
+        self.assertEqual(self.client.post(f"{a}/jobs/{jid}/cancel").status_code, 404)
+        self.assertEqual(self.client.get(f"{a}/artifacts/{v['artifactId']}").status_code, 404)
+        self.assertEqual(self.client.get(f"{b}/artifacts/{v['artifactId']}").status_code, 200)
+        self.assertEqual(self.client.get("/scythe/i/scythe-cccccccc/api/bundles/cache").status_code, 400)               # not running
+
     def test_bad_requests_get_plain_errors(self):
         self.assertEqual(self.client.post("/api/bundles/jobs", json={"profile": "full"}).status_code, 400)
         self.assertEqual(self.client.post("/api/bundles/jobs", json={"nodeLimit": 9999}).status_code, 400)
@@ -311,6 +336,8 @@ class CaptureTests(unittest.TestCase):
         cap = bj.InstanceCapture(fetch); cap.graph(bj.normalize_params({"focusId": "host:1"})); cap.sidecar(bj.normalize_params({}))
         self.assertTrue(seen[0].startswith("/api/graphops/selection/graph?node_limit=500&edge_limit=1000&focus_id=host%3A1"))
         self.assertTrue(seen[1].startswith("/api/graphops/infrastructure/snapshot?"))
+        calls = []; bj.InstanceCapture(lambda p, t, i=None: (calls.append(i), (json.dumps(graph()), 200))[1]).graph(bj.normalize_params({"instance": "scythe-aaaaaaaa"})); bj.InstanceCapture(lambda p, t, i=None: (calls.append(i), (json.dumps(graph()), 200))[1]).graph(bj.normalize_params({}))
+        self.assertEqual(calls, ["scythe-aaaaaaaa", None])          # a named instance is passed to the fetcher; otherwise the two-argument form is used
         with self.assertRaisesRegex(bj.BundleError, "HTTP 500"): bj.InstanceCapture(lambda p, t: ("", 500)).graph(bj.normalize_params({}))
         with self.assertRaisesRegex(bj.BundleError, "unreachable"): bj.InstanceCapture(lambda p, t: 1 / 0).graph(bj.normalize_params({}))
         with self.assertRaisesRegex(bj.BundleError, "not JSON"): bj.InstanceCapture(lambda p, t: ("<html>", 200)).graph(bj.normalize_params({}))
