@@ -66,6 +66,14 @@ logger = logging.getLogger(__name__)
 
 # ─── constants ────────────────────────────────────────────────────────────────
 
+# Every verb InvestigativeDSLExecutor._dispatch understands (a test keeps this in step with the dispatcher). A model's plan is cut down to lines that
+# begin with one of these: small models sometimes echo the prompt's template ("VERB arg...") or prose, which must never count as a plan.
+DSL_VERBS = frozenset({
+    "FOCUS", "EXPAND", "TRACE", "FILTER", "BEHAVIOR_QUERY", "WINDOW", "ANALYZE", "CLUSTER", "VECTOR_SEARCH", "CLUSTER_SIMILAR",
+    "TEMPORAL_ENTROPY", "STITCH_IDENTITIES", "COMPUTE", "GRAPH_DELTA", "RF_CORRELATE", "BSG_MAP", "SUMMARIZE", "ASSESS",
+})
+MAX_PLAN_LINES = 12
+
 EXAMPLE_VALUES = {
     "10.0.0.1", "host:session:abc123", "abc123",
     "0x0000000000000000", "node:0x0000000000000000",
@@ -330,6 +338,19 @@ class InvestigativeDSLExecutor:
             step_result = self._dispatch(verb_line)
             result["steps"].append({"verb": verb_line, "result": step_result})
             self._merge(result, step_result)
+
+        # FOCUS, EXPAND and FILTER build the working set in self._focus_nodes/_focus_edges; only BEHAVIOR_QUERY used to publish
+        # found_nodes/found_edges, so every other plan reported "0 nodes" and the report was forced to "no-data" whatever the model did.
+        # Publish the working set when nothing else has (never overwriting what a verb returned itself), de-duplicated by id.
+        for key, working in (("found_nodes", self._focus_nodes), ("found_edges", self._focus_edges)):
+            if not result[key] and working:
+                seen, unique = set(), []
+                for item in working:
+                    ident = item.get("id") if isinstance(item, dict) else None
+                    if ident is not None and ident in seen:
+                        continue
+                    seen.add(ident); unique.append(item)
+                result[key] = unique
 
         result["focus"] = self._focus
         self._last_result = result
@@ -3027,9 +3048,14 @@ class GraphOpsAgent:
                 # Safety: strip any example values
                 cleaned = []
                 for line in plan:
-                    skip = any(ev in line for ev in EXAMPLE_VALUES)
+                    if not isinstance(line, str):
+                        continue
+                    first = line.strip().split(None, 1)[0].upper() if line.strip() else ""
+                    skip = any(ev in line for ev in EXAMPLE_VALUES) or first not in DSL_VERBS or "..." in line
                     if not skip:
-                        cleaned.append(line)
+                        cleaned.append(line.strip())
+                    if len(cleaned) >= MAX_PLAN_LINES:
+                        break
                 return cleaned if cleaned else self._fallback_plan(context)
         except Exception:
             pass
@@ -3140,6 +3166,10 @@ class GraphOpsAgent:
             plan += ["EXPAND neighbors depth=2 limit=100", "ANALYZE path_density", "ASSESS"]
         elif "anomal" in q or "unusual" in q or "suspicious" in q:
             plan = ['VECTOR_SEARCH "anomalous behavioral pattern" k=25', "ASSESS"]
+        elif primary and primary not in EXAMPLE_VALUES:
+            # The question names an entity (extracted deterministically, no model involved): look at that entity and its neighbours instead of the
+            # whole graph, which tells a tiny model nothing about what was asked.
+            plan = [f'FOCUS "{primary}"', "EXPAND neighbors depth=1 limit=50", "ASSESS"]
         else:
             plan = ["WINDOW 1s", "FOCUS all_nodes", "ANALYZE degree_delta",
                     "CLUSTER topology", "ASSESS"]
