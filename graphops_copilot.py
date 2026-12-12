@@ -331,6 +331,19 @@ class InvestigativeDSLExecutor:
             result["steps"].append({"verb": verb_line, "result": step_result})
             self._merge(result, step_result)
 
+        # FOCUS, EXPAND and FILTER build the working set in self._focus_nodes/_focus_edges; only BEHAVIOR_QUERY used to publish
+        # found_nodes/found_edges, so every other plan reported "0 nodes" and the report was forced to "no-data" whatever the model did.
+        # Publish the working set when nothing else has (never overwriting what a verb returned itself), de-duplicated by id.
+        for key, working in (("found_nodes", self._focus_nodes), ("found_edges", self._focus_edges)):
+            if not result[key] and working:
+                seen, unique = set(), []
+                for item in working:
+                    ident = item.get("id") if isinstance(item, dict) else None
+                    if ident is not None and ident in seen:
+                        continue
+                    seen.add(ident); unique.append(item)
+                result[key] = unique
+
         result["focus"] = self._focus
         self._last_result = result
         return result
