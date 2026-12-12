@@ -5,9 +5,13 @@ import unittest
 from unittest.mock import MagicMock, patch
 from urllib import error
 
+import os
+import tempfile
+
 from graphops_full_fidelity import (OllamaCloudReportError, OllamaCloudTimeoutError,
                                     OllamaCloudTruncatedReportError, _cloud_reasoning_effort,
-                                    _fold_confusable_text, _parse_cloud_report, ask_ollama_cloud,
+                                    _fold_confusable_text, _parse_cloud_report, ask_mistral, ask_ollama_cloud,
+                                    load_mistral_api_key,
                                     build_full_fidelity_capsule, disclosure_receipt,
                                     evaluate_evidence_compatibility, validate_cloud_report)
 from scythe_orchestrator import (_HOST_TRACE_EVIDENCE, app)
@@ -480,6 +484,146 @@ class FullFidelityCapsuleTests(unittest.TestCase):
                 'acknowledgeExactDisclosure': True,
                 'selection': {**body['selection'], 'graphRevision': 'graph-wrong'}})
         self.assertEqual(response.status_code, 409)
+
+
+GOOD_REPORT = {"situation": "A", "anomalies": "B", "measuredVsInferred": "C", "assessment": "D",
+               "falsifier": "E", "direction": "Run MTR", "confidence": .2}
+
+
+def mistral_reply(content, finish_reason="stop"):
+    return json.dumps({"choices": [{"finish_reason": finish_reason,
+                                    "message": {"content": content}}]}).encode()
+
+
+class MistralProviderTests(unittest.TestCase):
+    def test_key_file_accepts_bare_key_or_named_line_and_env_wins(self):
+        for text in ("test-secret\n", "# c\nMISTRAL_API_KEY=test-secret\n",
+                     'MISTRAL_API_KEY="test-secret"\n', "OTHER=x\ntest-secret\n"):
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as handle:
+                handle.write(text)
+                handle.flush()
+                with patch.dict(os.environ, {"MISTRAL_API_KEY_FILE": handle.name}, clear=True):
+                    self.assertEqual(load_mistral_api_key(), "test-secret", text)
+        with patch.dict(os.environ, {"MISTRAL_API_KEY": "from-env",
+                                     "MISTRAL_API_KEY_FILE": "/nonexistent"}, clear=True):
+            self.assertEqual(load_mistral_api_key(), "from-env")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(load_mistral_api_key())
+
+    def test_no_default_credential_path_is_read_implicitly(self):
+        with patch.dict(os.environ, {}, clear=True), patch("builtins.open") as opened:
+            self.assertIsNone(load_mistral_api_key())
+        opened.assert_not_called()
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", return_value="test-key")
+    def test_request_goes_to_the_fixed_mistral_origin_with_bounded_budget(self, _key):
+        with patch("graphops_full_fidelity.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = mistral_reply(
+                json.dumps(GOOD_REPORT))
+            result = ask_mistral({"question": "bounded test"})
+        sent = urlopen.call_args.args[0]
+        self.assertEqual(sent.full_url, "https://api.mistral.ai/v1/chat/completions")
+        self.assertEqual(sent.get_header("Authorization"), "Bearer test-key")
+        body = json.loads(sent.data)
+        self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertEqual(body["model"], "mistral-small-latest")
+        self.assertLessEqual(body["max_tokens"], 2048)
+        self.assertNotIn("test-key", json.dumps(result))
+        self.assertEqual(result["model"], "mistral-small-latest")
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", return_value=None)
+    def test_missing_key_is_refused_before_any_network_call(self, _key):
+        with patch("graphops_full_fidelity.request.urlopen") as urlopen:
+            with self.assertRaisesRegex(RuntimeError, "Mistral API key is unavailable"):
+                ask_mistral({"question": "x"})
+        urlopen.assert_not_called()
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", side_effect=OSError("/secret/path"))
+    def test_unreadable_key_file_does_not_leak_its_path(self, _key):
+        with self.assertRaises(RuntimeError) as raised:
+            ask_mistral({"question": "x"})
+        self.assertNotIn("/secret/path", str(raised.exception))
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", return_value="test-key")
+    def test_http_failures_are_named_without_echoing_the_provider_body(self, _key):
+        for code, expected in ((401, "credential was rejected"), (402, "payment required"), (429, "rate limit"),
+                               (404, "model is unavailable"), (500, "request was rejected")):
+            err = error.HTTPError("u", code, "m", {}, io.BytesIO(b'{"message":"echo-me"}'))
+            with patch("graphops_full_fidelity.request.urlopen", side_effect=err):
+                with self.assertRaises(RuntimeError) as raised:
+                    ask_mistral({"question": "x"})
+            self.assertIn(expected, str(raised.exception))
+            self.assertIn("Mistral", str(raised.exception))
+            self.assertNotIn("echo-me", str(raised.exception))
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", return_value="test-key")
+    def test_timeout_and_truncation_name_mistral_not_ollama(self, _key):
+        with patch("graphops_full_fidelity.request.urlopen", side_effect=TimeoutError()):
+            with self.assertRaises(OllamaCloudTimeoutError) as raised:
+                ask_mistral({"question": "x"})
+        self.assertIn("Mistral", str(raised.exception))
+        self.assertNotIn("Ollama", str(raised.exception))
+        with patch("graphops_full_fidelity.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = mistral_reply(
+                '{"situation": "cut', "length")
+            with self.assertRaises(OllamaCloudTruncatedReportError) as raised:
+                ask_mistral({"question": "x"})
+        self.assertIn("MISTRAL_MAX_TOKENS", str(raised.exception))
+        self.assertNotIn("Ollama", str(raised.exception))
+
+    @patch("graphops_full_fidelity.load_mistral_api_key", return_value="test-key")
+    def test_unparseable_report_that_stopped_normally_is_not_called_truncated(self, _key):
+        with patch("graphops_full_fidelity.request.urlopen") as urlopen:
+            urlopen.return_value.__enter__.return_value.read.return_value = mistral_reply("prose")
+            with self.assertRaises(OllamaCloudReportError) as raised:
+                ask_mistral({"question": "x"})
+        self.assertNotIsInstance(raised.exception, OllamaCloudTruncatedReportError)
+        self.assertIn("Mistral", str(raised.exception))
+
+    def test_capsule_and_receipt_name_the_actual_destination(self):
+        trace, resolved = evidence_fixture()
+        selection = {"kind": "graph-node", "entityId": "host:20.189.172.33",
+                     "graphRevision": "graph-exact"}
+        ollama = build_full_fidelity_capsule("q", selection, resolved, trace)
+        mistral = build_full_fidelity_capsule("q", selection, resolved, trace, provider="mistral")
+        self.assertIn("OLLAMA CLOUD", ollama["boundary"])
+        self.assertIn("MISTRAL", mistral["boundary"])
+        self.assertNotIn("OLLAMA", mistral["boundary"])
+        receipt = disclosure_receipt(mistral, "mistral-small-latest", "mistral")
+        self.assertEqual((receipt["destination"], receipt["endpoint"], receipt["route"]),
+                         ("MISTRAL", "https://api.mistral.ai", "MISTRAL_FULL_FIDELITY"))
+        default = disclosure_receipt(ollama, "gpt-oss:20b")
+        self.assertEqual((default["destination"], default["route"]),
+                         ("OLLAMA_CLOUD", "OLLAMA_CLOUD_FULL_FIDELITY"))
+
+    @patch("graphops_full_fidelity.ask_ollama_cloud")
+    @patch("graphops_full_fidelity.ask_mistral")
+    @patch("scythe_orchestrator._graphops_directive_authorized", return_value=True)
+    def test_endpoint_routes_by_provider_and_still_requires_acknowledgement(
+            self, _authorized, ask_mistral_mock, ask_ollama_mock):
+        trace, resolved = evidence_fixture()
+        _HOST_TRACE_EVIDENCE['trace-test'] = {
+            'capturedAt': time.time(), 'result': trace, 'resolved': resolved}
+        body = {'mode': 'cloud-full-fidelity', 'question': 'Explain this path',
+                'evidenceId': 'trace-test', 'provider': 'mistral', 'selection': {
+                    'kind': 'graph-node', 'entityId': 'host:20.189.172.33',
+                    'graphRevision': 'graph-exact'}}
+        url = '/api/graphops/conversation/cloud-full-fidelity'
+        client = app.test_client()
+        self.assertEqual(client.post(url, json=body).status_code, 400)
+        self.assertEqual(client.post(url, json={**body, 'provider': 'other',
+                                                'acknowledgeExactDisclosure': True}).status_code, 400)
+        ask_mistral_mock.assert_not_called()
+        ask_mistral_mock.return_value = {'model': 'mistral-small-latest', 'report': GOOD_REPORT}
+        response = client.post(url, json={**body, 'acknowledgeExactDisclosure': True})
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertEqual(payload['provider'], 'mistral')
+        self.assertEqual(payload['route'], 'MISTRAL_FULL_FIDELITY')
+        self.assertNotIn('ollamaRoute', payload)
+        self.assertEqual(payload['disclosureReceipt']['destination'], 'MISTRAL')
+        self.assertIn('MISTRAL', ask_mistral_mock.call_args.args[0]['boundary'])
+        ask_ollama_mock.assert_not_called()
 
 
 if __name__ == '__main__':

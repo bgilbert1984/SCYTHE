@@ -14,6 +14,17 @@ from urllib import error, request
 
 
 _CLOUD_ENDPOINT = "https://ollama.com"
+_MISTRAL_ENDPOINT = "https://api.mistral.ai"
+_DEFAULT_MISTRAL_MODEL = "mistral-small-latest"
+# Each provider is a fixed, named destination: the credential is only ever sent to the
+# endpoint listed here, and the disclosure receipt names the same destination.
+PROVIDERS = {
+    "ollama-cloud": {"label": "OLLAMA CLOUD", "destination": "OLLAMA_CLOUD",
+                     "endpoint": _CLOUD_ENDPOINT, "route": "OLLAMA_CLOUD_FULL_FIDELITY"},
+    "mistral": {"label": "MISTRAL", "destination": "MISTRAL",
+                "endpoint": _MISTRAL_ENDPOINT, "route": "MISTRAL_FULL_FIDELITY"},
+}
+DEFAULT_PROVIDER = "ollama-cloud"
 _DEFAULT_MODEL = "gpt-oss:20b"
 _DEFAULT_CLOUD_TIMEOUT_SECONDS = 75
 _DEFAULT_CLOUD_MAX_TOKENS = 1600
@@ -39,10 +50,10 @@ _SECRET_VALUE = re.compile(
 class OllamaCloudTimeoutError(RuntimeError):
     """The disclosed request reached Ollama Cloud but generation never started in time."""
 
-    def __init__(self, timeout_seconds: int):
+    def __init__(self, timeout_seconds: int, provider: str = "Ollama Cloud"):
         self.timeout_seconds = timeout_seconds
         super().__init__(
-            f"Ollama Cloud did not start a response within {timeout_seconds} seconds; "
+            f"{provider} did not start a response within {timeout_seconds} seconds; "
             "the provider chat queue or model is unavailable. No automatic model retry was attempted."
         )
 
@@ -53,9 +64,9 @@ class OllamaCloudReportError(RuntimeError):
     retryable = False
     failure_stage = "OLLAMA_CLOUD_REPORT_VALIDATION"
 
-    def __init__(self, reason: str):
+    def __init__(self, reason: str, provider: str = "Ollama Cloud"):
         self.reason = reason
-        super().__init__(f"Ollama Cloud returned an invalid evidence report: {reason}")
+        super().__init__(f"{provider} returned an invalid evidence report: {reason}")
 
 
 class OllamaCloudTruncatedReportError(OllamaCloudReportError):
@@ -64,17 +75,18 @@ class OllamaCloudTruncatedReportError(OllamaCloudReportError):
     retryable = True
     failure_stage = "OLLAMA_CLOUD_GENERATION_BUDGET"
 
-    def __init__(self, budget_tokens: int, reasoning_characters: int = 0):
+    def __init__(self, budget_tokens: int, reasoning_characters: int = 0,
+                 provider: str = "Ollama Cloud", budget_setting: str = (
+                     "OLLAMA_CLOUD_MAX_TOKENS or lower OLLAMA_CLOUD_REASONING_EFFORT")):
         self.budget_tokens = int(budget_tokens)
         self.reasoning_characters = int(reasoning_characters)
         reasoning = (f" {self.reasoning_characters} characters of provider reasoning preceded it."
                      if self.reasoning_characters else "")
         RuntimeError.__init__(
             self,
-            f"Ollama Cloud stopped generating at the {self.budget_tokens}-token budget before the "
+            f"{provider} stopped generating at the {self.budget_tokens}-token budget before the "
             f"evidence report closed.{reasoning} The partial report was discarded rather than "
-            "completed by inference; raise OLLAMA_CLOUD_MAX_TOKENS or lower "
-            "OLLAMA_CLOUD_REASONING_EFFORT and retry the same capsule."
+            f"completed by inference; raise {budget_setting} and retry the same capsule."
         )
         self.reason = "generation budget exhausted before the report closed"
 
@@ -131,6 +143,39 @@ def load_ollama_api_key() -> Optional[str]:
         if "=" in candidate:
             name, value = candidate.split("=", 1)
             if name.strip() not in {"OLLAMA_API_KEY", "API"}:
+                continue
+            candidate = value.strip()
+        if len(candidate) >= 2 and candidate[0] == candidate[-1] and candidate[0] in "\"'":
+            candidate = candidate[1:-1]
+        if candidate:
+            return candidate
+    return None
+
+
+def load_mistral_api_key() -> Optional[str]:
+    """Load the Mistral credential from the environment or an operator-named file.
+
+    The file may hold the bare key or a ``MISTRAL_API_KEY=...`` line. No default path is
+    read implicitly: the operator must name the file, and the value never reaches argv,
+    responses, or logs.
+    """
+    direct = os.environ.get("MISTRAL_API_KEY", "").strip()
+    if direct:
+        return direct
+    path = os.environ.get("MISTRAL_API_KEY_FILE", "").strip()
+    if not path:
+        return None
+    with open(path, "r", encoding="utf-8") as handle:
+        contents = handle.read(16_385)
+    if len(contents) > 16_384:
+        raise ValueError("Mistral credential file exceeds 16 KiB")
+    for line in contents.splitlines():
+        candidate = line.strip()
+        if not candidate or candidate.startswith("#"):
+            continue
+        if "=" in candidate:
+            name, value = candidate.split("=", 1)
+            if name.strip() != "MISTRAL_API_KEY":
                 continue
             candidate = value.strip()
         if len(candidate) >= 2 and candidate[0] == candidate[-1] and candidate[0] in "\"'":
@@ -368,8 +413,10 @@ def _focused_infrastructure_frame(infrastructure: Optional[Dict[str, Any]],
 def build_full_fidelity_capsule(question: str, selection: Dict[str, Any],
                                 resolved: Dict[str, Any], trace: Dict[str, Any],
                                 infrastructure: Optional[Dict[str, Any]] = None,
-                                flow_evidence: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                                flow_evidence: Optional[Dict[str, Any]] = None,
+                                provider: str = DEFAULT_PROVIDER) -> Dict[str, Any]:
     """Build a deterministic-content, exact-value capsule from server-owned evidence."""
+    provider_label = PROVIDERS[provider]["label"]
     entity = resolved.get("node") or resolved.get("edge") or {}
     capsule = {
         "schemaVersion": "graphops.full-fidelity.v2",
@@ -401,7 +448,7 @@ def build_full_fidelity_capsule(question: str, selection: Dict[str, Any],
             "RAW_PACKET_PAYLOADS", "UNRELATED_LOCAL_FILES", "DIRECTIVE_EXECUTION_AUTHORITY",
         ],
         "boundary": (
-            "EXACT BOUNDED OPERATIONAL EVIDENCE IS DISCLOSED TO OLLAMA CLOUD; GEOIP REMAINS "
+            f"EXACT BOUNDED OPERATIONAL EVIDENCE IS DISCLOSED TO {provider_label}; GEOIP REMAINS "
             "INFERRED; GRAPH ADJACENCY AND MODEL OUTPUT DO NOT ESTABLISH CAUSALITY"
         ),
     }
@@ -412,7 +459,9 @@ def build_full_fidelity_capsule(question: str, selection: Dict[str, Any],
     return capsule
 
 
-def disclosure_receipt(capsule: Dict[str, Any], model: str) -> Dict[str, Any]:
+def disclosure_receipt(capsule: Dict[str, Any], model: str,
+                       provider: str = DEFAULT_PROVIDER) -> Dict[str, Any]:
+    target_provider = PROVIDERS[provider]
     hops = (capsule.get("hostTrace") or {}).get("traceroute", {}).get("hops", [])
     addresses = {str(item.get("ip")) for item in hops if item.get("ip")}
     target = (capsule.get("hostTrace") or {}).get("target")
@@ -434,10 +483,10 @@ def disclosure_receipt(capsule: Dict[str, Any], model: str) -> Dict[str, Any]:
     return {
         "capsuleId": capsule["capsuleId"],
         "capsuleSha256": capsule["sha256"],
-        "destination": "OLLAMA_CLOUD",
-        "endpoint": _CLOUD_ENDPOINT,
+        "destination": target_provider["destination"],
+        "endpoint": target_provider["endpoint"],
         "model": model,
-        "route": "OLLAMA_CLOUD_FULL_FIDELITY",
+        "route": target_provider["route"],
         "disclosed": {
             "exactIpAddresses": len(addresses),
             "exactLocations": locations,
@@ -668,7 +717,7 @@ def validate_cloud_report(report: Dict[str, Any], capsule: Dict[str, Any]) -> Di
     normalized = {key: _fold_confusable_text(report.get(key)) for key in (
         "situation", "anomalies", "measuredVsInferred", "assessment", "falsifier", "direction")}
     if not all(normalized.values()):
-        raise RuntimeError("Ollama Cloud report contains empty required findings")
+        raise RuntimeError("provider report contains empty required findings")
     route = (capsule.get("hostTrace") or {}).get("evidenceClasses", {}).get("route")
     geography = (capsule.get("hostTrace") or {}).get("evidenceClasses", {}).get("geography")
     confidence = min(max(float(report.get("confidence")), 0.0), 1.0)
@@ -882,4 +931,77 @@ def ask_ollama_cloud(capsule: Dict[str, Any], *, model: Optional[str] = None,
         reasoning = str(message.get("thinking") or message.get("reasoning") or "")
         raise OllamaCloudTruncatedReportError(max_tokens, len(reasoning)) from None
     return {"model": selected_model, "reasoningEffort": reasoning_disposition,
+            "report": validate_cloud_report(report, capsule)}
+
+
+def ask_mistral(capsule: Dict[str, Any], *, model: Optional[str] = None,
+                timeout: Optional[int] = None) -> Dict[str, Any]:
+    """Transmit one explicit full-fidelity capsule to the fixed Mistral API origin.
+
+    The capsule, system prompt, and report validation are identical to the Ollama Cloud
+    path; only the transport differs. The reply is interpretive text, never evidence.
+    """
+    label = "Mistral"
+    try:
+        api_key = load_mistral_api_key()
+    except (OSError, ValueError):
+        raise RuntimeError("Mistral API key is unavailable") from None
+    if not api_key:
+        raise RuntimeError("Mistral API key is unavailable")
+    selected_model = (model or os.environ.get("MISTRAL_MODEL") or _DEFAULT_MISTRAL_MODEL).strip()
+    timeout_seconds = min(max(int(timeout), 5), 120) if timeout is not None else \
+        _bounded_environment_integer("MISTRAL_TIMEOUT_SECONDS", _DEFAULT_CLOUD_TIMEOUT_SECONDS, 15, 120)
+    max_tokens = _bounded_environment_integer(
+        "MISTRAL_MAX_TOKENS", _DEFAULT_CLOUD_MAX_TOKENS, 256, 2048)
+    payload = {
+        "model": selected_model,
+        "stream": False,
+        "temperature": 0.1,
+        "max_tokens": max_tokens,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": json.dumps(capsule, sort_keys=True, ensure_ascii=False)},
+        ],
+    }
+    api_request = request.Request(
+        f"{_MISTRAL_ENDPOINT}/v1/chat/completions", data=json.dumps(payload).encode("utf-8"),
+        method="POST", headers={"Authorization": f"Bearer {api_key}",
+                                "Content-Type": "application/json"},
+    )
+    try:
+        with request.urlopen(api_request, timeout=timeout_seconds) as response:
+            envelope = json.loads(response.read())
+    except error.HTTPError as exc:
+        if exc.code in {401, 403}:
+            reason = "credential was rejected"
+        elif exc.code == 402:
+            reason = "account has no usable credit or billing (payment required)"
+        elif exc.code == 429:
+            reason = "rate limit or quota reached"
+        elif exc.code == 404:
+            reason = "configured model is unavailable"
+        else:
+            reason = "request was rejected"
+        raise RuntimeError(f"{label} {reason} (HTTP {exc.code})") from None
+    except TimeoutError as exc:
+        raise OllamaCloudTimeoutError(timeout_seconds, label) from exc
+    except error.URLError as exc:
+        if isinstance(getattr(exc, "reason", None), TimeoutError):
+            raise OllamaCloudTimeoutError(timeout_seconds, label) from exc
+        raise RuntimeError(f"{label} request failed") from None
+    except json.JSONDecodeError:
+        raise RuntimeError(f"{label} request failed") from None
+
+    choices = envelope.get("choices") if isinstance(envelope, dict) else None
+    choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    content = str((choice.get("message") or {}).get("content") or "").strip()
+    try:
+        report = _parse_cloud_report(content)
+    except OllamaCloudReportError as exc:
+        if str(choice.get("finish_reason") or "").strip().lower() != "length":
+            raise OllamaCloudReportError(exc.reason, label) from None
+        raise OllamaCloudTruncatedReportError(
+            max_tokens, 0, provider=label, budget_setting="MISTRAL_MAX_TOKENS") from None
+    return {"model": selected_model, "reasoningEffort": "not_applicable",
             "report": validate_cloud_report(report, capsule)}

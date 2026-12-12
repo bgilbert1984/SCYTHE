@@ -1545,10 +1545,16 @@ def graphops_cloud_full_fidelity():
     payload = request.get_json(silent=True) or {}
     if not isinstance(payload, dict):
         return jsonify({'status': 'refused', 'error': 'JSON object required'}), 400
-    unknown = set(payload) - {'mode', 'question', 'selection', 'evidenceId', 'acknowledgeExactDisclosure'}
+    unknown = set(payload) - {'mode', 'question', 'selection', 'evidenceId', 'acknowledgeExactDisclosure',
+                                 'provider'}
     if unknown:
         return jsonify({'status': 'refused',
                         'error': f'unknown cloud conversation fields: {", ".join(sorted(unknown))}'}), 400
+    from graphops_full_fidelity import DEFAULT_PROVIDER, PROVIDERS
+    provider = payload.get('provider', DEFAULT_PROVIDER)
+    if provider not in PROVIDERS:
+        return jsonify({'status': 'refused',
+                        'error': f'provider must be one of: {", ".join(sorted(PROVIDERS))}'}), 400
     if payload.get('mode') != 'cloud-full-fidelity':
         return jsonify({'status': 'refused', 'error': 'cloud conversation mode must be cloud-full-fidelity'}), 400
     question = str(payload.get('question') or '').strip()
@@ -1587,8 +1593,9 @@ def graphops_cloud_full_fidelity():
         return jsonify({'status': 'refused',
                         'error': 'host trace evidence does not belong to the selected graph revision'}), 409
     from graphops_full_fidelity import (OllamaCloudReportError, OllamaCloudTimeoutError,
-                                        OllamaCloudTruncatedReportError, ask_ollama_cloud,
-                                        build_full_fidelity_capsule, disclosure_receipt)
+                                        OllamaCloudTruncatedReportError, ask_mistral,
+                                        ask_ollama_cloud, build_full_fidelity_capsule,
+                                        disclosure_receipt)
     try:
         infrastructure = None
         port = _get_primary_instance_port()
@@ -1600,16 +1607,18 @@ def graphops_cloud_full_fidelity():
             }), timeout=10)
         capsule = build_full_fidelity_capsule(
             question, selection, retained['resolved'], evidence if not is_flow else {}, infrastructure,
-            flow_evidence=evidence if is_flow else None)
-        cloud_result = ask_ollama_cloud(capsule)
-        receipt = disclosure_receipt(capsule, cloud_result['model'])
+            flow_evidence=evidence if is_flow else None, provider=provider)
+        cloud_result = (ask_mistral if provider == 'mistral' else ask_ollama_cloud)(capsule)
+        receipt = disclosure_receipt(capsule, cloud_result['model'], provider)
+        route_fields = ({'ollamaRoute': 'OLLAMA_CLOUD_FULL_FIDELITY'} if provider == DEFAULT_PROVIDER
+                        else {})
         return jsonify({
             'status': 'completed', 'mode': 'cloud-full-fidelity', 'question': question,
             'selection': selection, 'evidenceId': evidence_id,
             'result': cloud_result, 'disclosureReceipt': receipt,
             'bounded': True, 'modelAuthority': 'INTERPRETIVE_ONLY',
-            'ollamaRoute': 'OLLAMA_CLOUD_FULL_FIDELITY', 'directiveExecution': False,
-            'boundary': capsule['boundary'],
+            'provider': provider, 'route': PROVIDERS[provider]['route'], **route_fields,
+            'directiveExecution': False, 'boundary': capsule['boundary'],
         })
     except OllamaCloudTimeoutError as exc:
         log.warning('GraphOps full-fidelity Cloud response deadline exceeded')
