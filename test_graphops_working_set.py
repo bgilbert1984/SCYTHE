@@ -93,3 +93,64 @@ class EntityAwareFallbackTests(unittest.TestCase):
         for primary in (None, "10.0.0.1"):
             plan = agent._fallback_plan({"question": "Tell me about it", "primary": primary, "dsl_hints": []})
             self.assertEqual(plan[1], "FOCUS all_nodes")
+
+
+class AnalyticResultTests(unittest.TestCase):
+    """COMPUTE/ANALYZE verbs return ranked nodes under their own keys; those must count as evidence."""
+
+    def test_betweenness_nodes_are_published_from_the_engine(self):
+        result, summary = _run(["COMPUTE betweenness", "ASSESS"])
+        self.assertGreater(summary["node_count"], 0)
+        self.assertEqual(summary["found_source"], "analytic")
+        self.assertTrue(all(n["id"].startswith("host:10.0.0.") for n in result["found_nodes"]))
+
+    def test_fanin_nodes_are_published(self):
+        _, summary = _run(["ANALYZE fanin", "ASSESS"])
+        self.assertGreater(summary["node_count"], 0)
+
+    def test_ids_the_engine_does_not_know_are_never_invented(self):
+        ex = gc.InvestigativeDSLExecutor(_engine(), None, None, None)
+        ex._dispatch = lambda line: {"top_nodes": [{"entity_id": "host:203.0.113.99"}, {"entity_id": "host:10.0.0.2"}, "host:10.0.0.2"]}
+        result = ex.run(["ANALYZE x"])
+        self.assertEqual([n["id"] for n in result["found_nodes"]], ["host:10.0.0.2"])
+
+    def test_a_working_set_is_not_replaced_by_analytic_nodes(self):
+        result, summary = _run(['FOCUS "host:10.0.0.3"', "COMPUTE betweenness", "ASSESS"])
+        self.assertEqual(summary["found_source"], "working_set")
+        self.assertEqual(result["found_nodes"][0]["id"], "host:10.0.0.3")
+
+
+class OutcomeWordingTests(unittest.TestCase):
+    def _final(self, result):
+        summary = gc.GraphOpsAgent._summarize_result(result)
+        return summary, gc.GraphOpsAgent._enforce_evidence_authority(summary, {"situation": "model text", "confidence": 0.9})
+
+    def test_a_step_that_could_not_run_says_so_and_does_not_claim_no_sensor_data(self):
+        result = {"steps": [{"verb": "VECTOR_SEARCH", "result": {"error": "embedding unavailable — check Ollama"}}], "found_nodes": [], "found_edges": []}
+        summary, final = self._final(result)
+        self.assertEqual(summary["outcome_notes"][0]["kind"], "unavailable")
+        self.assertIn("could not run", final["situation"]); self.assertNotIn("no sensor data", final["assessment"])
+        self.assertEqual(final["confidence"], 0.0)
+
+    def test_a_search_that_found_nothing_is_none_found_with_a_scope_caveat(self):
+        result = {"steps": [{"verb": "TEMPORAL_ENTROPY window=5m", "result": {"candidates": 500, "beacon_count": 0}},
+                            {"verb": "GRAPH_DELTA slices=3", "result": {"slices": 3, "total_emerging": 0}},
+                            {"verb": "BEHAVIOR_QUERY x>0", "result": {"matched": 0}}], "found_nodes": [], "found_edges": []}
+        summary, final = self._final(result)
+        self.assertEqual({n["kind"] for n in summary["outcome_notes"]}, {"searched_none", "no_match"})
+        self.assertTrue(final["situation"].startswith("NONE FOUND")); self.assertIn("not evidence of absence", final["assessment"])
+        self.assertEqual(final["confidence"], 0.0)
+
+    def test_an_unexplained_empty_result_keeps_the_original_unknown_wording(self):
+        _, final = self._final({"steps": [], "found_nodes": [], "found_edges": []})
+        self.assertEqual(final["situation"], "UNKNOWN — query returned no graph data")
+
+    def test_a_blocked_step_wins_over_a_none_found_step(self):
+        result = {"steps": [{"verb": "GRAPH_DELTA", "result": {"slices": 3, "total_emerging": 0}},
+                            {"verb": "VECTOR_SEARCH", "result": {"error": "embedding unavailable"}}], "found_nodes": [], "found_edges": []}
+        self.assertIn("could not run", self._final(result)[1]["situation"])
+
+    def test_real_evidence_bypasses_the_notes(self):
+        result = {"steps": [{"verb": "GRAPH_DELTA", "result": {"slices": 3, "total_emerging": 0}}], "found_nodes": [{"id": "a"}] * 5, "found_edges": []}
+        _, final = self._final(result)
+        self.assertEqual(final["situation"], "model text")

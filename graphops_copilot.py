@@ -342,8 +342,10 @@ class InvestigativeDSLExecutor:
         # FOCUS, EXPAND and FILTER build the working set in self._focus_nodes/_focus_edges; only BEHAVIOR_QUERY used to publish
         # found_nodes/found_edges, so every other plan reported "0 nodes" and the report was forced to "no-data" whatever the model did.
         # Publish the working set when nothing else has (never overwriting what a verb returned itself), de-duplicated by id.
+        source = "verb" if (result["found_nodes"] or result["found_edges"]) else None
         for key, working in (("found_nodes", self._focus_nodes), ("found_edges", self._focus_edges)):
             if not result[key] and working:
+                source = source or "working_set"
                 seen, unique = set(), []
                 for item in working:
                     ident = item.get("id") if isinstance(item, dict) else None
@@ -351,6 +353,27 @@ class InvestigativeDSLExecutor:
                         continue
                     seen.add(ident); unique.append(item)
                 result[key] = unique
+
+        # Analytic verbs (COMPUTE betweenness / k_core / motif, ANALYZE fanin / fanout ...) return the nodes they ranked under their own keys; those used
+        # to be dropped, so a plan that computed 20 ranked bridge nodes still reported "0 nodes". When nothing else published a node set, resolve the
+        # ranked ids against the engine (ids the engine does not know are skipped, never invented).
+        if not result["found_nodes"]:
+            ranked, seen = [], set()
+            for step in result["steps"]:
+                res = step.get("result") or {}
+                for key in ("top_nodes", "core_nodes"):
+                    for item in (res.get(key) or []):
+                        ident = item if isinstance(item, str) else next(
+                            (item.get(k) for k in ("entity_id", "node", "id") if isinstance(item, dict) and isinstance(item.get(k), str)), None)
+                        if not ident or ident in seen or not self.engine:
+                            continue
+                        node = self.engine.get_node(ident)
+                        if node is not None:
+                            seen.add(ident); ranked.append(node.to_dict())
+            if ranked:
+                result["found_nodes"] = ranked
+                source = source or "analytic"
+        result["found_source"] = source
 
         result["focus"] = self._focus
         self._last_result = result
@@ -3176,6 +3199,26 @@ class GraphOpsAgent:
         return plan
 
     @staticmethod
+    def _outcome_notes(result: dict) -> List[Dict[str, str]]:
+        """Why an empty result is empty, from what each step itself reported: it could not run, nothing matched, or it ran and found none."""
+        notes: List[Dict[str, str]] = []
+        for step in (result.get("steps") or [])[:12]:
+            res = step.get("result") or {}
+            verb = str(step.get("verb", "")).split(None, 1)[0].upper() if step.get("verb") else ""
+            if res.get("error"):
+                kind = "unavailable" if any(w in str(res["error"]).lower() for w in ("unavailable", "disabled", "not available")) else "failed"
+                notes.append({"kind": kind, "verb": verb, "detail": str(res["error"])[:120]})
+            elif res.get("refused"):
+                notes.append({"kind": "refused", "verb": verb, "detail": str(res["refused"])[:120]})
+            elif verb == "BEHAVIOR_QUERY" and res.get("matched") == 0:
+                notes.append({"kind": "no_match", "verb": verb, "detail": "no node matched the behavioural predicates"})
+            elif verb == "TEMPORAL_ENTROPY" and res.get("beacon_count") == 0:
+                notes.append({"kind": "searched_none", "verb": verb, "detail": "examined %s candidate nodes and found 0 periodic (beacon-like) hosts" % res.get("candidates", "?")})
+            elif verb == "GRAPH_DELTA" and res.get("total_emerging") == 0:
+                notes.append({"kind": "searched_none", "verb": verb, "detail": "compared %s time slices and found 0 emerging components" % res.get("slices", "?")})
+        return notes
+
+    @staticmethod
     def _summarize_result(result: dict) -> dict:
         """Compact result for LLM context (avoid huge payloads)."""
         found_nodes = result.get("found_nodes", [])
@@ -3191,6 +3234,8 @@ class GraphOpsAgent:
         evidence_coverage = round(labeled / node_count, 2) if node_count > 0 else 0.0
         temporal_evidence = GraphOpsAgent._extract_temporal_evidence(result)
         return {
+            "outcome_notes":     GraphOpsAgent._outcome_notes(result),
+            "found_source":      result.get("found_source"),
             "focus":             result.get("focus"),
             "node_count":        node_count,
             "edge_count":        edge_count,
@@ -3513,6 +3558,29 @@ class GraphOpsAgent:
         nodes = int(result_summary.get("node_count", 0) or 0)
         edges = int(result_summary.get("edge_count", 0) or 0)
         if nodes == 0 and edges == 0:
+            notes = result_summary.get("outcome_notes") or []
+            blocked = [n for n in notes if n.get("kind") in ("unavailable", "failed", "refused")]
+            empty = [n for n in notes if n.get("kind") in ("no_match", "searched_none")]
+            if blocked:
+                what = "; ".join("%s: %s" % (n["verb"], n["detail"]) for n in blocked[:3])
+                return {
+                    "temporal_evidence": "TEMPORAL_EVIDENCE: ABSENT",
+                    "situation": "UNKNOWN — a query step could not run (%s)" % what,
+                    "change": "UNKNOWN", "structure": "UNKNOWN", "geography": "N/A",
+                    "assessment": "UNKNOWN — the evidence this question needs was not available to this query, so no conclusion is drawn.",
+                    "direction": "Make the missing capability available (or ask a question that does not need it), then re-query.",
+                    "confidence": 0.0,
+                }
+            if empty:
+                what = "; ".join("%s %s" % (n["verb"], n["detail"]) for n in empty[:3])
+                return {
+                    "temporal_evidence": "TEMPORAL_EVIDENCE: ABSENT",
+                    "situation": "NONE FOUND — searched this bounded view and found nothing (%s)" % what,
+                    "change": "UNKNOWN", "structure": "UNKNOWN", "geography": "N/A",
+                    "assessment": "NONE FOUND — absence in this bounded view is not evidence of absence elsewhere or at other times.",
+                    "direction": "Widen the window or the graph scope if the question still matters.",
+                    "confidence": 0.0,
+                }
             return {
                 "temporal_evidence": "TEMPORAL_EVIDENCE: ABSENT",
                 "situation": "UNKNOWN — query returned no graph data",
