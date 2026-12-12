@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {askGraphOps, askGraphOpsCloudFullFidelity, formatCloudFullFidelityConversation,
+import {CLOUD_PROVIDERS, DEFAULT_CLOUD_PROVIDER, askGraphOps, askGraphOpsCloudFullFidelity, formatCloudFullFidelityConversation,
   formatGraphOpsConversation, formatTraversalReceipt, operatorQuestionOnly} from "./graphOpsConversation.js";
 
 const payload = {status: "completed", bounded: true, modelAuthority: "INTERPRETIVE_ONLY",
@@ -67,7 +67,7 @@ test("conversation rejects responses that claim execution authority", async () =
 
 test("full-fidelity Cloud sends only an evidence reference after explicit acknowledgement", async () => {
   let request;
-  const cloudPayload = {...payload, mode: "cloud-full-fidelity",
+  const cloudPayload = {...payload, mode: "cloud-full-fidelity", provider: "ollama-cloud",
     ollamaRoute: "OLLAMA_CLOUD_FULL_FIDELITY", directiveExecution: false,
     evidenceId: "trace-1", result: {model: "gpt-oss:20b", report: {
       situation: "Measured route", anomalies: "One RTT spike",
@@ -83,10 +83,10 @@ test("full-fidelity Cloud sends only an evidence reference after explicit acknow
   await assert.rejects(() => askGraphOpsCloudFullFidelity("Explain", payload.selection, "trace-1",
     {fetchImpl}), /not acknowledged/);
   await askGraphOpsCloudFullFidelity("Explain", {...payload.selection, enrichment: {unsafe: true}},
-    "trace-1", {fetchImpl, acknowledgeExactDisclosure: true});
+    "trace-1", {fetchImpl, acknowledgeExactDisclosure: true, provider: "ollama-cloud"});
   assert.equal(request.url, "/api/graphops/conversation/cloud-full-fidelity");
-  assert.deepEqual(JSON.parse(request.init.body), {mode: "cloud-full-fidelity", question: "Explain",
-    evidenceId: "trace-1", acknowledgeExactDisclosure: true, selection: payload.selection});
+  assert.deepEqual(JSON.parse(request.init.body), {mode: "cloud-full-fidelity", provider: "ollama-cloud",
+    question: "Explain", evidenceId: "trace-1", acknowledgeExactDisclosure: true, selection: payload.selection});
   assert.doesNotMatch(request.init.body, /unsafe/);
 
   const output = formatCloudFullFidelityConversation(cloudPayload);
@@ -95,4 +95,55 @@ test("full-fidelity Cloud sends only an evidence reference after explicit acknow
   assert.match(output, /SHA-256 \/\/ a{64}/);
   assert.match(output, /MEASURED VS INFERRED/);
   assert.match(output, /VALIDATION \/\/ GEOIP_UNCORROBORATED/);
+});
+
+const mistralPayload = () => ({...payload, mode: "cloud-full-fidelity", provider: "mistral",
+  boundary: "EXACT EVIDENCE DISCLOSED TO MISTRAL; MODEL OUTPUT IS INTERPRETIVE ONLY",
+  route: "MISTRAL_FULL_FIDELITY", directiveExecution: false, evidenceId: "trace-1",
+  result: {model: "mistral-small-latest", report: {situation: "S", anomalies: "A",
+    measuredVsInferred: "M", assessment: "B", falsifier: "F", direction: "D", confidence: .4}},
+  disclosureReceipt: {route: "MISTRAL_FULL_FIDELITY", destination: "MISTRAL",
+    capsuleId: "ffc-2", capsuleSha256: "b".repeat(64), model: "mistral-small-latest",
+    disclosed: {}, excluded: ["CREDENTIALS"]}});
+
+test("Mistral is the default cloud provider and the request names it", async () => {
+  assert.equal(DEFAULT_CLOUD_PROVIDER, "mistral");
+  let body;
+  const fetchImpl = async (_url, init) => { body = JSON.parse(init.body);
+    return new Response(JSON.stringify(mistralPayload()), {status: 200}); };
+  const result = await askGraphOpsCloudFullFidelity("Explain", payload.selection, "trace-1",
+    {fetchImpl, acknowledgeExactDisclosure: true});
+  assert.equal(body.provider, "mistral");
+  assert.equal(body.acknowledgeExactDisclosure, true);
+  const output = formatCloudFullFidelityConversation(result);
+  assert.match(output, /COMPLETED \/\/ MISTRAL \/\/ FULL FIDELITY/);
+  assert.match(output, /ROUTE \/\/ MISTRAL_FULL_FIDELITY/);
+  assert.match(output, /DESTINATION \/\/ MISTRAL \/\/ mistral-small-latest/);
+  assert.doesNotMatch(output, /OLLAMA/);
+});
+
+test("a response from a different destination than the one acknowledged is rejected", async () => {
+  const ask = (provider, reply) => askGraphOpsCloudFullFidelity("Explain", payload.selection,
+    "trace-1", {acknowledgeExactDisclosure: true, provider,
+      fetchImpl: async () => new Response(JSON.stringify(reply), {status: 200})});
+  const good = mistralPayload();
+  await assert.rejects(() => ask("ollama-cloud", good), /bounded disclosure contract/);
+  await assert.rejects(() => ask("mistral", {...good, provider: "ollama-cloud"}),
+    /bounded disclosure contract/);
+  await assert.rejects(() => ask("mistral", {...good, disclosureReceipt: {
+    ...good.disclosureReceipt, destination: "OLLAMA_CLOUD"}}), /bounded disclosure contract/);
+  await assert.rejects(() => ask("mistral", {...good, directiveExecution: true}),
+    /bounded disclosure contract/);
+});
+
+test("unknown providers are refused before any request is made", async () => {
+  let called = false;
+  for (const provider of ["openai", "__proto__", "constructor", ""]) {
+    await assert.rejects(() => askGraphOpsCloudFullFidelity("Explain", payload.selection,
+      "trace-1", {acknowledgeExactDisclosure: true, provider,
+        fetchImpl: async () => { called = true; return new Response("{}"); }}),
+    /Unknown cloud provider/);
+  }
+  assert.equal(called, false);
+  assert.deepEqual(Object.keys(CLOUD_PROVIDERS).sort(), ["mistral", "ollama-cloud"]);
 });

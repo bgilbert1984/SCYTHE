@@ -30,9 +30,23 @@ export async function askGraphOps(question, selection, {
   return payload;
 }
 
+// Each cloud destination is a fixed, named provider. The receipt the server returns must
+// name the same route the operator chose, so a response can never silently come from (or
+// disclose to) a different destination than the one acknowledged.
+export const CLOUD_PROVIDERS = Object.freeze({
+  mistral: Object.freeze({label: "Mistral", route: "MISTRAL_FULL_FIDELITY",
+    destination: "MISTRAL"}),
+  "ollama-cloud": Object.freeze({label: "Ollama Cloud", route: "OLLAMA_CLOUD_FULL_FIDELITY",
+    destination: "OLLAMA_CLOUD"}),
+});
+export const DEFAULT_CLOUD_PROVIDER = "mistral";
+
 export async function askGraphOpsCloudFullFidelity(question, selection, evidenceId, {
   fetchImpl = globalThis.fetch, apiBase = "", signal, acknowledgeExactDisclosure = false,
+  provider = DEFAULT_CLOUD_PROVIDER,
 } = {}) {
+  const target = Object.hasOwn(CLOUD_PROVIDERS, provider) ? CLOUD_PROVIDERS[provider] : null;
+  if (!target) throw new Error("Unknown cloud provider");
   const utterance = operatorQuestionOnly(question);
   if (!utterance) throw new Error("Enter a GraphOps question");
   if (!selection?.entityId || !selection?.graphRevision) throw new Error("Select a prepared graph entity first");
@@ -41,7 +55,7 @@ export async function askGraphOpsCloudFullFidelity(question, selection, evidence
   const response = await fetchImpl.call(globalThis,
     `${apiBase}/api/graphops/conversation/cloud-full-fidelity`, {
       method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, signal,
-      body: JSON.stringify({mode: "cloud-full-fidelity", question: utterance,
+      body: JSON.stringify({mode: "cloud-full-fidelity", provider, question: utterance,
         evidenceId: String(evidenceId), acknowledgeExactDisclosure: true, selection: {
           kind: selection.kind, entityId: selection.entityId, graphRevision: selection.graphRevision,
         }}),
@@ -49,7 +63,9 @@ export async function askGraphOpsCloudFullFidelity(question, selection, evidence
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error ?? `HTTP ${response.status}`);
   if (!payload?.bounded || payload.modelAuthority !== "INTERPRETIVE_ONLY" ||
-      payload?.disclosureReceipt?.route !== "OLLAMA_CLOUD_FULL_FIDELITY" ||
+      payload?.provider !== provider ||
+      payload?.disclosureReceipt?.route !== target.route ||
+      payload?.disclosureReceipt?.destination !== target.destination ||
       payload?.directiveExecution !== false) {
     throw new Error("Cloud conversation response violated its bounded disclosure contract");
   }
@@ -110,6 +126,10 @@ export function formatGraphOpsConversation(payload, {entityContext = ""} = {}) {
   return lines.join("\n");
 }
 
+function providerLabel(payload) {
+  return CLOUD_PROVIDERS[payload?.provider]?.label ?? CLOUD_PROVIDERS["ollama-cloud"].label;
+}
+
 export function formatCloudFullFidelityConversation(payload, {entityContext = ""} = {}) {
   const result = payload?.result ?? {};
   const report = result.report ?? {};
@@ -119,13 +139,13 @@ export function formatCloudFullFidelityConversation(payload, {entityContext = ""
   const includedRecords = Object.values(projection.includedCounts ?? {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
   const omittedRecords = Object.values(projection.omittedCounts ?? {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
   const lines = [
-    "GRAPHOPS CONVERSATION // COMPLETED // OLLAMA CLOUD // FULL FIDELITY",
+    `GRAPHOPS CONVERSATION // COMPLETED // ${providerLabel(payload).toUpperCase()} // FULL FIDELITY`,
     `QUESTION // ${text(payload?.question)}`,
     `SELECTION // ${text(payload?.selection?.kind)}:${text(payload?.selection?.entityId)}`,
     `GRAPH REVISION // ${text(payload?.selection?.graphRevision)}`,
     `EVIDENCE CAPSULE // ${text(payload?.evidenceId)}`,
     `MODEL // ${text(result.model)}`,
-    `OLLAMA ROUTE // ${text(payload?.ollamaRoute)}`,
+    `ROUTE // ${text(payload?.route ?? payload?.ollamaRoute)}`,
     "MODEL AUTHORITY // INTERPRETIVE ONLY",
   ];
   if (String(entityContext).trim()) lines.push("", String(entityContext).trim());

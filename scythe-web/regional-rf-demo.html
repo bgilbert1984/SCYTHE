@@ -561,6 +561,10 @@
         <textarea id="graphops-question" maxlength="2000" placeholder="What must be true for this host and the RF coverage gap to share a cause?"></textarea>
         <div class="directive__controls">
           <button id="ask-graphops" type="submit" disabled>ASK OLLAMA</button>
+          <select id="cloud-provider" aria-label="Cloud provider for full-fidelity analysis">
+            <option value="mistral" selected>MISTRAL</option>
+            <option value="ollama-cloud">OLLAMA CLOUD</option>
+          </select>
           <button id="ask-cloud-full-fidelity" type="button" disabled>ASK CLOUD // FULL FIDELITY</button>
           <button id="cancel-graphops" type="button" hidden>STOP WAITING</button>
         </div>
@@ -616,7 +620,7 @@
     import { graphEntityPromptContext } from "./graphEntityTooltip.js";
     import { parseDeepLink } from "./deepLink.js";
     import { mountDeepLinkNav } from "./deepLinkNav.js";
-    import { askGraphOps, askGraphOpsCloudFullFidelity, formatCloudFullFidelityConversation,
+    import { CLOUD_PROVIDERS, DEFAULT_CLOUD_PROVIDER, askGraphOps, askGraphOpsCloudFullFidelity, formatCloudFullFidelityConversation,
       formatGraphOpsConversation, operatorQuestionOnly } from "./graphOpsConversation.js";
     import { GraphExplorerView } from "./graphExplorerView.js";
     import { GraphOpsInvestigationTabs, investigationKey } from "./graphOpsInvestigationTabs.js";
@@ -1165,7 +1169,7 @@
         patchInvestigation(key, {traceEvidence: result, question: result.suggestedQuestion,
           outputHidden: false, output: formatFlowEvidencePrompt(result),
           status: "GRAPHOPS // FLOW CAPSULE // PREPARED",
-          conversationState: "OLLAMA CLOUD // READY // EXACT DISCLOSURE NOT YET SENT"});
+          conversationState: "CLOUD // READY // EXACT DISCLOSURE NOT YET SENT"});
       } catch (error) {
         patchInvestigation(key, {traceEvidence: null, outputHidden: false,
           output: `GRAPHOPS PROMPT // FLOW ACTIVITY CAPSULE\nFLOW // ${selection.entityId}\nSTATUS // REFUSED OR UNAVAILABLE\nREASON // ${error.message}`,
@@ -1288,9 +1292,13 @@
         (hop.lat != null && hop.lon != null)).length;
       const decodedFields = (latestEvidence?.packetDissections ?? []).reduce(
         (total, item) => total + Object.keys(item.fields ?? {}).length, 0);
+      const providerKey = Object.hasOwn(CLOUD_PROVIDERS, document.getElementById("cloud-provider").value)
+        ? document.getElementById("cloud-provider").value : DEFAULT_CLOUD_PROVIDER;
+      const providerLabel = CLOUD_PROVIDERS[providerKey].label;
+      const providerTag = providerLabel.toUpperCase();
       const acknowledged = window.confirm(
         `FULL-FIDELITY CLOUD DISCLOSURE\n\n` +
-        `Destination: Ollama Cloud\n` +
+        `Destination: ${providerLabel}\n` +
         `Scope: ${isFlow ? "selected flow + decoded packet summaries + endpoint context" : "selected host + measured trace + incident graph evidence"}\n` +
         `Exact IP addresses: ${exactIps}\nExact locations: ${exactLocations}\n` +
         `${isFlow ? `Decoded packet fields: ${decodedFields}\nRaw packet payloads: 0\n` : ""}` +
@@ -1310,13 +1318,13 @@
       conversationState.dataset.state = "working";
       patchInvestigation(conversationKey, {question, outputHidden: false,
         output: `GRAPHOPS CLOUD CONVERSATION // TRANSMITTING EXACT BOUNDED EVIDENCE\nQUESTION // ${question || "EMPTY"}`,
-        status: "GRAPHOPS // OLLAMA CLOUD // FULL FIDELITY // INVESTIGATING",
-        conversationState: "OLLAMA CLOUD // FULL-FIDELITY CAPSULE // 0s"});
+        status: `GRAPHOPS // ${providerTag} // FULL FIDELITY // INVESTIGATING`,
+        conversationState: `${providerTag} // FULL-FIDELITY CAPSULE // 0s`});
       const progressTimer = setInterval(() => {
         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
         cloudButton.textContent = `CLOUD ANALYZING… ${elapsed}s`;
         patchInvestigation(conversationKey, {conversationState:
-          `OLLAMA CLOUD // ${elapsed < 10 ? "CONNECTING OR QUEUED" : "AWAITING RESPONSE START"} // ${elapsed}s // SERVER DEADLINE 75s // STOP WAITING AVAILABLE`});
+          `${providerTag} // ${elapsed < 10 ? "CONNECTING OR QUEUED" : "AWAITING RESPONSE START"} // ${elapsed}s // SERVER DEADLINE 75s // STOP WAITING AVAILABLE`});
       }, 1000);
       const timeoutTimer = setTimeout(() => graphOpsConversationController?.abort(
         new DOMException("Cloud conversation exceeded the 90-second browser deadline", "TimeoutError")), 90_000);
@@ -1325,19 +1333,19 @@
           graphRevision: latestEvidence.selection.graphRevision};
         const result = await askGraphOpsCloudFullFidelity(question, evidenceSelection,
           latestEvidence.evidenceId, {signal: graphOpsConversationController.signal,
-            acknowledgeExactDisclosure: true});
+            acknowledgeExactDisclosure: true, provider: providerKey});
         patchInvestigation(conversationKey, {outputHidden: false,
           output: formatCloudFullFidelityConversation(result,
             {entityContext: selectedEntityContext(graphSelection)}),
-          status: "GRAPHOPS // OLLAMA CLOUD // FULL FIDELITY // COMPLETED",
-          conversationState: `OLLAMA CLOUD // COMPLETED // ${Math.floor((Date.now() - startedAt) / 1000)}s // RECEIPT VERIFIED`});
+          status: `GRAPHOPS // ${providerTag} // FULL FIDELITY // COMPLETED`,
+          conversationState: `${providerTag} // COMPLETED // ${Math.floor((Date.now() - startedAt) / 1000)}s // RECEIPT VERIFIED`});
       } catch (error) {
         const stopped = error.name === "AbortError";
-        const reason = stopped ? "Operator stopped waiting; Cloud inference may finish independently" : error.message;
+        const reason = stopped ? "Operator stopped waiting; provider inference may finish independently" : error.message;
         patchInvestigation(conversationKey, {outputHidden: false,
           output: `GRAPHOPS CLOUD CONVERSATION // ${stopped ? "WAIT STOPPED" : "REFUSED OR UNAVAILABLE"}\nREASON // ${reason}`,
-          status: `GRAPHOPS // OLLAMA CLOUD // ${stopped ? "WAIT STOPPED" : "UNAVAILABLE"}`,
-          conversationState: `OLLAMA CLOUD // ${stopped ? "WAIT STOPPED" : "UNAVAILABLE"} // ${reason}`});
+          status: `GRAPHOPS // ${providerTag} // ${stopped ? "WAIT STOPPED" : "UNAVAILABLE"}`,
+          conversationState: `${providerTag} // ${stopped ? "WAIT STOPPED" : "UNAVAILABLE"} // ${reason}`});
       } finally {
         clearInterval(progressTimer); clearTimeout(timeoutTimer);
         graphOpsConversationController = null;
