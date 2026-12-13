@@ -46,3 +46,33 @@ test("synthetic fallback is rendered as non-evidence", () => {
   assert.match(prompt, /Discard synthetic hops as evidence/);
   assert.doesNotMatch(prompt, /ROUTE HOPS ARE ACTIVE MEASUREMENTS/);
 });
+
+test("a hop whose GeoIP claim is contradicted by RTT is flagged and not drawn", () => {
+  const contradicted = {...result,
+    traceroute: {hops: [
+      {hop: 6, ip: "62.115.167.184", rtt_ms: 3.36, geo: {lat: 42.9, lon: -78.9, city: "Buffalo", country: "United States"}},
+      {hop: 9, ip: "154.54.170.166", rtt_ms: 3.69, geo_physically_impossible: true,
+        geo: {lat: 32.8, lon: -96.8, city: "Dallas", country: "United States"}}]},
+    geoPath: [{hop: 6, ip: "62.115.167.184", rtt_ms: 3.36, lat: 42.9, lon: -78.9, geo: {lat: 42.9, lon: -78.9, city: "Buffalo"}},
+      {hop: 9, ip: "154.54.170.166", rtt_ms: 3.69, geo_physically_impossible: true}],
+    geoPhysics: {evidenceClass: "DERIVED_INFERENCE", checkedHops: 2, contradictedHops: [9],
+      boundary: "NOT_REFUTED IS NOT CONFIRMED"}};
+  assert.deepEqual(geoPathPoints(contradicted).map((point) => point.hop), [6]);
+  // a contradicted hop that still carries coordinates (e.g. an older cached result) is also kept off the path
+  const leaked = {...contradicted, geoPath: [...contradicted.geoPath.slice(0, 1),
+    {hop: 9, ip: "154.54.170.166", lat: 32.8, lon: -96.8, geo_physically_impossible: true}]};
+  assert.deepEqual(geoPathPoints(leaked).map((point) => point.hop), [6]);
+  const prompt = formatHostTracePrompt(contradicted);
+  assert.match(prompt, /GEO-PATH \/\/ 1 ESTIMATED WAYPOINTS/);
+  assert.match(prompt, /GEO-PHYSICS \/\/ 1 OF 2 GEOIP CLAIMS CONTRADICTED BY RTT \(HOPS 09\) \/\/ DERIVED_INFERENCE/);
+  assert.match(prompt, /09  154\.54\.170\.166  3\.69 ms  ≈ Dallas, United States \(REFUTED BY RTT\)  ⚠ geo_physically_impossible/);
+  assert.doesNotMatch(prompt, /Buffalo.*REFUTED/);
+  assert.match(prompt, /GEO-PHYSICS BOUNDARY \/\/ NOT_REFUTED IS NOT CONFIRMED/);
+});
+
+test("a clean check says none contradicted, not confirmed", () => {
+  const prompt = formatHostTracePrompt({...result, geoPhysics: {evidenceClass: "DERIVED_INFERENCE",
+    checkedHops: 1, contradictedHops: []}});
+  assert.match(prompt, /GEO-PHYSICS \/\/ 1 GEOIP CLAIMS CHECKED \/\/ NONE CONTRADICTED \(NOT CONFIRMED\)/);
+  assert.doesNotMatch(formatHostTracePrompt(result), /GEO-PHYSICS/);
+});

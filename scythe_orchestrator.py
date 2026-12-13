@@ -3137,8 +3137,16 @@ def orchestrator_graphops_host_trace():
                              (probe.get('rtt_avg_ms') is not None or probe.get('rtt_ms') is not None))
     route_class = ('SYNTHETIC' if route_is_synthetic else
                    ('MEASURED' if route_is_measured else 'UNAVAILABLE'))
+    geo_physics = None
+    if route_is_measured:
+        # Derived consistency check, never a measurement: a GeoIP claim that cannot coexist with another
+        # hop's claim under the speed-of-light bound on the measured RTTs is flagged and kept off the map path.
+        from geo_physics import check_hops
+        hops, geo_physics = check_hops(hops)
     geo_path = [{key: hop.get(key) for key in
-                 ('hop', 'ip', 'rtt_ms', 'lat', 'lon', 'geo', 'anomaly', 'physics_anomaly')
+                 (('hop', 'ip', 'rtt_ms', 'anomaly', 'physics_anomaly', 'geo_physically_impossible')
+                  if hop.get('geo_physically_impossible') else
+                  ('hop', 'ip', 'rtt_ms', 'lat', 'lon', 'geo', 'anomaly', 'physics_anomaly'))
                  if hop.get(key) is not None} for hop in hops] if route_is_measured else []
     if route_is_synthetic:
         boundary = ('SYNTHETIC ROUTE DATA IS ILLUSTRATIVE ONLY AND IS NOT A NETWORK MEASUREMENT; '
@@ -3165,6 +3173,7 @@ def orchestrator_graphops_host_trace():
         'probe': probe,
         'traceroute': {**(traceroute or {}), 'hops': hops},
         'geoPath': geo_path,
+        'geoPhysics': geo_physics,
         'evidenceClasses': {
             'target': 'OBSERVED',
             'rtt': 'MEASURED' if probe_is_measured else 'UNAVAILABLE',

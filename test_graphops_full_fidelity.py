@@ -626,5 +626,63 @@ class MistralProviderTests(unittest.TestCase):
         ask_ollama_mock.assert_not_called()
 
 
+class GeoPhysicsCapsuleTests(unittest.TestCase):
+    def test_capsule_carries_the_contradiction_facts_and_the_prompt_explains_them(self):
+        from geo_physics import check_hops
+        from graphops_full_fidelity import _SYSTEM_PROMPT
+        trace, resolved = evidence_fixture()
+        hops = [{'hop': 1, 'ip': '1.1.1.1', 'rtt_ms': 2.0, 'geo': {'lat': 42.9, 'lon': -78.9, 'city': 'Buffalo'}},
+                {'hop': 2, 'ip': '2.2.2.2', 'rtt_ms': 2.0, 'geo': {'lat': 32.8, 'lon': -96.8, 'city': 'Dallas'}}]
+        trace['traceroute']['hops'], trace['geoPhysics'] = check_hops(hops)
+        selection = {'kind': 'graph-node', 'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact'}
+        capsule = build_full_fidelity_capsule('q', selection, resolved, trace)
+        frames = capsule['hostTrace']['traceroute']['hops']
+        flagged = [h for h in frames if h.get('geo_physically_impossible')]
+        self.assertEqual(len(flagged), 1)
+        self.assertEqual(flagged[0]['geo_check']['status'], 'CONTRADICTED')
+        self.assertTrue(flagged[0]['geo_check']['conflicts'])
+        self.assertEqual(capsule['hostTrace']['geoPhysics']['evidenceClass'], 'DERIVED_INFERENCE')
+        self.assertIn('geo_physically_impossible', _SYSTEM_PROMPT)
+        self.assertIn('NOT_REFUTED means only that no conflict was found', _SYSTEM_PROMPT)
+
+
+class HostTraceGeoPhysicsEndpointTests(unittest.TestCase):
+    @patch('scythe_orchestrator._proxy_post')
+    @patch('scythe_orchestrator._proxy_post_with_status')
+    @patch('scythe_orchestrator._get_primary_instance_port', return_value=1234)
+    @patch('scythe_orchestrator._graphops_directive_authorized', return_value=True)
+    def test_host_trace_flags_contradicted_claims_and_keeps_them_off_the_geo_path(
+            self, _authorized, _port, resolve, proxy):
+        from scythe_orchestrator import _HOST_TRACE_CACHE
+        _HOST_TRACE_CACHE.clear()
+        _trace, resolved = evidence_fixture()
+        resolve.return_value = (resolved, 200)
+        hops = [{'hop': 1, 'ip': '1.1.1.1', 'rtt_ms': 2.0, 'geo': {'lat': 42.9, 'lon': -78.9, 'city': 'Buffalo'}},
+                {'hop': 2, 'ip': '2.2.2.2', 'rtt_ms': 2.0, 'geo': {'lat': 32.8, 'lon': -96.8, 'city': 'Dallas'}},
+                {'hop': 3, 'ip': '3.3.3.3', 'rtt_ms': 90.0, 'geo': {'lat': 50.7, 'lon': 3.2, 'city': 'Wattrelos'}}]
+        proxy.side_effect = lambda port, path, body=None, timeout=0: (
+            {'status': 'ok', 'rtt_avg_ms': 90.0} if path.endswith('probe') else
+            {'status': 'ok', 'hops': [dict(h) for h in hops]})
+        response = app.test_client().post('/api/graphops/host-trace', json={
+            'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact', 'maxHops': 20})
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+        flagged = [h['hop'] for h in result['traceroute']['hops'] if h.get('geo_physically_impossible')]
+        self.assertEqual(len(flagged), 1)
+        self.assertEqual(result['geoPhysics']['contradictedHops'], flagged)
+        on_path = {h['hop']: h for h in result['geoPath']}
+        self.assertEqual(sorted(on_path), [1, 2, 3])
+        self.assertNotIn('geo', on_path[flagged[0]])
+        self.assertNotIn('lat', on_path[flagged[0]])
+        self.assertTrue(on_path[flagged[0]]['geo_physically_impossible'])
+        unflagged = [n for n in (1, 2, 3) if n != flagged[0]]
+        for number in unflagged:
+            self.assertIn('geo', on_path[number])
+        # the claim itself stays in the evidence, flagged, so the operator and the model can see what was refuted
+        kept = next(h for h in result['traceroute']['hops'] if h['hop'] == flagged[0])
+        self.assertIn('geo', kept)
+        self.assertEqual(kept['geo_check']['status'], 'CONTRADICTED')
+
+
 if __name__ == '__main__':
     unittest.main()
