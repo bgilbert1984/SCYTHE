@@ -213,11 +213,17 @@ def _trace_frame(trace: Dict[str, Any]) -> Dict[str, Any]:
     traceroute = trace.get("traceroute") or {}
     hops = []
     for hop in list(traceroute.get("hops") or [])[:30]:
-        hops.append(_safe_mapping({key: hop.get(key) for key in (
-            "hop", "ip", "rtt_ms", "lat", "lon", "geo", "anomaly", "physics_anomaly",
+        frame = {key: hop.get(key) for key in (
+            "hop", "ip", "rtt_ms", "lat", "lon", "geo", "anomaly",
             "anomaly_evidence_class", "anomaly_interpretation", "hostname", "asn", "org", "prefix",
             "geo_physically_impossible", "geo_check",
-        ) if hop.get(key) is not None}))
+        ) if hop.get(key) is not None}
+        # The producer's `physics_anomaly` is a differential-RTT check against the previous located hop.
+        # It is exposed under that name so it cannot be mistaken for geoPhysics (the pairwise
+        # speed-of-light check, `geo_physically_impossible` / `geo_check`).
+        if hop.get("physics_anomaly") is not None:
+            frame["differential_rtt_anomaly"] = hop["physics_anomaly"]
+        hops.append(_safe_mapping(frame))
     return {
         "evidenceId": trace.get("evidenceId"),
         "target": trace.get("target"),
@@ -530,8 +536,12 @@ observation most capable of falsifying your interpretation.
 ICMP RTTs at different TTLs are independent control-plane response samples, not additive
 segment delays. A slower intermediate response followed by a faster destination is common
 and does not establish a route change, load balancing, congestion, or misidentified target.
-Physics anomalies are DERIVED_INFERENCE consistency warnings combining GeoIP with differential
-ICMP RTT; they never prove physical distance, a long-haul leg, relay, or VPN. A city sequence
+differential_rtt_anomaly values (types such as relay_chain or vpn_tunnel, with actual_km, max_km
+and a from hop) are DERIVED_INFERENCE consistency warnings that compare one hop's GeoIP and ICMP
+RTT with the previous located hop; they never prove physical distance, a long-haul leg, relay, or
+VPN. They are a different check from geoPhysics, which is the pairwise speed-of-light check
+(geo_physically_impossible and geo_check). Never present one check's hops, distances or limits as
+the other's: a hop-pair conflict exists only if geoPhysics or geo_check.conflicts lists it. A city sequence
 from interface GeoIP must never be narrated as a physical itinerary without independent
 corroboration. RTT magnitude alone cannot classify a path as local, nearby, short-haul, or
 long-haul. A traceroute's last responding hop is not evidence that the packet path ended there.
@@ -540,6 +550,8 @@ another hop's claim under the speed-of-light bound on the two measured RTTs: at 
 conflicting pair is wrong, and the flagged claim is the one a greedy minimal cover selected, not a proven
 culprit. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
 that the location is confirmed; NOT_CHECKED means a located claim or an RTT was missing.
+The capsule does not say where the traceroute was run from: never name the probe's vantage, and the
+target host is the destination, not the source.
 Do not infer the absence of a VPN, relay, distant leg, or route merely because it was not observed.
 Use "could be consistent with" for hypotheses and name alternatives.
 
@@ -719,6 +731,66 @@ def _fold_confusable_text(value: Any) -> str:
     return str(value or "").translate(_CONFUSABLE_TABLE).strip()
 
 
+_GEO_CONFLICT_WORDS = (r"(?:conflict\w*\s+with|contradict\w*(?:\s+(?:with|by))?|inconsisten\w*\s+with|"
+                       r"incompatible\s+with|\bvs\.?|\bversus)")
+_GEO_HOP_PAIR = re.compile(
+    # The gap may hold IPs and numbers but never another hop mention, so a pair is always adjacent.
+    r"\bhops?\s+(\d+)\b(?:(?!\bhops?\s+\d)[^;]){0,80}?" + _GEO_CONFLICT_WORDS
+    + r"\s*(?:\w+\s+){0,3}?hops?\s+(\d+)\b",
+    re.IGNORECASE)
+_GEO_CLAIM_CONTEXT = re.compile(
+    r"speed[- ]of[- ]light|geo[- ]?ip|geolocat|location claim|geo_physic|contradiction", re.IGNORECASE)
+_DIFFERENTIAL_CONTEXT = re.compile(
+    r"differential|relay_chain|vpn_tunnel|differential_rtt", re.IGNORECASE)
+_SENTENCE_BREAK = re.compile(r"(?<=[.;])\s+(?=[A-Z0-9])")
+_NOT_REFUTED = re.compile(r"NOT[_ ]REFUTED", re.IGNORECASE)
+_NOT_REFUTED_MEANS = re.compile(
+    r"\b(?:means|meaning|indicates?|implies|implying|shows?|signif\w+)\b", re.IGNORECASE)
+_WRONGNESS = re.compile(r"\b(?:wrong|incorrect|false|contradict\w*|conflict\w*|inconsisten\w*)\b",
+                        re.IGNORECASE)
+_NEGATION = re.compile(r"\b(?:no|not|never|nor|neither|without|cannot|isn't|doesn't|does n't)\b",
+                       re.IGNORECASE)
+
+
+def _geo_physics_pairs(hops: list) -> set:
+    """Unordered hop-number pairs the speed-of-light check actually found in conflict."""
+    pairs = set()
+    for item in hops:
+        for conflict in ((item.get("geo_check") or {}).get("conflicts") or []):
+            try:
+                pairs.add(tuple(sorted((int(item.get("hop")), int(conflict.get("hop"))))))
+            except (TypeError, ValueError):
+                continue
+    return pairs
+
+
+def _misstates_not_refuted(text: str) -> bool:
+    """True when a sentence defines NOT_REFUTED as a finding that a claim is wrong."""
+    for sentence in _SENTENCE_BREAK.split(text):
+        if not _NOT_REFUTED.search(sentence):
+            continue
+        rest = _NOT_REFUTED.sub(" ", sentence)
+        means = _NOT_REFUTED_MEANS.search(rest)
+        wrong = _WRONGNESS.search(rest, means.end()) if means else None
+        # A negation before the wrongness word ("means no claim is wrong", "does not indicate wrong")
+        # makes it a correct definition.
+        if wrong and not _NEGATION.search(rest[:wrong.start()]):
+            return True
+    return False
+
+
+def _unlisted_geo_conflict(text: str, allowed_pairs: set) -> bool:
+    """True when a sentence states a GeoIP conflict between two hops that geoPhysics does not list."""
+    for sentence in _SENTENCE_BREAK.split(text):
+        if not _GEO_CLAIM_CONTEXT.search(sentence) or _DIFFERENTIAL_CONTEXT.search(sentence):
+            continue
+        for match in _GEO_HOP_PAIR.finditer(sentence):
+            pair = tuple(sorted((int(match.group(1)), int(match.group(2)))))
+            if pair[0] != pair[1] and pair not in allowed_pairs:
+                return True
+    return False
+
+
 def validate_cloud_report(report: Dict[str, Any], capsule: Dict[str, Any]) -> Dict[str, Any]:
     """Apply deterministic epistemic ceilings after model generation."""
     normalized = {key: _fold_confusable_text(report.get(key)) for key in (
@@ -850,9 +922,35 @@ def validate_cloud_report(report: Dict[str, Any], capsule: Dict[str, Any]) -> Di
             confidence = min(confidence, 0.45)
             constraints.append("SSDP_FALSIFIER_REPAIRED")
     hops = (capsule.get("hostTrace") or {}).get("traceroute", {}).get("hops", [])
-    if any(item.get("physics_anomaly") for item in hops):
+    geo_status_fields = []
+    geo_pair_fields = []
+    allowed_pairs = _geo_physics_pairs(hops)
+    for key in ("situation", "anomalies", "measuredVsInferred", "assessment", "falsifier", "direction"):
+        if _misstates_not_refuted(normalized[key]):
+            normalized[key] = (
+                "GEO-PHYSICS STATUS MISSTATED — NOT_REFUTED means only that the speed-of-light check "
+                "found no conflict for that GeoIP claim; it is not confirmation and not a finding "
+                "that any claim is wrong (that is CONTRADICTED)."
+            )
+            geo_status_fields.append(key.upper())
+        elif _unlisted_geo_conflict(normalized[key], allowed_pairs):
+            listed = ("; ".join(f"hop {a} vs hop {b}" for a, b in sorted(allowed_pairs))
+                      if allowed_pairs else "no conflicting hop pair")
+            normalized[key] = (
+                "GEO-PHYSICS ATTRIBUTION REMOVED — a GeoIP conflict between hops was stated that the "
+                f"speed-of-light check (geoPhysics) does not list. It lists: {listed}. Differential-RTT "
+                "anomalies (relay_chain, vpn_tunnel) are a separate check."
+            )
+            geo_pair_fields.append(key.upper())
+    if geo_status_fields:
+        confidence = min(confidence, 0.35)
+        constraints.append(f"GEO_PHYSICS_STATUS_MISSTATED:{','.join(geo_status_fields)}")
+    if geo_pair_fields:
+        confidence = min(confidence, 0.35)
+        constraints.append(f"GEO_PHYSICS_ATTRIBUTION_REMOVED:{','.join(geo_pair_fields)}")
+    if any(item.get("differential_rtt_anomaly") or item.get("physics_anomaly") for item in hops):
         confidence = min(confidence, 0.50)
-        constraints.append("DERIVED_PHYSICS_WARNING_CONFIDENCE_CEILING_0.50")
+        constraints.append("DIFFERENTIAL_RTT_ANOMALY_CONFIDENCE_CEILING_0.50")
     return {**normalized, "confidence": confidence, "validationConstraints": constraints}
 
 

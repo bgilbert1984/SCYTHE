@@ -49,7 +49,7 @@ export function formatHostTracePrompt(result, {entityContext = ""} = {}) {
     for (const hop of hops) {
       const hopRtt = finite(hop.rtt_ms); const geo = hop.geo ?? {};
       const place = [geo.city, geo.country].map((item) => text(item, "")).filter(Boolean).join(", ");
-      const flags = [hop.anomaly, hop.physics_anomaly?.type,
+      const flags = [hop.anomaly, hop.physics_anomaly?.type ? `differential_rtt:${hop.physics_anomaly.type}` : "",
         hop.geo_physically_impossible === true ? "geo_physically_impossible" : ""]
         .map((item) => text(item, "")).filter(Boolean);
       lines.push(`${String(hop.hop ?? "?").padStart(2, "0")}  ${text(hop.ip)}  ${hopRtt == null ? "*" : `${hopRtt.toFixed(2)} ms`}${place ? `  ≈ ${place}${hop.geo_physically_impossible === true ? " (REFUTED BY RTT)" : ""}` : ""}${flags.length ? `  ⚠ ${flags.join(" + ")}` : ""}`);

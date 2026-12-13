@@ -76,3 +76,10 @@ test("a clean check says none contradicted, not confirmed", () => {
   assert.match(prompt, /GEO-PHYSICS \/\/ 1 GEOIP CLAIMS CHECKED \/\/ NONE CONTRADICTED \(NOT CONFIRMED\)/);
   assert.doesNotMatch(formatHostTracePrompt(result), /GEO-PHYSICS/);
 });
+
+test("a differential-RTT anomaly is labelled apart from the speed-of-light flag", () => {
+  const prompt = formatHostTracePrompt({...result, traceroute: {hops: [
+    {hop: 16, ip: "105.16.9.89", rtt_ms: 243.24, anomaly: "rtt_spike", physics_anomaly: {type: "relay_chain"}}]}});
+  assert.match(prompt, /16  105\.16\.9\.89  243\.24 ms  ⚠ rtt_spike \+ differential_rtt:relay_chain/);
+  assert.doesNotMatch(prompt, /geo_physically_impossible/);
+});
