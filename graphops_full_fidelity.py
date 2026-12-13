@@ -216,6 +216,7 @@ def _trace_frame(trace: Dict[str, Any]) -> Dict[str, Any]:
         hops.append(_safe_mapping({key: hop.get(key) for key in (
             "hop", "ip", "rtt_ms", "lat", "lon", "geo", "anomaly", "physics_anomaly",
             "anomaly_evidence_class", "anomaly_interpretation", "hostname", "asn", "org", "prefix",
+            "geo_physically_impossible", "geo_check",
         ) if hop.get(key) is not None}))
     return {
         "evidenceId": trace.get("evidenceId"),
@@ -232,6 +233,7 @@ def _trace_frame(trace: Dict[str, Any]) -> Dict[str, Any]:
             "hops": hops,
         }),
         "evidenceClasses": _safe_mapping(trace.get("evidenceClasses") or {}),
+        "geoPhysics": _safe_mapping(trace.get("geoPhysics")) if trace.get("geoPhysics") else None,
         "measurementSummary": _safe_mapping(trace.get("measurementSummary") or {}),
         "boundary": trace.get("boundary"),
         "rawPacketsExposed": False,
@@ -533,6 +535,11 @@ ICMP RTT; they never prove physical distance, a long-haul leg, relay, or VPN. A 
 from interface GeoIP must never be narrated as a physical itinerary without independent
 corroboration. RTT magnitude alone cannot classify a path as local, nearby, short-haul, or
 long-haul. A traceroute's last responding hop is not evidence that the packet path ended there.
+A hop flagged geo_physically_impossible (see geoPhysics) has a GeoIP claim that cannot coexist with
+another hop's claim under the speed-of-light bound on the two measured RTTs: at least one claim of each
+conflicting pair is wrong, and the flagged claim is the one a greedy minimal cover selected, not a proven
+culprit. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
+that the location is confirmed; NOT_CHECKED means a located claim or an RTT was missing.
 Do not infer the absence of a VPN, relay, distant leg, or route merely because it was not observed.
 Use "could be consistent with" for hypotheses and name alternatives.
 

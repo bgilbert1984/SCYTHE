@@ -3,6 +3,8 @@ function text(value, fallback = "—") { const result = String(value ?? "").trim
 
 export function geoPathPoints(result) {
   return (result?.geoPath ?? []).flatMap((hop) => {
+    // A claim the speed-of-light check contradicted is not drawn as a waypoint.
+    if (hop.geo_physically_impossible === true) return [];
     const geo = hop.geo ?? {}; const latitude = finite(hop.lat ?? geo.lat);
     const longitude = finite(hop.lon ?? geo.lon);
     return latitude == null || longitude == null ? [] : [{
@@ -34,14 +36,23 @@ export function formatHostTracePrompt(result, {entityContext = ""} = {}) {
     `ROUTE // ${hops.length} HOPS // ${routeClass}${routeRtt != null && routeIsMeasured ? ` // ${routeRtt.toFixed(2)} ms TO LAST RESPONDING HOP` : ""}${routeReason ? ` // ${routeReason}` : ""}`,
     `GEO-PATH // ${geoPathPoints(result).length} ESTIMATED WAYPOINTS // ${text(result?.evidenceClasses?.geography, "UNAVAILABLE")}`,
   );
+  const physics = result?.geoPhysics;
+  if (physics) {
+    const contradicted = (physics.contradictedHops ?? []).map((hop) => String(hop).padStart(2, "0"));
+    lines.push(contradicted.length
+      ? `GEO-PHYSICS // ${contradicted.length} OF ${text(physics.checkedHops, "0")} GEOIP CLAIMS CONTRADICTED BY RTT (HOPS ${contradicted.join(", ")}) // ${text(physics.evidenceClass)}`
+      : `GEO-PHYSICS // ${text(physics.checkedHops, "0")} GEOIP CLAIMS CHECKED // NONE CONTRADICTED (NOT CONFIRMED) // ${text(physics.evidenceClass)}`);
+  }
   if (hops.length) {
     lines.push("", routeIsMeasured ? "MEASURED HOP TRACE" :
       (routeIsSynthetic ? "SYNTHETIC HOPS // NOT MEASUREMENTS" : "UNCLASSIFIED HOP DATA"));
     for (const hop of hops) {
       const hopRtt = finite(hop.rtt_ms); const geo = hop.geo ?? {};
       const place = [geo.city, geo.country].map((item) => text(item, "")).filter(Boolean).join(", ");
-      const flags = [hop.anomaly, hop.physics_anomaly?.type].map((item) => text(item, "")).filter(Boolean);
-      lines.push(`${String(hop.hop ?? "?").padStart(2, "0")}  ${text(hop.ip)}  ${hopRtt == null ? "*" : `${hopRtt.toFixed(2)} ms`}${place ? `  ≈ ${place}` : ""}${flags.length ? `  ⚠ ${flags.join(" + ")}` : ""}`);
+      const flags = [hop.anomaly, hop.physics_anomaly?.type,
+        hop.geo_physically_impossible === true ? "geo_physically_impossible" : ""]
+        .map((item) => text(item, "")).filter(Boolean);
+      lines.push(`${String(hop.hop ?? "?").padStart(2, "0")}  ${text(hop.ip)}  ${hopRtt == null ? "*" : `${hopRtt.toFixed(2)} ms`}${place ? `  ≈ ${place}${hop.geo_physically_impossible === true ? " (REFUTED BY RTT)" : ""}` : ""}${flags.length ? `  ⚠ ${flags.join(" + ")}` : ""}`);
     }
   }
   let prompt = "Resolve the listed capability or collection failure, then repeat the observation; do not interpret missing route data as reachability evidence.";
@@ -52,7 +63,9 @@ export function formatHostTracePrompt(result, {entityContext = ""} = {}) {
   } else if (rtt != null) {
     prompt = "Interpret the measured RTT without inventing a route, then identify the next authorized observation needed to establish the path.";
   }
-  lines.push("", `BOUNDARY // ${text(result?.boundary)}`, `PROMPT // ${prompt}`);
+  lines.push("", `BOUNDARY // ${text(result?.boundary)}`);
+  if (physics?.boundary) lines.push(`GEO-PHYSICS BOUNDARY // ${text(physics.boundary)}`);
+  lines.push(`PROMPT // ${prompt}`);
   return lines.join("\n");
 }
 
