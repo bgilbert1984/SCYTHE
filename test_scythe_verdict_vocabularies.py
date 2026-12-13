@@ -274,6 +274,13 @@ DUPLICATE_DECLARATIONS = {
                    "the named metadata absence: a field nobody declared, and "
                    "the direct-sampling state nobody set. Never UNKNOWN, which "
                    "would claim the system looked and was puzzled"),
+    # The evidence class for a value computed from other evidence, never measured.
+    # One concept in both places: rf_signal_family names it as the authority its
+    # claims may carry, and geo_physics labels its speed-of-light check with it.
+    "DERIVED_INFERENCE": (ONE_CONCEPT,
+                          "the evidence class of a value derived from other evidence "
+                          "rather than measured, as used by rf_signal_family and "
+                          "geo_physics"),
     # One concept, declared where it is produced and where it is recorded.
     "AUTHORIZATION_EXPIRED": (ONE_CONCEPT, "a recovery outcome, also declared as the audit event that records it"),
     "AUTHORIZATION_INVALIDATED": (ONE_CONCEPT, "a recovery outcome, also declared as the audit event that records it"),
