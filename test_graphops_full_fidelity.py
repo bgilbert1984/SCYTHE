@@ -91,7 +91,7 @@ class FullFidelityCapsuleTests(unittest.TestCase):
         self.assertIn('Run repeated fixed-flow traceroutes', report['direction'])
         self.assertEqual(report['confidence'], .25)
         self.assertIn('NON_ACTIONABLE_DIRECTION_REPLACED', report['validationConstraints'])
-        self.assertIn('DERIVED_PHYSICS_WARNING_CONFIDENCE_CEILING_0.50',
+        self.assertIn('DIFFERENTIAL_RTT_ANOMALY_CONFIDENCE_CEILING_0.50',
                       report['validationConstraints'])
 
     def test_question_evidence_compatibility_refuses_missing_temporal_and_sample_claims(self):
@@ -682,6 +682,107 @@ class HostTraceGeoPhysicsEndpointTests(unittest.TestCase):
         kept = next(h for h in result['traceroute']['hops'] if h['hop'] == flagged[0])
         self.assertIn('geo', kept)
         self.assertEqual(kept['geo_check']['status'], 'CONTRADICTED')
+
+
+def _trace_102_67_165_90():
+    """The 2026-12-13 trace to 102.67.165.90 (Dallas / New York / Dar es Salaam / Johannesburg claims)."""
+    from geo_physics import check_hops
+    dallas, ny = (32.7767, -96.7970), (40.7128, -74.0060)
+    dar, jb = (-6.7924, 39.2083), (-26.2041, 28.0473)
+    rows = [(6, .61, dallas), (7, 10.25, ny), (8, 3.96, dallas), (9, 6.45, dallas), (10, 10.03, dallas),
+            (11, 72.46, dallas), (12, 249.83, dar), (16, 243.24, dar), (20, 241.29, jb)]
+    hops = [{'hop': n, 'ip': f'10.9.9.{n}', 'rtt_ms': r, 'geo': {'lat': c[0], 'lon': c[1], 'city': 'x'}}
+            for n, r, c in rows]
+    hops, summary = check_hops(hops)
+    for hop in hops:
+        if hop['hop'] == 7:
+            hop['physics_anomaly'] = {'type': 'vpn_tunnel', 'evidence_class': 'DERIVED_INFERENCE'}
+        if hop['hop'] == 16:
+            hop['physics_anomaly'] = {'type': 'relay_chain', 'from': 11, 'actual_km': 2463.2, 'max_km': 81.8,
+                                      'evidence_class': 'DERIVED_INFERENCE'}
+    trace, resolved = evidence_fixture()
+    trace['traceroute']['hops'], trace['geoPhysics'] = hops, summary
+    selection = {'kind': 'graph-node', 'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact'}
+    return build_full_fidelity_capsule('q', selection, resolved, trace)
+
+
+def _report(**fields):
+    base = {'situation': 'S', 'anomalies': 'A', 'measuredVsInferred': 'M', 'assessment': 'B',
+            'falsifier': 'Repeat the traceroute with MTR and compare minimum per-hop RTTs.',
+            'direction': 'Run repeated fixed-flow traceroutes or MTR and compare minimum RTTs.',
+            'confidence': .9}
+    return {**base, **fields}
+
+
+class GeoPhysicsLabelAndGuardTests(unittest.TestCase):
+    def test_capsule_exposes_the_two_checks_under_different_names(self):
+        capsule = _trace_102_67_165_90()
+        frames = {h['hop']: h for h in capsule['hostTrace']['traceroute']['hops']}
+        self.assertNotIn('physics_anomaly', frames[7])
+        self.assertEqual(frames[7]['differential_rtt_anomaly']['type'], 'vpn_tunnel')
+        self.assertEqual(frames[16]['differential_rtt_anomaly']['type'], 'relay_chain')
+        self.assertTrue(frames[7]['geo_physically_impossible'])
+        self.assertNotIn('geo_physically_impossible', frames[16])
+        self.assertNotIn('differential_rtt_anomaly', frames[6])
+
+    def test_prompt_separates_the_checks(self):
+        from graphops_full_fidelity import _SYSTEM_PROMPT
+        self.assertIn('differential_rtt_anomaly', _SYSTEM_PROMPT)
+        self.assertNotIn('Physics anomalies are', _SYSTEM_PROMPT)
+        self.assertIn('Never present one check', _SYSTEM_PROMPT)
+        self.assertIn('never name the probe', _SYSTEM_PROMPT)
+
+    def test_the_real_mistral_report_loses_the_conflict_geophysics_never_found(self):
+        capsule = _trace_102_67_165_90()
+        report = validate_cloud_report(_report(
+            situation=("Measured traceroute shows two GeoIP contradictions under speed-of-light bounds: "
+                       "hop 7 (62.115.118.122) conflicts with hop 6 (207.162.196.105) and hop 8, and hop 16 "
+                       "(105.16.9.89) conflicts with hop 11 (154.54.94.46). Physics anomalies flag hop 7."),
+            anomalies=("Two GeoIP contradictions: hop 7 vs hop 6/8 (distance 2205.7 km vs max 1677.9 km) and "
+                       "hop 16 vs hop 11 (distance 2463.2 km vs max 81.8 km).")), capsule)
+        for key in ('situation', 'anomalies'):
+            self.assertIn('GEO-PHYSICS ATTRIBUTION REMOVED', report[key])
+            self.assertIn('hop 6 vs hop 7; hop 7 vs hop 8', report[key])
+        self.assertIn('GEO_PHYSICS_ATTRIBUTION_REMOVED:SITUATION,ANOMALIES', report['validationConstraints'])
+        self.assertLessEqual(report['confidence'], .35)
+
+    def test_correct_statements_about_the_listed_pairs_are_left_alone(self):
+        capsule = _trace_102_67_165_90()
+        text = ("The speed-of-light check found a GeoIP conflict: hop 7 conflicts with hop 6 and hop 8, "
+                "so at least one claim of each pair is wrong.")
+        report = validate_cloud_report(_report(situation=text, anomalies="hop 8 vs hop 7 contradict under "
+                                               "the speed-of-light bound."), capsule)
+        self.assertEqual(report['situation'], text)
+        self.assertNotIn('GEO-PHYSICS', report['anomalies'])
+        self.assertFalse([c for c in report['validationConstraints'] if c.startswith('GEO_PHYSICS')])
+
+    def test_differential_rtt_wording_about_other_hops_is_not_a_geophysics_claim(self):
+        capsule = _trace_102_67_165_90()
+        text = ("Hop 16 shows a relay_chain differential RTT anomaly against hop 11 (actual_km 2463.2 vs "
+                "max_km 81.8), a separate check from geoPhysics.")
+        report = validate_cloud_report(_report(situation=text), capsule)
+        self.assertEqual(report['situation'], text)
+
+    def test_misdefining_not_refuted_is_replaced_and_correct_definitions_survive(self):
+        capsule = _trace_102_67_165_90()
+        bad = ("The physics anomaly suggests a GeoIP inconsistency, but NOT_REFUTED means at least one "
+               "claim in the pair is wrong, not which one.")
+        report = validate_cloud_report(_report(assessment=bad), capsule)
+        self.assertIn('GEO-PHYSICS STATUS MISSTATED', report['assessment'])
+        self.assertIn('GEO_PHYSICS_STATUS_MISSTATED:ASSESSMENT', report['validationConstraints'])
+        for good in ("NOT_REFUTED means no conflict was found for that claim; it is not confirmation.",
+                     "A NOT_REFUTED hop is not shown to be wrong, and it is not confirmed either.",
+                     "NOT_REFUTED does not mean the location is wrong."):
+            report = validate_cloud_report(_report(assessment=good), capsule)
+            self.assertEqual(report['assessment'], good)
+
+    def test_no_geophysics_pairs_means_any_stated_pair_is_removed(self):
+        trace, resolved = evidence_fixture()
+        capsule = build_full_fidelity_capsule('q', {'kind': 'graph-node', 'entityId': 'host:20.189.172.33',
+                                                    'graphRevision': 'graph-exact'}, resolved, trace)
+        report = validate_cloud_report(_report(
+            situation="The speed-of-light bound shows hop 3 conflicts with hop 5."), capsule)
+        self.assertIn('It lists: no conflicting hop pair', report['situation'])
 
 
 if __name__ == '__main__':
