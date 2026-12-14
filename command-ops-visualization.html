@@ -31102,6 +31102,42 @@ tr:hover td{background:rgba(74,158,255,0.06)}
 .cfg-ctrl{font-size:9px;color:#4a7;display:flex;align-items:center;gap:3px;white-space:nowrap}
 .cfg-ctrl input[type=number]{width:36px;background:#0a1020;border:1px solid #1a4a2a;color:#4af;font-size:9px;font-family:monospace;border-radius:2px;padding:1px 3px;text-align:center;-moz-appearance:textfield}
 .cfg-ctrl input[type=number]::-webkit-inner-spin-button,.cfg-ctrl input[type=number]::-webkit-outer-spin-button{opacity:0.5}
+/* Responsive shell. Presentation only: nothing here touches the embedded graph data, the manifest or what is shown. */
+#pcap-graph-3d-container canvas{touch-action:none;max-width:100%}
+@media (max-width:1023px){
+  #sidebar{width:260px}
+  #fd-panel{width:min(400px,60vw)}
+  #layers{width:210px}
+  #geo-status{left:8px;max-width:calc(100% - 16px)}
+}
+@media (max-width:767px){
+  body{height:100vh;height:100dvh}
+  #hdr{padding:6px 8px;gap:6px}
+  #hdr .stats,#hdr .integrity{margin-left:0;width:100%}
+  #main{flex-direction:column}
+  #graph-wrap{flex:1 1 auto;min-height:38vh}
+  #sidebar{width:100%;max-height:38vh;flex:0 0 auto;border-left:0;border-top:1px solid #1a2a4a}
+  #offline-note{padding:4px 8px}
+  #graph-wrap>div[style*="z-index: 30"],#graph-wrap>div[style*="z-index:30"]{right:6px;left:6px;flex-wrap:wrap}   /* the 3D / Geography / Replay / Findings / Infrastructure button row */
+  #layers{left:6px;right:6px;width:auto;bottom:6px;max-height:34vh}
+  #fd-panel{left:6px;right:6px;width:auto;top:44px;bottom:6px}
+  #geo-panel{left:6px;right:6px;width:auto;max-height:42%}
+  #geo-status{left:8px;max-width:calc(100% - 16px)}
+  #infra-overlay{padding:44px 6px 6px}
+  #infra-overlay table{display:block;overflow-x:auto}
+  #tl-bar{left:4px;right:4px;bottom:4px}
+  #sel-panel{left:0;right:0;top:auto;bottom:0;width:100%;max-height:46vh;overflow:auto;border-radius:12px 12px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #sel-panel .val{max-width:62%}
+}
+@media (pointer:coarse){
+  .tab,.gbtn,#fd-panel button,#geo-panel button,#explorer-pane button,#tl-bar button{min-height:40px;min-width:40px;font-size:12px}
+  #layers label{padding:6px 0}
+  #sel-close{font-size:22px;padding:6px 10px;margin:-6px -8px 0 6px}
+  #explorer-pane input,#explorer-pane select,#fd-panel input,#fd-panel select,#fd-panel textarea,#geo-panel select,#geo-panel input,#tl-bar select,.cfg-ctrl input[type=number]{font-size:16px;min-height:36px}
+  .cfg-ctrl input[type=number]{width:52px;min-height:30px}
+  #explorer-pane .res,#geo-panel .gp-item{padding:9px 2px}
+  td,th{padding:7px 8px}
+}
 </style>
 </head>
 <body>
@@ -32118,6 +32154,8 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     _bundleWireInfra();
     _bundleWireTimeline();
     _bundleWireFindings();
+    // Phones: start with the legend folded so it does not cover the graph (tap its heading to open it)
+    if (window.matchMedia && window.matchMedia('(max-width:767px)').matches) { var _lb = document.getElementById('layers-body'); if (_lb) _lb.style.display = 'none'; }
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
     var _c3d = document.getElementById('pcap-graph-3d-container');
     if (_c3d) {
