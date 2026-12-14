@@ -61,7 +61,7 @@ jobs:
         # Globbed for the same reason the test step above is: scythe_orchestrator
         # was named here by hand, so scythe_invariant_ledger, _capsule and the
         # promotion modules were never compiled by CI at all.
-        run: python -m compileall -q rf_*.py graphops_rf_*.py rf_spectrum_contract.py graphops_full_fidelity.py geo_physics.py scythe_*.py
+        run: python -m compileall -q rf_*.py graphops_rf_*.py rf_spectrum_contract.py graphops_full_fidelity.py geo_physics.py hypergraph_engine.py scythe_*.py
       - name: Run GraphOps workbench tests
         run: python -m unittest -v test_graphops_workbench.py test_graphops_rf_ingest.py test_graphops_full_fidelity.py
 
@@ -133,6 +133,7 @@ jobs:
             test_graphops_graph_resolver_mission_filter \
             test_graphops_host_trace \
             test_graphops_infrastructure \
+            test_hypergraph_snapshot_persistence \
             test_ip_enrichment \
             test_live_mission_binding \
             test_lunar_evidence_resolver \

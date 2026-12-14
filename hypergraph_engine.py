@@ -16,6 +16,30 @@ _snapshot_log = logging.getLogger(__name__ + '.snapshot')
 
 # A snapshot with no nodes and no edges serializes to ~50 bytes.
 _EMPTY_SNAPSHOT_MAX_BYTES = 256
+# Records encoded per C call by the snapshot writer (worst interpreter hold about 40 ms on this hardware).
+_SNAPSHOT_CHUNK = 250
+
+# Periodic snapshot policy (see the writer loop in rf_scythe_api_server.py).
+SNAPSHOT_BASE_INTERVAL_S = 60.0     # never write more often than this
+SNAPSHOT_MAX_INTERVAL_S = 600.0     # a slow write never pushes the next one out further than this
+SNAPSHOT_DUTY_FACTOR = 3.0          # wait this many times the last write's duration (at most ~25% duty)
+SNAPSHOT_FORCED_REFRESH_S = 300.0   # write at least this often even if no mutation was counted
+
+
+def snapshot_pause_seconds(last_elapsed_s: float) -> float:
+    """Seconds to wait after a snapshot that took ``last_elapsed_s``: at least the base interval, and
+    long enough that persistence uses at most about a quarter of the process's time."""
+    return min(SNAPSHOT_MAX_INTERVAL_S, max(SNAPSHOT_BASE_INTERVAL_S, SNAPSHOT_DUTY_FACTOR * max(last_elapsed_s, 0.0)))
+
+
+def snapshot_is_unchanged(mutation_seq, last_written_seq, seconds_since_write: float, file_exists: bool) -> bool:
+    """True when the periodic writer may skip this cycle.
+
+    Only the engine's own mutators bump ``mutation_seq``; a change made by editing a node or edge
+    object in place is not counted, so a skip is never allowed for more than ``SNAPSHOT_FORCED_REFRESH_S``.
+    """
+    return (file_exists and mutation_seq is not None and mutation_seq == last_written_seq
+            and 0.0 <= seconds_since_write < SNAPSHOT_FORCED_REFRESH_S)
 
 
 @dataclass
@@ -168,6 +192,8 @@ class HypergraphEngine:
 
         # concurrency
         self._lock = threading.RLock()
+        # Bumped by every public structural mutation; lets the snapshot writer skip an unchanged graph.
+        self.mutation_seq = 0
 
         # eventing
         self.subscribers: List[Callable] = []
@@ -467,6 +493,7 @@ class HypergraphEngine:
         _ge = None
         _trace_event = None
         with self._lock:
+            self.mutation_seq += 1
             now = time.time()
             if not isinstance(node, HGNode):
                 # use consistent normalization
@@ -563,6 +590,7 @@ class HypergraphEngine:
         _ge = None
         _trace_event = None
         with self._lock:
+            self.mutation_seq += 1
             node = self.nodes.get(node_id)
             if not node:
                 return None
@@ -650,6 +678,7 @@ class HypergraphEngine:
         _events = []
         _trace_events = []
         with self._lock:
+            self.mutation_seq += 1
             node = self.nodes.pop(node_id, None)
             if not node:
                 return
@@ -749,6 +778,7 @@ class HypergraphEngine:
         _ge = None
         _trace_event = None
         with self._lock:
+            self.mutation_seq += 1
             now = time.time()
             if not isinstance(edge, HGEdge):
                 # use consistent normalization
@@ -855,6 +885,7 @@ class HypergraphEngine:
         _ge = None
         _trace_event = None
         with self._lock:
+            self.mutation_seq += 1
             edge = self.edges.pop(edge_id, None)
             if not edge:
                 return
@@ -1299,8 +1330,30 @@ class HypergraphEngine:
         ddir = os.path.dirname(path) or '.'
         os.makedirs(ddir, exist_ok=True)
         with open(tmp, 'w') as f:
-            json.dump(dump, f)
+            HypergraphEngine._write_json_chunked(f, dump)
         os.replace(tmp, path)
+
+    @staticmethod
+    def _write_json_chunked(f, dump: Dict[str, Any], chunk: int = _SNAPSHOT_CHUNK) -> None:
+        """Write exactly what ``json.dump(dump, f)`` writes, in a way that keeps the process responsive.
+
+        ``json.dump`` streams through the pure-Python encoder (about 4x slower than the C one) and
+        ``json.dumps`` holds the interpreter for the whole graph (seconds on a 150 MB snapshot, which
+        freezes every request). Encoding a few hundred records per C call does the work in roughly the
+        time of ``json.dumps`` and never holds the interpreter for more than a few tens of milliseconds.
+        """
+        encode = json.JSONEncoder().encode
+        f.write('{')
+        for position, (key, value) in enumerate(dump.items()):
+            f.write(('' if position == 0 else ', ') + json.dumps(key) + ': ')
+            if isinstance(value, list):
+                f.write('[')
+                for start in range(0, len(value), chunk):
+                    f.write((', ' if start else '') + encode(value[start:start + chunk])[1:-1])
+                f.write(']')
+            else:
+                f.write(encode(value))
+        f.write('}')
 
     def load_snapshot(self, path: str) -> bool:
         try:

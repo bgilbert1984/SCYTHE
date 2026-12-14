@@ -785,5 +785,48 @@ class GeoPhysicsLabelAndGuardTests(unittest.TestCase):
         self.assertIn('It lists: no conflicting hop pair', report['situation'])
 
 
+class HostTraceBusyInstanceTests(unittest.TestCase):
+    @patch('scythe_orchestrator.time.sleep')
+    @patch('scythe_orchestrator._proxy_post_with_status')
+    @patch('scythe_orchestrator._get_primary_instance_port', return_value=1234)
+    @patch('scythe_orchestrator._graphops_directive_authorized', return_value=True)
+    def test_a_busy_instance_gets_one_patient_retry_then_a_retryable_refusal(
+            self, _authorized, _port, resolve, sleep):
+        body = {'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact', 'maxHops': 20}
+        resolve.return_value = (None, 502)
+        response = app.test_client().post('/api/graphops/host-trace', json=body)
+        self.assertEqual(response.status_code, 503)
+        payload = response.get_json()
+        self.assertTrue(payload['retryable'])
+        self.assertIn('snapshot', payload['error'])
+        self.assertIn('no trace was started', payload['error'])
+        self.assertEqual(resolve.call_count, 2)
+        self.assertEqual([call.kwargs['timeout'] for call in resolve.call_args_list], [15, 30])
+        sleep.assert_called_once_with(3)
+
+    @patch('scythe_orchestrator.time.sleep')
+    @patch('scythe_orchestrator._proxy_post')
+    @patch('scythe_orchestrator._proxy_post_with_status')
+    @patch('scythe_orchestrator._get_primary_instance_port', return_value=1234)
+    @patch('scythe_orchestrator._graphops_directive_authorized', return_value=True)
+    def test_a_slow_first_answer_is_recovered_by_the_retry_and_a_prompt_one_is_not_retried(
+            self, _authorized, _port, resolve, proxy, sleep):
+        from scythe_orchestrator import _HOST_TRACE_CACHE
+        _trace, resolved = evidence_fixture()
+        proxy.side_effect = lambda port, path, body=None, timeout=0: (
+            {'status': 'ok', 'rtt_avg_ms': 5.0} if path.endswith('probe') else
+            {'status': 'ok', 'hops': [{'hop': 1, 'ip': '1.1.1.1', 'rtt_ms': 5.0}]})
+        body = {'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact', 'maxHops': 20}
+        _HOST_TRACE_CACHE.clear()
+        resolve.side_effect = [(None, 502), (resolved, 200)]
+        self.assertEqual(app.test_client().post('/api/graphops/host-trace', json=body).status_code, 200)
+        self.assertEqual(resolve.call_count, 2)
+        _HOST_TRACE_CACHE.clear()
+        resolve.reset_mock(side_effect=True)
+        resolve.return_value = (resolved, 200)
+        self.assertEqual(app.test_client().post('/api/graphops/host-trace', json=body).status_code, 200)
+        self.assertEqual(resolve.call_count, 1)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -4458,24 +4458,38 @@ if FLASK_AVAILABLE:
                     _eventlet_tpool = None
 
                 def _runner():
+                    from hypergraph_engine import snapshot_is_unchanged, snapshot_pause_seconds
+                    written_seq = None
+                    written_at = 0.0
                     while True:
+                        pause = snapshot_pause_seconds(0.0)
                         try:
                             started = time.monotonic()
-                            # Capture while running in eventlet's green-thread
-                            # domain.  Its patched RLock is not safe to acquire
-                            # from a native tpool worker during sustained ingest.
-                            dump = engine.snapshot()
-                            if _eventlet_tpool is not None:
-                                _eventlet_tpool.execute(engine.write_snapshot_dump, spath, dump)
-                            else:
-                                engine.write_snapshot_dump(spath, dump)
-                            elapsed = time.monotonic() - started
-                            if elapsed >= 2.0:
-                                logger.warning(
-                                    'HypergraphEngine snapshot persistence took %.2fs', elapsed)
+                            # Read the counter before capturing: a mutation that lands during the
+                            # capture then makes the next cycle write again, never the reverse.
+                            seq = getattr(engine, 'mutation_seq', None)
+                            if not snapshot_is_unchanged(seq, written_seq, started - written_at,
+                                                         os.path.isfile(spath)):
+                                # Capture while running in eventlet's green-thread
+                                # domain.  Its patched RLock is not safe to acquire
+                                # from a native tpool worker during sustained ingest.
+                                dump = engine.snapshot()
+                                if _eventlet_tpool is not None:
+                                    _eventlet_tpool.execute(engine.write_snapshot_dump, spath, dump)
+                                else:
+                                    engine.write_snapshot_dump(spath, dump)
+                                elapsed = time.monotonic() - started
+                                written_seq, written_at = seq, time.monotonic()
+                                # A slow write earns a proportionally longer rest, so persistence
+                                # cannot starve the request handler of the interpreter.
+                                pause = snapshot_pause_seconds(elapsed)
+                                if elapsed >= 2.0:
+                                    logger.warning(
+                                        'HypergraphEngine snapshot persistence took %.2fs; next in %.0fs',
+                                        elapsed, pause)
                         except Exception as exc:
                             logger.warning('HypergraphEngine snapshot persistence failed: %s', exc)
-                        time.sleep(60)
+                        time.sleep(pause)
                 t = threading.Thread(target=_runner, daemon=True)
                 t.start()
                 def _save_on_exit():
