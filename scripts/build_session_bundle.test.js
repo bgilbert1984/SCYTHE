@@ -281,3 +281,17 @@ test('slice 10: metadata.provenance is dropped only when it is identical to the 
   assert.strictEqual(d.nodes[0].metadata.provenance, undefined); assert.deepStrictEqual(d.nodes[1].metadata.provenance, other);
   assert.strictEqual(r.manifest.embeddedCopy.duplicateProvenanceEntries, 1); assert.ok(r.manifest.embeddedCopy.omitted.includes('metadata.provenance (identical duplicate)'));
 });
+
+test('the bundle shell adapts to tablet and phone widths without changing the evidence', () => {
+  const bm = require('./bundle_manifest.js');
+  const html = buildBundle({ snapshot: snap, sessionId: 'unit', ...libs }).html;
+  assert.ok(/<meta name="viewport" content="width=device-width,initial-scale=1">/.test(html));
+  assert.ok(html.includes('@media (max-width:1023px)') && html.includes('@media (max-width:767px)') && html.includes('@media (pointer:coarse)'));
+  // phone layout: the sidebar stacks under the graph and the selection inspector becomes a bottom sheet
+  const phone = html.slice(html.indexOf('@media (max-width:767px)'), html.indexOf('@media (pointer:coarse)'));
+  assert.ok(/#main\{flex-direction:column\}/.test(phone) && /#sel-panel\{[^}]*bottom:0[^}]*width:100%/.test(phone));
+  // form fields are 16 px on touch screens so iOS does not zoom the page on focus
+  assert.ok(/@media \(pointer:coarse\)[\s\S]*font-size:16px/.test(html));
+  const v = bm.verifyBundleHtml(html);
+  assert.ok(v.ok, JSON.stringify(v.checks.filter(c => !c.ok)));
+});
