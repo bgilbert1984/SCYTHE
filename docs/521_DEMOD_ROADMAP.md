@@ -23,6 +23,7 @@ Prereqs the owner already named. All on existing HF data; dedirock only on reque
 5. Fix doc drift found today: #560 closed (superseded by main's Lynnwood record); the "no baseline at Lynnwood" claim there was wrong.
 
 ### Stage 1 - Slice 3A: channelizer + demodulator + VAD on synthetic IQ (software only)
+**Status (2026-12-14): implemented in `scripts/s521_demod/` (`dsp.py`, `features.py`, test-only `synth.py`, 21 tests). The voice detector is a dependency-free baseline (squelch, pitch autocorrelation, syllabic envelope) whose thresholds were set on synthetic signals; the pinned external VAD named below is still to come after slice 3B. Known limit found in testing: speech needs 0.5 s of voiced frames, so a 2 s clip dominated by a pause reads as no speech.**
 - New module `scripts/s521_demod/` (mirrors `scripts/s521_persistence/` layout). Reuse `line_dynamics.py`: `to_complex`, `channel_spectrum`, `channelize`, `welch`, `settle_onset`, `modulation_tag` (do not fork them; import).
 - Components, each pure + unit-tested with deterministic synthetic signals:
   - Channelizer: shift to baseband, FIR low-pass to 12.5/25 kHz (land-mobile style) or 200 kHz (broadcast), decimate. Deterministic.
