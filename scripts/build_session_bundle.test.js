@@ -295,3 +295,20 @@ test('the bundle shell adapts to tablet and phone widths without changing the ev
   const v = bm.verifyBundleHtml(html);
   assert.ok(v.ok, JSON.stringify(v.checks.filter(c => !c.ok)));
 });
+
+test('mobile slice 2: the touch helpers and controls are embedded, and the manifest and graph hash are unchanged by them', async () => {
+  const bm = require('./bundle_manifest.js');
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, exportedAt: '2026-01-01T00:00:00.000Z', ...libs });
+  for (const frag of ['id="g-touch"', 'window.BundleTouch', '_bundleWireTouch', 'id="sel-prev"', 'id="sel-next"', 'id="sel-grip"', "fit.id = 'gm-fit'", "gpt.id = 'gp-toggle'", '#geo-status{pointer-events:none}'])
+    assert.ok(r.html.includes(frag), 'missing: ' + frag);
+  assert.ok(r.html.indexOf('id="g-touch"') < r.html.indexOf('_bundleWireTouch();'), 'helpers load before the boot code uses them');
+  const v = bm.verifyBundleHtml(r.html);
+  assert.ok(v.ok, JSON.stringify(v.checks.filter(c => !c.ok)));
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
+  // an unstyled (older-style) build has no helpers; the page code then skips the gesture handlers instead of failing
+  const plain = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
+  assert.ok(!plain.html.includes('id="g-touch"') && plain.html.includes('if (!T) return;'));
+});
