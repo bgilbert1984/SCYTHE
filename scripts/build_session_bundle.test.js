@@ -312,3 +312,25 @@ test('mobile slice 2: the touch helpers and controls are embedded, and the manif
   const plain = buildBundle({ snapshot: snap, sessionId: 'u', ...libs });
   assert.ok(!plain.html.includes('id="g-touch"') && plain.html.includes('if (!T) return;'));
 });
+
+test('mobile slice 3: the rendering-profile library, renderer hooks and 3D-free fallback are embedded, and the evidence is unchanged', async () => {
+  const bm = require('./bundle_manifest.js');
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const opts = { snapshot: snap, sessionId: 'u', exportedAt: '2026-01-01T00:00:00.000Z', ...libs };
+  const r = buildBundle({ ...opts, styler });
+  for (const frag of ['id="g-render"', 'window.BundleRender', 'id="rp-select"', '_bundleWireRender', '_bundleNoWebgl', '_bundleWebglAvailable', '_bundleWatchContext',
+    "window._bundleRenderCfg ? window._bundleRenderCfg().antialias : true", 'window._graphRenderer = renderer;', 'if (window._bundleRenderGate && !window._bundleRenderGate()) return;'])
+    assert.ok(r.html.includes(frag), 'missing: ' + frag);
+  assert.ok(r.html.indexOf('id="g-render"') < r.html.indexOf('_bundleWireRender();'), 'the library loads before boot');
+  // the gate sits right after the frame is scheduled, so a skipped frame still schedules the next one
+  assert.ok(/animId = requestAnimationFrame\(animate\); if \(window\._bundleRenderGate/.test(r.html));
+  // the original fixed settings are gone from the renderer copy (they are replaced by the profile), and the manifest/graph hash are not touched by any of this
+  assert.ok(!r.html.includes('new THREE.WebGLRenderer({ antialias: true });'));
+  const v = bm.verifyBundleHtml(r.html); assert.ok(v.ok, JSON.stringify(v.checks.filter(c => !c.ok)));
+  const without = buildBundle({ ...opts });   // no styler: no libraries, the page code falls back to the original fixed settings
+  assert.ok(!without.html.includes('id="g-render"'));
+  assert.strictEqual(r.manifest.embedded.graphSha256 !== undefined, true);
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
+});

@@ -30967,7 +30967,19 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(
                 'renderer.render(scene, camera);',
                 'if(window._graphNeighborLabels&&window._graphNeighborLabels.length){var _cw=renderer.domElement.clientWidth,_ch=renderer.domElement.clientHeight,_nv=new THREE.Vector3();window._graphNeighborLabels.forEach(function(nl){if(!nl.mesh||!nl.el)return;_nv.setFromMatrixPosition(nl.mesh.matrixWorld);_nv.project(camera);var _px=(_nv.x*0.5+0.5)*_cw,_py=(-_nv.y*0.5+0.5)*_ch;if(_nv.z<1&&_px>0&&_px<_cw&&_py>0&&_py<_ch){nl.el.style.left=_px+"px";nl.el.style.top=(_py-40)+"px";nl.el.style.display="";}else{nl.el.style.display="none";}});}renderer.render(scene,camera);'
-            );
+            )
+            // Rendering profile hooks (see BundleRender): anti-aliasing and pixel ratio at creation, the renderer exposed for later profile changes,
+            // and a gate at the top of each frame that skips drawing when over the frame cap, when the tab is hidden, when the graphics context is
+            // lost, or when the Geography / Infrastructure view covers the canvas. The gate never touches the data; it only decides whether to draw.
+            .replace('new THREE.WebGLRenderer({ antialias: true });',
+                'new THREE.WebGLRenderer({ antialias: window._bundleRenderCfg ? window._bundleRenderCfg().antialias : true });')
+            .replace('renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));',
+                'renderer.setPixelRatio(window._bundleRenderCfg ? window._bundleRenderCfg().pixelRatio : Math.min(window.devicePixelRatio, 2)); window._graphRenderer = renderer;')
+            .replace('animId = requestAnimationFrame(animate);',
+                'animId = requestAnimationFrame(animate); if (window._bundleRenderGate && !window._bundleRenderGate()) return;');
+        if (!rendererSrc.includes('_bundleRenderGate') || !rendererSrc.includes('_bundleRenderCfg().antialias') || !rendererSrc.includes('_graphRenderer = renderer')) {
+            console.warn('[Bundle] Renderer profile hooks not applied — the rendering profile will have no effect');
+        }
         if (!rendererSrc.includes('_graphMeshById') || !rendererSrc.includes('_graphEdgeGeo') ||
             !rendererSrc.includes('_graphCamera') || !rendererSrc.includes('_graphInitialTarget') ||
             !rendererSrc.includes('_graphLerpActive')) {
@@ -31130,6 +31142,15 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   #sel-panel .val{max-width:62%}
 }
 #geo-svg{touch-action:none}
+#rp-wrap select{background:#0a1020;border:1px solid #1a4a2a;color:#4af;font-size:9px;font-family:monospace;border-radius:2px;padding:1px 3px}
+#rp-wrap{flex-wrap:wrap;white-space:normal;max-width:100%}
+#rp-note{color:#567;font-size:9px;white-space:normal;min-width:0;overflow-wrap:anywhere}
+#gl-note{position:absolute;left:8px;right:8px;top:48px;z-index:28;background:rgba(40,25,0,.92);border:1px solid #7a5a1a;border-radius:6px;padding:8px 10px;font-size:11px;color:#e8c070;pointer-events:none}
+#no-webgl-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 16px 16px;overflow:auto}
+#no-webgl-card .card{max-width:520px;background:rgba(5,5,25,.96);border:1px solid #1a4a6a;border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.5;color:#9fb3c8}
+#no-webgl-card h2{font-size:13px;color:#4a9eff;margin-bottom:6px}
+#no-webgl-card .dim{color:#667;font-size:10px;margin-top:8px}
+body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
 #gp-toggle{display:none;position:absolute;right:8px;bottom:8px;z-index:22}
 #geo-status{pointer-events:none}   /* caption only: it must not swallow drags and pinches on the map beneath it */
 @media (max-width:767px){
@@ -31151,6 +31172,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   #sel-close{font-size:22px;padding:6px 10px;margin:-6px -8px 0 6px}
   #explorer-pane input,#explorer-pane select,#fd-panel input,#fd-panel select,#fd-panel textarea,#geo-panel select,#geo-panel input,#tl-bar select,.cfg-ctrl input[type=number]{font-size:16px;min-height:36px}
   .cfg-ctrl input[type=number]{width:52px;min-height:30px}
+  #rp-wrap select{font-size:16px;min-height:30px}
   #explorer-pane .res,#geo-panel .gp-item{padding:9px 2px}
   td,th{padding:7px 8px}
 }
@@ -31164,6 +31186,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   <span class="stats" id="hdr-stats">Loading…</span>
   <label class="cfg-ctrl" title="Hop depth for neighbor labels">Hops <input id="cfg-hop" type="number" min="1" max="4" value="1"></label>
   <label class="cfg-ctrl" title="Max neighbor labels shown">Max labels <input id="cfg-max" type="number" min="1" max="100" value="24"></label>
+  <label class="cfg-ctrl" id="rp-wrap" title="How the 3D picture is drawn. It never changes which nodes or edges exist, are listed or are searched.">Render <select id="rp-select"><option value="auto">Auto</option><option value="saver">Battery saver</option><option value="balanced">Balanced</option><option value="full">Full quality</option></select> <span id="rp-note"></span></label>
 </div>
 
 <div id="sel-panel">
@@ -31446,6 +31469,80 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       var b = document.getElementById('layers-body'); b.style.display = b.style.display === 'none' ? '' : 'none';
     });
   }
+  // ---- Mobile slice 3: rendering profiles and a 3D-free fallback. Changes how the picture is drawn, never what the bundle contains. ----
+  function _bundleWebglAvailable() {
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); }
+    catch (e) { return false; }
+  }
+  function _bundleWireRender() {
+    var BR = window.BundleRender, sel = document.getElementById('rp-select'), note = document.getElementById('rp-note');
+    var cur = { name: 'full', auto: true, reason: '', pixelRatio: Math.min(window.devicePixelRatio || 1, 2), fps: 60, antialias: true };
+    var last = null, lost = false;
+    function env() {
+      var mq = function(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
+      var conn = navigator.connection || {};
+      return { coarsePointer: mq('(pointer:coarse)'), narrow: mq('(max-width:767px)'), reducedMotion: mq('(prefers-reduced-motion:reduce)'), saveData: !!conn.saveData,
+        deviceMemory: navigator.deviceMemory || 0, hardwareConcurrency: navigator.hardwareConcurrency || 0 };
+    }
+    function counts() { return { nodes: GDATA.nodes.length, edges: GDATA.edges.length }; }
+    function choose(requested) {
+      if (!BR) return;   // an older bundle without the library keeps the original fixed settings
+      var r = BR.resolve(requested, env(), counts());
+      cur = { name: r.name, auto: r.auto, reason: r.reason, pixelRatio: BR.effectivePixelRatio(window.devicePixelRatio, r.pixelRatio), fps: r.fps, antialias: r.antialias };
+      if (sel) sel.value = r.auto ? 'auto' : r.name;
+      if (note) note.textContent = (r.auto ? 'auto: ' : '') + r.label + ' · ' + cur.pixelRatio + '× · ' + r.fps + ' fps' + (r.auto ? ' (' + r.reason + ')' : '');
+    }
+    window._bundleRenderCfg = function() { return cur; };
+    window._bundleRenderLost = function(v) { lost = !!v; };
+    window._bundleRenderGate = function() {
+      if (lost || document.hidden) return false;
+      var now = performance.now();
+      if (BR && !BR.frameDue(now, last, cur.fps)) return false;
+      last = now;
+      // the Geography and Infrastructure views cover the canvas, so drawing behind them is wasted work
+      var cover = ['geo-overlay', 'infra-overlay'];
+      for (var i = 0; i < cover.length; i++) { var el = document.getElementById(cover[i]); if (el && el.style.display && el.style.display !== 'none') return false; }
+      return true;
+    };
+    window._bundleRenderApply = function() {
+      var r = window._graphRenderer, c = document.getElementById('pcap-graph-3d-container');
+      if (!r || !c) return;
+      r.setPixelRatio(cur.pixelRatio);
+      if (c.clientWidth > 0 && c.clientHeight > 0) r.setSize(c.clientWidth, c.clientHeight);
+    };
+    choose(BR ? BR.fromHash(location.hash) : 'auto');
+    if (!BR && sel) { sel.disabled = true; }
+    if (sel) sel.addEventListener('change', function() {
+      choose(sel.value); window._bundleRenderApply();
+      try { history.replaceState(null, '', sel.value === 'auto' ? location.pathname + location.search : '#render=' + sel.value); } catch (e) { /* file:// or sandboxed: the choice still applies */ }
+    });
+  }
+  // a lost graphics context (a tab reclaimed by the browser, a driver reset) pauses drawing and says so; the browser restores it when it can
+  function _bundleWatchContext() {
+    var holder = document.getElementById('pcap-graph-3d-container'), cv = holder && holder.querySelector('canvas');
+    if (!cv) return;
+    var note = null;
+    cv.addEventListener('webglcontextlost', function(ev) {
+      ev.preventDefault(); window._bundleRenderLost(true);
+      if (!note) { note = document.createElement('div'); note.id = 'gl-note'; document.getElementById('graph-wrap').appendChild(note); }
+      note.textContent = 'The 3D view lost its graphics context and is paused. It resumes if the browser restores it; every other view and the data are unaffected.';
+    }, false);
+    cv.addEventListener('webglcontextrestored', function() { window._bundleRenderLost(false); if (note) { note.remove(); note = null; } }, false);
+  }
+  function _bundleNoWebgl(why) {
+    window._bundleNo3d = true;
+    window._graphMeshById = {};   // an empty set of drawn nodes: selection, the Explorer and the replay then run with nothing to recolour
+    document.body.classList.add('no-webgl');
+    var holder = document.getElementById('pcap-graph-3d-container');
+    if (holder) {
+      holder.innerHTML = '<div id="no-webgl-card"><div class="card"><h2>3D view unavailable</h2>' +
+        '<div>' + he(why.charAt(0).toUpperCase() + why.slice(1)) + '. Nothing is missing from the evidence: this bundle holds all ' + GDATA.nodes.length + ' nodes and ' + GDATA.edges.length +
+        ' edges, and the node and edge tables, the inspector, Explorer, Geography, Infrastructure, Replay, Findings and the integrity check all work without it.</div>' +
+        '<div class="dim">Try turning on hardware acceleration in the browser settings, or open the bundle in another browser. The tables list the first 2000 entries; the Explorer searches all of them.</div></div></div>';
+    }
+    console.warn('[Bundle] 3D view not started: ' + why);
+  }
+
   // ---- Mobile slice 2: touch-first interaction. Changes how the view is moved, never what the bundle contains. ----
   // Fit Graph, Prev/Next in the inspector, swipe-down to close the inspector sheet, double-tap empty space to fit. Rotating, pinch-zooming and
   // two-finger panning the 3D view are OrbitControls' own touch handling; the geography map gets pinch and drag in _bundleWireGeo.
@@ -32274,11 +32371,21 @@ tr:hover td{background:rgba(74,158,255,0.06)}
 
     // Boot after CDN scripts confirmed loaded
   function boot() {
-    if (!window.THREE) { console.error('[Bundle] THREE.js failed to load'); return; }
-    // three@0.125.2 UMD attaches OrbitControls directly to THREE
-    if (window.THREE.OrbitControls && !window.ThreeOrbitControls)
-      window.ThreeOrbitControls = window.THREE.OrbitControls;
-    renderSession3DGraph(GDATA.nodes, GDATA.edges, kindColors, null);
+    // The 3D view is one way of looking at the graph. If it cannot start (no THREE, no WebGL, a failing driver), every other view still works:
+    // the tables, the inspector, the Explorer, Geography, Infrastructure, Replay, Findings and the integrity check do not depend on it.
+    _bundleWireRender();
+    var threeOk = false, threeWhy = '';
+    if (!window.THREE) threeWhy = 'the Three.js library did not load';
+    else if (!_bundleWebglAvailable()) threeWhy = 'this browser or device could not create a WebGL context';
+    else {
+      // three@0.125.2 UMD attaches OrbitControls directly to THREE
+      if (window.THREE.OrbitControls && !window.ThreeOrbitControls)
+        window.ThreeOrbitControls = window.THREE.OrbitControls;
+      try { renderSession3DGraph(GDATA.nodes, GDATA.edges, kindColors, null); threeOk = true; }
+      catch (err) { threeWhy = 'the 3D renderer failed to start (' + String(err && err.message || err).slice(0, 120) + ')'; }
+    }
+    if (!threeOk) _bundleNoWebgl(threeWhy);
+    else _bundleWatchContext();
     _bundleWireSlice2();
     _bundleWireExplorer();
     _bundleWireGeo();
@@ -32312,7 +32419,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     document.getElementById('hdr-stats').textContent =
       n + ' nodes · ' + e + ' edges' + (he ? ' · ' + he + ' hyperedges' : '') +
       (flows != null ? ' · ' + flows + ' flows' : '') +
-      (stats.derived_node_count ? ' · ' + stats.derived_node_count + ' inferred context nodes' : '');
+      (stats.derived_node_count ? ' · ' + stats.derived_node_count + ' inferred context nodes' : '') + (window._bundleNo3d ? ' · 3D view off' : '');
   }
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') {
