@@ -48,8 +48,8 @@ const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d ? '  ' + 
   const dist = p => Math.hypot(...p);
   await pinch(gc, 60, 160); const c2 = await cam();
   ok('two-finger spread zooms the 3D view in', dist(c2) < dist(c1), dist(c1).toFixed(0) + ' -> ' + dist(c2).toFixed(0));
-  const fitBtn = await page.$('#gm-fit'); ok('Fit graph button exists', !!fitBtn);
-  await fitBtn.tap(); await page.waitForTimeout(300); const c3 = await cam();
+  ok('Fit graph is reachable from the bottom bar menu', !!(await page.$('#bm-fit')));
+  await page.tap('#bn-more'); await page.tap('#bm-fit'); await page.waitForTimeout(300); const c3 = await cam();
   const init = await page.evaluate(() => window._graphInitialCamPos);
   ok('Fit graph restores the opening camera distance', Math.abs(dist(c3) - dist([init.x, init.y, init.z])) < 25, dist(c3).toFixed(0) + ' vs ' + dist([init.x, init.y, init.z]).toFixed(0));
 
@@ -81,7 +81,7 @@ const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d ? '  ' + 
   ok('double-tap on empty space fits the graph', Math.abs(dist(c5) - dist([init.x, init.y, init.z])) < 25 && JSON.stringify(c5) !== JSON.stringify(c4));
 
   // geography: drag pans, pinch zooms, taps still select
-  await page.tap('#gm-map'); await page.waitForTimeout(300);
+  await page.tap('#bn-geo'); await page.waitForTimeout(300);
   const pos = () => page.evaluate(() => Array.from(document.querySelectorAll('#geo-svg circle')).slice(0, 40).map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]));
   const m0 = await pos(); ok('map draws markers', m0.length > 5, m0.length + ' circles');
   const sb = await box('#geo-svg');
@@ -97,9 +97,9 @@ const ok = (n, c, d) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (d ? '  ' + 
   const cen2 = [sb[0] + mean(m1, 0), sb[1] + mean(m1, 1)];
   await pinch(cen2, 130, 60); await page.waitForTimeout(100);
   const m3 = await pos(); ok('pinch together zooms the map back out', m3.length > 0 && spread(m3) < spread(m1) * 0.8, spread(m1).toFixed(0) + ' -> ' + spread(m3).toFixed(0));
-  await page.evaluate(() => document.getElementById('gm-3d').click());
+  await page.tap('#bn-graph');
   // a tap on a marker selects it (and a drag that began on one does not)
-  await page.tap('#gm-map'); await page.waitForTimeout(200);
+  await page.tap('#bn-geo'); await page.waitForTimeout(200);
   const mk = await page.evaluate(() => { const c = document.querySelector('#geo-svg circle[fill="#f7d154"]'); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await touch('touchStart', [mk]); await touch('touchEnd', []); await page.waitForTimeout(250);
   ok('tapping a marker selects its node', (await sel()) !== null && await page.evaluate(() => /^host:/.test(window._graphSelectedId || '')), String(await sel()));

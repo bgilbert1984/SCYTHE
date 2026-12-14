@@ -31127,8 +31127,9 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   #hdr{padding:6px 8px;gap:6px}
   #hdr .stats,#hdr .integrity{margin-left:0;width:100%}
   #main{flex-direction:column}
-  #graph-wrap{flex:1 1 auto;min-height:38vh}
-  #sidebar{width:100%;max-height:38vh;flex:0 0 auto;border-left:0;border-top:1px solid #1a2a4a}
+  #main{min-height:0}
+  #graph-wrap{flex:1 1 0;min-height:140px}
+  #sidebar{width:100%;max-height:38vh;min-height:96px;flex:0 1 auto;border-left:0;border-top:1px solid #1a2a4a}
   #offline-note{padding:4px 8px}
   #graph-wrap>div[style*="z-index: 30"],#graph-wrap>div[style*="z-index:30"]{right:6px;left:6px;flex-wrap:wrap}   /* the 3D / Geography / Replay / Findings / Infrastructure button row */
   #layers{left:6px;right:6px;width:auto;bottom:6px;max-height:34vh}
@@ -31166,13 +31167,41 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
   #sel-grip{display:block;width:44px;height:5px;border-radius:3px;background:#2a4a6a;margin:0 auto 8px;touch-action:none;position:relative}
   #sel-grip::before{content:"";position:absolute;left:-30px;right:-30px;top:-14px;bottom:-14px}   /* a larger hit area than the visible bar */
 }
+#bnav,#bnav-more{display:none}
+body.no-webgl #bm-fit,body.no-webgl #bm-legend,body.no-webgl #bm-settings{display:none}
+@media (max-width:767px),(max-height:500px) and (pointer:coarse){
+  :root{--bnav-h:52px}
+  #bnav{display:flex;flex:0 0 auto;background:rgba(5,5,20,.98);border-top:1px solid #1a2a4a;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #bnav button{flex:1 1 0;min-width:0;min-height:var(--bnav-h);background:none;border:0;border-top:2px solid transparent;color:#7a93b0;font:inherit;font-size:12px;cursor:pointer}
+  #bnav button.on{color:#4a9eff;border-top-color:#4a9eff;background:rgba(74,158,255,.08)}
+  #bnav-more.open{display:flex;flex-direction:column;gap:4px;position:fixed;right:6px;bottom:calc(var(--bnav-h) + 6px + env(safe-area-inset-bottom,0px));z-index:10000;min-width:190px;padding:6px;background:rgba(5,5,25,.98);border:1px solid #1a4a6a;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.6)}
+  #hdr .cfg-ctrl{display:none}
+  body.show-settings #hdr .cfg-ctrl{display:flex}
+  #bnav-more button{min-height:44px;text-align:left;padding:0 12px;background:#0d2540;color:#8cf;border:1px solid #1a4a6a;border-radius:6px;font:inherit;font-size:13px;cursor:pointer}
+  #graph-wrap>div[style*="z-index: 30"],#graph-wrap>div[style*="z-index:30"]{display:none !important}   /* the top view buttons (inline display:flex wins without !important): the bottom bar replaces them */
+  #layers{display:none;bottom:calc(var(--bnav-h) + 6px + env(safe-area-inset-bottom,0px))}
+  body.show-legend #layers{display:block}
+  #sel-panel{bottom:calc(var(--bnav-h) + env(safe-area-inset-bottom,0px))}
+  body.bn-explore #sidebar{max-height:58vh;flex:0 1 58vh}
+}
 @media (pointer:coarse){
   .tab,.gbtn,#fd-panel button,#geo-panel button,#explorer-pane button,#tl-bar button{min-height:40px;min-width:40px;font-size:12px}
   #layers label{padding:6px 0}
   #sel-close{font-size:22px;padding:6px 10px;margin:-6px -8px 0 6px}
-  #explorer-pane input,#explorer-pane select,#fd-panel input,#fd-panel select,#fd-panel textarea,#geo-panel select,#geo-panel input,#tl-bar select,.cfg-ctrl input[type=number]{font-size:16px;min-height:36px}
-  .cfg-ctrl input[type=number]{width:52px;min-height:30px}
-  #rp-wrap select{font-size:16px;min-height:30px}
+  #explorer-pane input,#explorer-pane select,#fd-panel input,#fd-panel select,#fd-panel textarea,#geo-panel select,#geo-panel input,#tl-bar select,#tl-bar input,#infra-overlay select,.cfg-ctrl input[type=number]{font-size:16px;min-height:40px}
+  #infra-overlay button{min-height:40px;min-width:40px;font-size:12px}
+  #infra-overlay .foot,#infra-overlay .dim{font-size:11px}
+  #fd-panel summary,#infra-overlay summary{min-height:40px;display:flex;align-items:center;cursor:pointer}
+  #geo-svg text{font-size:10px}   /* graticule, scale and count labels drawn with a 9 px attribute */
+  #geo-status{font-size:11px}
+  .cfg-ctrl input[type=number]{width:52px;min-height:40px}
+  #rp-wrap select{font-size:16px;min-height:40px}
+  .cfg-ctrl,#rp-wrap{font-size:12px}
+  #rp-note,#offline-note{font-size:11px}
+  #pcap-graph-3d-container div[style*="bottom: 8px"][style*="right: 8px"]{display:none}   /* the mouse hint (LMB / scroll / RMB) means nothing on a touch screen */
+  #layers label,#explorer-pane label,#geo-panel label,#fd-panel label,#tl-bar label,#infra-overlay label{min-height:40px;display:inline-flex;align-items:center;gap:8px}
+  #layers label{display:flex}
+  input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
   #explorer-pane .res,#geo-panel .gp-item{padding:9px 2px}
   td,th{padding:7px 8px}
 }
@@ -31219,6 +31248,16 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
   </div>
 </div>
 <div id="offline-note">🟢 Fully self-contained — Three.js vendor scripts are embedded. Works offline and air-gapped.</div>
+<nav id="bnav" aria-label="Views">
+  <button id="bn-graph" type="button" class="on">Graph</button><button id="bn-explore" type="button">Explore</button><button id="bn-geo" type="button">Geo</button><button id="bn-replay" type="button">Replay</button><button id="bn-more" type="button" aria-haspopup="true" aria-expanded="false">More</button>
+</nav>
+<div id="bnav-more" role="menu">
+  <button id="bm-infra" type="button" role="menuitem">Infrastructure</button>
+  <button id="bm-findings" type="button" role="menuitem">Findings</button>
+  <button id="bm-fit" type="button" role="menuitem">Fit graph</button>
+  <button id="bm-legend" type="button" role="menuitem">Legend</button>
+  <button id="bm-settings" type="button" role="menuitem">Display settings</button>
+</div>
 
 <script>${threeJs.replace(/<\/script/gi, '<\\/script')}<\/script>
 <script>${orbitJs.replace(/<\/script/gi, '<\\/script')}<\/script>
@@ -31517,6 +31556,13 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
       try { history.replaceState(null, '', sel.value === 'auto' ? location.pathname + location.search : '#render=' + sel.value); } catch (e) { /* file:// or sandboxed: the choice still applies */ }
     });
   }
+  // The canvas is sized once, when it is created. The header then grows (the counts line, the Render note wrap), the bottom bar appears, the phone turns:
+  // without this the canvas can end up taller than its container and spill under the sidebar, where taps no longer reach the graph.
+  function _bundleKeepCanvasFitted() {
+    var holder = document.getElementById('pcap-graph-3d-container'); if (!holder || !window.ResizeObserver) return;
+    var raf = 0;
+    new ResizeObserver(function() { if (raf) return; raf = requestAnimationFrame(function() { raf = 0; window.dispatchEvent(new Event('resize')); }); }).observe(holder);
+  }
   // a lost graphics context (a tab reclaimed by the browser, a driver reset) pauses drawing and says so; the browser restores it when it can
   function _bundleWatchContext() {
     var holder = document.getElementById('pcap-graph-3d-container'), cv = holder && holder.querySelector('canvas');
@@ -31543,6 +31589,50 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
     console.warn('[Bundle] 3D view not started: ' + why);
   }
 
+  // ---- Mobile slice 4: bottom navigation bar (phones). A second way to reach the views that already exist; it adds no view of its own. ----
+  function _bundleWireNav() {
+    var nav = document.getElementById('bnav'), more = document.getElementById('bnav-more');
+    if (!nav || !more) return;
+    var $ = function(id) { return document.getElementById(id); };
+    var shown = function(id) { var e = $(id); return !!e && e.style.display !== 'none' && getComputedStyle(e).display !== 'none'; };
+    var click = function(id) { var e = $(id); if (e) e.click(); };
+    var geoOn = function() { return shown('geo-overlay'); }, infraOn = function() { return shown('infra-overlay'); };
+    var replayOn = function() { return shown('tl-bar'); }, findingsOn = function() { return shown('fd-panel'); };
+    function setMore(open) { more.classList.toggle('open', open); $('bn-more').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    function refresh() {
+      var on = { 'bn-geo': geoOn(), 'bn-replay': replayOn(), 'bn-explore': document.body.classList.contains('bn-explore') && !geoOn() && !infraOn(),
+        'bn-more': more.classList.contains('open') || infraOn() || findingsOn() };
+      on['bn-graph'] = !on['bn-geo'] && !on['bn-explore'] && !on['bn-more'] && !on['bn-replay'];
+      Object.keys(on).forEach(function(id) { var b = $(id); if (b) b.classList.toggle('on', !!on[id]); });
+    }
+    var later = function() { setTimeout(refresh, 80); };
+    function closeCovers() { if (infraOn()) click('gm-infra'); if (geoOn()) click('gm-3d'); }
+    $('bn-graph').onclick = function() {
+      closeCovers(); if (findingsOn()) click('gm-findings'); if (replayOn()) click('gm-replay');
+      document.body.classList.remove('bn-explore'); if (typeof switchTab === 'function') switchTab('nodes'); setMore(false); later();
+    };
+    $('bn-explore').onclick = function() {
+      closeCovers(); document.body.classList.add('bn-explore'); if (typeof switchTab === 'function') switchTab('explorer'); setMore(false); later();
+    };
+    $('bn-geo').onclick = function() { if (infraOn()) click('gm-infra'); if (!geoOn()) click('gm-map'); setMore(false); later(); };
+    $('bn-replay').onclick = function() { click('gm-replay'); setMore(false); later(); };
+    $('bn-more').onclick = function() { setMore(!more.classList.contains('open')); later(); };
+    $('bm-infra').onclick = function() { click('gm-infra'); setMore(false); later(); };
+    $('bm-findings').onclick = function() { click('gm-findings'); setMore(false); later(); };
+    $('bm-fit').onclick = function() { if (geoOn()) click('gm-3d'); if (typeof _bundleFitGraph === 'function') _bundleFitGraph(); setMore(false); later(); };
+    $('bm-settings').onclick = function() { document.body.classList.toggle('show-settings'); setMore(false); later(); };   // Render profile, neighbour hops and label count
+    $('bm-legend').onclick = function() {
+      var on = document.body.classList.toggle('show-legend');
+      var lb = $('layers-body'); if (on && lb) lb.style.display = '';
+      setMore(false); later();
+    };
+    // a tap anywhere else closes the menu; closing a panel with its own button updates the highlight
+    document.addEventListener('click', function(ev) {
+      if (more.classList.contains('open') && !ev.target.closest('#bnav-more, #bn-more')) setMore(false);
+      later();
+    }, true);
+    refresh();
+  }
   // ---- Mobile slice 2: touch-first interaction. Changes how the view is moved, never what the bundle contains. ----
   // Fit Graph, Prev/Next in the inspector, swipe-down to close the inspector sheet, double-tap empty space to fit. Rotating, pinch-zooming and
   // two-finger panning the 3D view are OrbitControls' own touch handling; the geography map gets pinch and drag in _bundleWireGeo.
@@ -32385,7 +32475,7 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
       catch (err) { threeWhy = 'the 3D renderer failed to start (' + String(err && err.message || err).slice(0, 120) + ')'; }
     }
     if (!threeOk) _bundleNoWebgl(threeWhy);
-    else _bundleWatchContext();
+    else { _bundleWatchContext(); _bundleKeepCanvasFitted(); }
     _bundleWireSlice2();
     _bundleWireExplorer();
     _bundleWireGeo();
@@ -32393,6 +32483,7 @@ body.no-webgl #gm-fit,body.no-webgl #rp-wrap,body.no-webgl #layers{display:none}
     _bundleWireTimeline();
     _bundleWireFindings();
     _bundleWireTouch();
+    _bundleWireNav();
     // Phones: start with the legend folded so it does not cover the graph (tap its heading to open it)
     if (window.matchMedia && window.matchMedia('(max-width:767px)').matches) { var _lb = document.getElementById('layers-body'); if (_lb) _lb.style.display = 'none'; }
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
