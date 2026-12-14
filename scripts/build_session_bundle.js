@@ -37,6 +37,7 @@ const FINDINGS_LIB = path.join(__dirname, 'bundle_findings.js');
 const layoutLib = require('./bundle_layout.js');
 const EMBED_FACTOR = 1.05;   // measured: embedded graph data / raw (slimmed) entries = 1.02 on a 3,000-node, 30,000-edge export; the margin covers presentation records
 const GEO_LIB = path.join(__dirname, 'bundle_geo.js');
+const TOUCH_LIB = path.join(__dirname, 'bundle_touch.js');
 const ENTITY_TOOLTIP = path.join(__dirname, '..', 'scythe-web', 'graphEntityTooltip.js');
 const BUILDER = { name: 'scripts/build_session_bundle.js', schema: bm.SCHEMA };
 
@@ -167,7 +168,7 @@ function buildBundle({ snapshot, sessionId, threeJs, orbitJs, seed = 1234567, pa
     const lib = fs.readFileSync(VISUALS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');
     const geo = fs.readFileSync(GEO_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');     // offline geography engine (GeoIP estimates only)
     const exp = fs.readFileSync(EXPLORER_LIB, 'utf8').replace(/<\/script/gi, '<\\/script');   // the offline Graph Explorer engine (snapshot-only queries)
-    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-timeline">${fs.readFileSync(TIMELINE_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-findings-lib">${fs.readFileSync(FINDINGS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${findingsBlock}\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
+    html = html.replace(/(<script[^>]*id="g-manifest"[^>]*>[\s\S]*?<\/script>)/, (all) => all + `\n<script id="g-visuals">${lib}</script>\n<script id="g-explorer">${exp}</script>\n<script id="g-geo">${geo}</script>\n<script id="g-touch">${fs.readFileSync(TOUCH_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-timeline">${fs.readFileSync(TIMELINE_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>\n<script id="g-findings-lib">${fs.readFileSync(FINDINGS_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${findingsBlock}\n<script id="g-infra-lib">${fs.readFileSync(INFRA_LIB, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>${infraBlock}`);
   }
   return { html, manifest: out.manifest, omittedEdges: omitted, nodes: nodes.length, edges: edges.length };
 }

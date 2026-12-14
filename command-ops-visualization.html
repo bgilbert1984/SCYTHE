@@ -31129,6 +31129,22 @@ tr:hover td{background:rgba(74,158,255,0.06)}
   #sel-panel{left:0;right:0;top:auto;bottom:0;width:100%;max-height:46vh;overflow:auto;border-radius:12px 12px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
   #sel-panel .val{max-width:62%}
 }
+#geo-svg{touch-action:none}
+#gp-toggle{display:none;position:absolute;right:8px;bottom:8px;z-index:22}
+#geo-status{pointer-events:none}   /* caption only: it must not swallow drags and pinches on the map beneath it */
+@media (max-width:767px){
+  #gp-toggle{display:block}
+  #geo-overlay.gp-collapsed #geo-panel{display:none}
+  #geo-status{bottom:52px}
+}
+#sel-grip,#sel-nav{display:none}
+#sel-nav button{background:#0d2540;color:#8cf;border:1px solid #1a4a6a;border-radius:4px;font-size:12px;padding:6px 12px;min-height:40px;cursor:pointer}
+#sel-nav{gap:8px;margin:0 0 8px}
+@media (max-width:767px),(pointer:coarse){
+  #sel-nav{display:flex}
+  #sel-grip{display:block;width:44px;height:5px;border-radius:3px;background:#2a4a6a;margin:0 auto 8px;touch-action:none;position:relative}
+  #sel-grip::before{content:"";position:absolute;left:-30px;right:-30px;top:-14px;bottom:-14px}   /* a larger hit area than the visible bar */
+}
 @media (pointer:coarse){
   .tab,.gbtn,#fd-panel button,#geo-panel button,#explorer-pane button,#tl-bar button{min-height:40px;min-width:40px;font-size:12px}
   #layers label{padding:6px 0}
@@ -31151,8 +31167,10 @@ tr:hover td{background:rgba(74,158,255,0.06)}
 </div>
 
 <div id="sel-panel">
+  <div id="sel-grip" title="Drag down to close"></div>
   <span id="sel-close" title="Close">✕</span>
   <h2 id="sel-kind">—</h2>
+  <div id="sel-nav"><button id="sel-prev" type="button" title="Previous node">&#9664; Prev</button><button id="sel-next" type="button" title="Next node">Next &#9654;</button></div>
   <div id="sel-rows"></div>
 </div>
 
@@ -31427,6 +31445,72 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     document.getElementById('layers-hd').addEventListener('click', function() {
       var b = document.getElementById('layers-body'); b.style.display = b.style.display === 'none' ? '' : 'none';
     });
+  }
+  // ---- Mobile slice 2: touch-first interaction. Changes how the view is moved, never what the bundle contains. ----
+  // Fit Graph, Prev/Next in the inspector, swipe-down to close the inspector sheet, double-tap empty space to fit. Rotating, pinch-zooming and
+  // two-finger panning the 3D view are OrbitControls' own touch handling; the geography map gets pinch and drag in _bundleWireGeo.
+  function _bundleFitGraph() {
+    var cam = window._graphCamera, ctl = window._graphOrbitControls, t0 = window._graphInitialTarget, p0 = window._graphInitialCamPos;
+    _bundleClearSelection();
+    if (!cam || !ctl || !t0 || !p0) { _bundleResetCamera(); return; }
+    window._graphCamTarget = null;
+    ctl.target.set(t0.x, t0.y, t0.z); cam.position.set(p0.x, p0.y, p0.z); ctl.update();
+    ctl.autoRotate = true;
+  }
+  window._bundleFitGraph = _bundleFitGraph;
+  function _bundleWireTouch() {
+    var cam = window._graphCamera;
+    if (cam && !window._graphInitialCamPos) window._graphInitialCamPos = { x: cam.position.x, y: cam.position.y, z: cam.position.z };
+    var bar3 = document.getElementById('gm-3d'), T = window.BundleTouch;
+    if (bar3 && !document.getElementById('gm-fit')) {
+      var fit = document.createElement('button'); fit.id = 'gm-fit'; fit.className = 'gbtn'; fit.type = 'button'; fit.textContent = 'Fit graph'; fit.title = 'Show the whole graph again';
+      fit.onclick = function() { var geo = document.getElementById('gm-3d'); if (geo && geo.className.indexOf('on') < 0) geo.click(); _bundleFitGraph(); };
+      bar3.parentNode.appendChild(fit);
+    }
+    function stepNode(delta) {
+      var total = GDATA.nodes.length; if (!total) return;
+      var cur = window._graphSelectedId != null && window._bundleNodeIdxMap[window._graphSelectedId] !== undefined ? window._bundleNodeIdxMap[window._graphSelectedId] : window._bundleNodeCursor;
+      _bundleNavTo((cur < 0 ? (delta > 0 ? -1 : 0) : cur) + delta);
+    }
+    var pv = document.getElementById('sel-prev'), nx = document.getElementById('sel-next');
+    if (pv) pv.onclick = function() { stepNode(-1); };
+    if (nx) nx.onclick = function() { stepNode(1); };
+    if (!T) return;   // older bundles lack the gesture helpers: buttons above still work
+    // swipe down on the grip or the header area closes the inspector sheet
+    var panel = document.getElementById('sel-panel'), grip = document.getElementById('sel-grip');
+    if (panel && grip) {
+      var sw = null;
+      grip.addEventListener('pointerdown', function(ev) { sw = { id: ev.pointerId, y: ev.clientY, t: Date.now() }; try { grip.setPointerCapture(ev.pointerId); } catch (e) {} });
+      grip.addEventListener('pointermove', function(ev) {
+        if (!sw || ev.pointerId !== sw.id) return;
+        var dy = ev.clientY - sw.y; panel.style.transition = 'none'; panel.style.transform = dy > 0 ? 'translateY(' + dy + 'px)' : '';
+      });
+      var end = function(ev) {
+        if (!sw || ev.pointerId !== sw.id) return;
+        var dy = ev.clientY - sw.y, ms = Date.now() - sw.t; sw = null;
+        panel.style.transition = ''; panel.style.transform = '';
+        if (ev.type === 'pointerup' && T.swipeDismiss(dy, ms)) _bundleClearSelection();
+      };
+      grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    }
+    // double-tap on empty space fits the graph (touch only; the mouse keeps double-click)
+    var holder = document.getElementById('pcap-graph-3d-container');
+    if (holder) {
+      var down = null, lastTap = null;
+      holder.addEventListener('pointerdown', function(ev) { if (ev.pointerType === 'touch' && ev.isPrimary) down = { x: ev.clientX, y: ev.clientY, t: Date.now() }; });
+      holder.addEventListener('pointerup', function(ev) {
+        if (ev.pointerType !== 'touch' || !down) return;
+        var up = { x: ev.clientX, y: ev.clientY, t: Date.now() }, wasTap = T.isTap(down, up); down = null;
+        if (!wasTap) { lastTap = null; return; }
+        var cv = holder.querySelector('canvas'), cm = window._graphCamera, meshes = window._graphMeshById;
+        if (!T.isDoubleTap(lastTap, up)) { lastTap = up; return; }
+        lastTap = null;
+        if (!cv || !cm || !meshes) return;
+        var r = cv.getBoundingClientRect(), rc = new window.THREE.Raycaster();
+        rc.setFromCamera(new window.THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cm);
+        if (rc.intersectObjects(Object.values(meshes)).length === 0) _bundleFitGraph();
+      });
+    }
   }
   // ---- Slice 3: offline Graph Explorer (answers about THIS snapshot only; nothing is fetched) ----
   function _bundleWireExplorer() {
@@ -31787,6 +31871,10 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     wrap.appendChild(bar);
     var ov = document.createElement('div'); ov.id = 'geo-overlay';
     ov.innerHTML = '<svg id="geo-svg" width="100%" height="100%"></svg><div id="geo-panel"></div><div id="geo-tip"></div><div id="geo-status"></div>';
+    // Phones: the details panel would cover the map, so it starts folded behind a button (coverage and counts are in it, one tap away)
+    var gpt = document.createElement('button'); gpt.id = 'gp-toggle'; gpt.type = 'button'; gpt.className = 'gbtn'; gpt.textContent = 'Details'; ov.appendChild(gpt);
+    if (window.matchMedia && window.matchMedia('(max-width:767px)').matches) ov.className = 'gp-collapsed';
+    gpt.onclick = function() { ov.className = ov.className.indexOf('gp-collapsed') < 0 ? 'gp-collapsed' : ''; gpt.className = 'gbtn' + (ov.className ? '' : ' on'); };
     wrap.appendChild(ov);
     var svg = document.getElementById('geo-svg'), panel = document.getElementById('geo-panel'), tip = document.getElementById('geo-tip');
     function esc(s) { return he(s); }
@@ -31908,6 +31996,49 @@ tr:hover td{background:rgba(74,158,255,0.06)}
       if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > 3) drag.moved = true;
       if (drag.moved) { view = BG.clampView({ lon0: drag.v.lon0 - dx, lon1: drag.v.lon1 - dx, lat0: drag.v.lat0 + dy, lat1: drag.v.lat1 + dy }); render(); }
     });
+    // Touch: one finger pans, two fingers pinch-zoom (and pan), a tap still selects. A drag never selects what the finger started on.
+    var TT = window.BundleTouch;
+    if (TT) {
+      var fingers = {}, lastPair = null, panFrom = null, wasGesture = 0;
+      var pairOf = function() { var k = Object.keys(fingers); return k.length === 2 ? [fingers[k[0]], fingers[k[1]]] : null; };
+      // render() replaces the circles under the finger, which makes the browser cancel the touch; capturing the pointer to the svg once a drag or pinch
+      // begins keeps it alive. A plain tap is never captured, so it still reaches the marker it landed on.
+      var grab = function(id) { try { svg.setPointerCapture(id); } catch (e) {} };
+      var panPx = function(dxp, dyp) {
+        var b = svg.getBoundingClientRect(), dx = dxp / Math.max(1, b.width - 36) * (view.lon1 - view.lon0), dy = dyp / Math.max(1, b.height - 36) * (view.lat1 - view.lat0);
+        view = BG.clampView({ lon0: view.lon0 - dx, lon1: view.lon1 - dx, lat0: view.lat0 + dy, lat1: view.lat1 + dy });
+      };
+      svg.addEventListener('pointerdown', function(ev) {
+        if (ev.pointerType !== 'touch') return;
+        fingers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        lastPair = pairOf(); panFrom = Object.keys(fingers).length === 1 ? { x: ev.clientX, y: ev.clientY, moved: false } : null;
+        if (lastPair) { wasGesture = Date.now(); Object.keys(fingers).forEach(function(k) { grab(+k); }); }
+      });
+      // move and lift are heard on the window: render() replaces the circles the finger went down on, and events for a removed element never reach the svg
+      window.addEventListener('pointermove', function(ev) {
+        if (ev.pointerType !== 'touch' || !fingers[ev.pointerId]) return;
+        fingers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        var pair = pairOf();
+        if (pair && lastPair) {
+          var st = TT.pinchStep(lastPair, pair);
+          if (st) {
+            var b = svg.getBoundingClientRect(), p = BG.unproject(st.mid.x - b.left, st.mid.y - b.top, view, b.width, b.height);
+            view = BG.zoomView(view, st.factor, p.lat, p.lon); panPx(st.dx, st.dy); render();
+          }
+          lastPair = pair; wasGesture = Date.now();
+        } else if (panFrom) {
+          if (!panFrom.moved && Math.abs(ev.clientX - panFrom.x) + Math.abs(ev.clientY - panFrom.y) <= TT.TAP_SLOP_PX) return;
+          grab(ev.pointerId);
+          panPx(ev.clientX - panFrom.x, ev.clientY - panFrom.y); panFrom.x = ev.clientX; panFrom.y = ev.clientY; panFrom.moved = true; wasGesture = Date.now(); render();
+        }
+      });
+      var lift = function(ev) {
+        if (ev.pointerType !== 'touch') return;
+        delete fingers[ev.pointerId]; lastPair = pairOf(); panFrom = null;
+      };
+      window.addEventListener('pointerup', lift); window.addEventListener('pointercancel', lift);
+      svg.addEventListener('click', function(ev) { if (Date.now() - wasGesture < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+    }
     var holder = document.getElementById('pcap-graph-3d-container');
     function showMap(on) {
       ov.style.display = on ? 'block' : 'none'; if (holder) holder.style.visibility = on ? 'hidden' : '';
@@ -32154,6 +32285,7 @@ tr:hover td{background:rgba(74,158,255,0.06)}
     _bundleWireInfra();
     _bundleWireTimeline();
     _bundleWireFindings();
+    _bundleWireTouch();
     // Phones: start with the legend folded so it does not cover the graph (tap its heading to open it)
     if (window.matchMedia && window.matchMedia('(max-width:767px)').matches) { var _lb = document.getElementById('layers-body'); if (_lb) _lb.style.display = 'none'; }
     // Double-click on empty canvas space → reset camera to center + resume autoRotate
