@@ -334,3 +334,20 @@ test('mobile slice 3: the rendering-profile library, renderer hooks and 3D-free 
   assert.strictEqual(r.manifest.embedded.graphSha256 !== undefined, true);
   assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
 });
+
+test('mobile slice 4: the bottom bar, its menu and the canvas refit are in the page, and the evidence is unchanged', async () => {
+  const bm = require('./bundle_manifest.js');
+  const { makeStyler } = require('./bundle_style.js');
+  const { EVIDENCE_STYLES, VISUAL_SCALE } = require('./build_session_bundle.js');
+  const styler = makeStyler({ evidenceStyles: await import(pathToFileURL(EVIDENCE_STYLES).href), graphVisualScale: await import(pathToFileURL(VISUAL_SCALE).href) });
+  const r = buildBundle({ snapshot: snap, sessionId: 'u', styler, exportedAt: '2026-01-01T00:00:00.000Z', ...libs });
+  for (const id of ['bn-graph', 'bn-explore', 'bn-geo', 'bn-replay', 'bn-more', 'bm-infra', 'bm-findings', 'bm-fit', 'bm-legend', 'bm-settings'])
+    assert.ok(r.html.includes(`id="${id}"`), 'missing control ' + id);
+  for (const frag of ['_bundleWireNav();', '_bundleKeepCanvasFitted();', 'new ResizeObserver', '@media (max-width:767px),(max-height:500px) and (pointer:coarse)', 'body.no-webgl #bm-fit'])
+    assert.ok(r.html.includes(frag), 'missing: ' + frag);
+  // the bar only reaches views that already exist; it adds none and carries no data of its own
+  const nav = r.html.slice(r.html.indexOf('<nav id="bnav"'), r.html.indexOf('</nav>'));
+  assert.ok(!/<script|href=|src=/.test(nav));
+  const v = bm.verifyBundleHtml(r.html); assert.ok(v.ok, JSON.stringify(v.checks.filter(c => !c.ok)));
+  assert.deepStrictEqual(r.html.match(/(?:src|href)=["']https?:\/\/[^"']+/g), null);
+});
