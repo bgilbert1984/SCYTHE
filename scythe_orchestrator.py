@@ -3094,13 +3094,20 @@ def orchestrator_graphops_host_trace():
         return jsonify({'status': 'refused',
                         'error': ('entityId and graphRevision are required' if not unknown else
                                   f'unknown host trace fields: {", ".join(sorted(unknown))}')}), 400
-    resolved, resolve_status = _proxy_post_with_status(port, '/api/graphops/selection/resolve', {
-        'kind': 'graph-node', 'entityId': payload['entityId'],
-        'graphRevision': payload['graphRevision'],
-    }, timeout=15)
+    resolve_body = {'kind': 'graph-node', 'entityId': payload['entityId'],
+                    'graphRevision': payload['graphRevision']}
+    resolved, resolve_status = _proxy_post_with_status(
+        port, '/api/graphops/selection/resolve', resolve_body, timeout=15)
+    if resolved is None:
+        # Read-only and idempotent, so one patient retry is safe: a busy instance (for example one
+        # writing a large snapshot) usually answers within seconds.
+        time.sleep(3)
+        resolved, resolve_status = _proxy_post_with_status(
+            port, '/api/graphops/selection/resolve', resolve_body, timeout=30)
     if resolved is None or resolve_status >= 500:
-        return jsonify({'status': 'unavailable',
-                        'error': 'Graph instance did not answer; no trace was started'}), 503
+        return jsonify({'status': 'unavailable', 'retryable': True,
+                        'error': ('Graph instance did not answer within 45 s (it may be busy writing a '
+                                  'snapshot); no trace was started. Retry in a few seconds')}), 503
     if resolve_status != 200:
         return jsonify({'status': 'refused',
                         'error': resolved.get('error', 'graph selection is stale; select the host again')}), 409
