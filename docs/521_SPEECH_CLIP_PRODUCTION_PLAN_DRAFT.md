@@ -142,7 +142,7 @@ Persistent lines, all 9 runs (single-run lines are in the results file):
 1. Is a new narrowband dwell capture wanted at all, given that the existing windows cannot support transcripts? If so, at which candidate frequencies and for how long?
 2. Tier 2 (transcripts of broadcast and amateur-band content): wanted in the public dataset, or kept local?
 3. Counsel review before any tier 2 publication: who, and by when?
-4. Should rotating/hopping detection come before demodulation work (recommended)?
+4. Should rotating/hopping detection come before demodulation work (recommended)? Done on existing windows (section 14 and `docs/521_HOPPING_SCAN_24RUNS_AND_NULL_MODEL_EVIDENCE.md`): no excess over chance; slow rotation needs a dwell capture. Staged route: `docs/521_DEMOD_ROADMAP.md`.
 5. The terminated-input captures for 403.200, 417.600 and 422.400 MHz are done (section 8). Does the owner consider them enough to upgrade the 403.200 MHz label, and should a different host or USB path be tried to separate the receiver from the host? (The classifier cannot emit a confirmed origin; any change to its vocabulary is a separate decision.)
 
 ## 10. Corrections after the review of PR #516

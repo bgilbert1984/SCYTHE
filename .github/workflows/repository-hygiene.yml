@@ -110,6 +110,13 @@ jobs:
       # test skips: a skip here would be a host gap passing as coverage.
       # A new test_*.py at the repository root is not picked up by this list;
       # add it here, or it joins no job.
+      # §5.21 demodulator (slice 3A), synthetic IQ only. The module imports its
+      # siblings by path, so it runs as a script from its own directory.
+      - name: Run s521 demod tests
+        run: |
+          cd scripts/s521_demod
+          python test_s521_demod.py
+
       - name: Run platform tests
         run: |
           python tools/ci_run_explicit_tests.py \
