@@ -117,6 +117,12 @@ jobs:
           cd scripts/s521_demod
           python test_s521_demod.py
 
+      - name: Run s521 retune (RFI-01) tests
+        run: |
+          cd scripts/s521_retune
+          python test_retune.py
+          python test_unblind.py
+
       - name: Run platform tests
         run: |
           python tools/ci_run_explicit_tests.py \
