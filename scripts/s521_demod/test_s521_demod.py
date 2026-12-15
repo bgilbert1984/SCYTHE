@@ -15,6 +15,7 @@ import synth  # noqa: E402
 
 FS_T = 256_000.0     # reduced rate for most tests (channelizer takes fs); two tests below use the dataset rate 2.048 MS/s
 OFF = 21_300.0       # carrier offset used in the tests
+FS_W = 1_024_000.0    # rate for the 200 kHz broadcast tests (its wide noise channel needs 512 kS/s)
 SNR = 28.0           # dB in a 25 kHz channel
 
 
@@ -122,9 +123,75 @@ class Classes(unittest.TestCase):
         self.assertNotEqual(r["class"], "analog_voice_like")
 
     def test_broadcast_channel_runs(self):
-        z = synth.add_noise(synth.fm(synth.voice_like(3.0), 16_000, 20_000.0, 3.0, FS_T, 10_000.0), 30.0, 200_000.0, FS_T)
-        r = ft.analyze(z, 10_000.0, "wb200", FS_T)
+        z = synth.add_noise(synth.fm(synth.voice_like(3.0), 16_000, 20_000.0, 3.0, FS_W, 10_000.0), 30.0, 200_000.0, FS_W)
+        r = ft.analyze(z, 10_000.0, "wb200", FS_W)
         self.assertIn(r["class"], ("analog_voice_like", "modulated_unclassified"))
+
+
+class Broadcast(unittest.TestCase):
+    """Slice 3B corrections: wideband SNR, broadcast de-emphasis, multiplex measured before voice-band filtering."""
+
+    def bcast(self, snr, dev=75_000.0, audio=None, dur=3.0, **kw):
+        a = synth.voice_like(dur) if audio is None else audio
+        z = synth.fm(synth.mpx(a, 16_000, dur, FS_W, **kw), FS_W, dev, dur, FS_W, 10_000.0)
+        return synth.add_noise(z, snr, 200_000.0, FS_W)
+
+    def test_wideband_snr_with_full_deviation(self):
+        # Before the correction a 75 kHz-deviation station read about 20 dB whatever the true SNR (40 dB read 19.96).
+        for snr in (40.0, 25.0, 15.0):
+            r = ft.analyze(self.bcast(snr), 10_000.0, "wb200", FS_W)
+            self.assertAlmostEqual(r["snr_db"], snr, delta=2.0, msg=snr)
+
+    def test_deemphasis_is_per_channel_and_configurable(self):
+        z = self.bcast(30.0)
+        self.assertEqual(ft.analyze(z, 10_000.0, "wb200", FS_W)["deemph_tau_s"], 75e-6)
+        self.assertEqual(ft.analyze(z, 10_000.0, "wb200", FS_W, deemph_tau=50e-6)["deemph_tau_s"], 50e-6)
+        self.assertEqual(ft.analyze(sig("carrier", 2.0), OFF, "nb25", FS_T)["deemph_tau_s"], dsp.DEEMPH_TAU)
+
+    def test_pilot_and_rds_measured_before_filtering(self):
+        r = ft.analyze(self.bcast(35.0), 10_000.0, "wb200", FS_W)["broadcast"]
+        self.assertAlmostEqual(r["pilot_dev_hz"], 0.09 * 75_000.0, delta=0.12 * 0.09 * 75_000.0)
+        self.assertGreater(r["pilot_db"], 25.0)
+        self.assertGreater(r["rds_db"], 10.0)
+        none = ft.analyze(self.bcast(35.0, pilot=0.0, rds=0.0), 10_000.0, "wb200", FS_W)["broadcast"]
+        self.assertLess(none["pilot_db"], 6.0)
+        self.assertLess(none["rds_db"], 3.0)
+
+    def test_total_and_voice_band_deviation_differ(self):
+        # a 7 kHz programme tone is outside the 300-3000 Hz voice band: full multiplex deviation, almost none in the voice band
+        r = ft.analyze(self.bcast(35.0, audio=synth.tone_audio(3.0, 7_000.0)), 10_000.0, "wb200", FS_W)
+        self.assertAlmostEqual(r["broadcast"]["total_peak_dev_hz"], 75_000.0, delta=0.12 * 75_000.0)
+        self.assertTrue(r["fm"]["voice_band"])
+        self.assertLess(r["fm"]["peak_dev_hz"], 0.2 * r["broadcast"]["total_peak_dev_hz"])
+
+
+class VadLimits(unittest.TestCase):
+    """Behaviour of the baseline detector on content that is not clean intermittent speech, recorded so a change is visible.
+    These are properties of synthetic stand-ins, not validation: slice 3B on real sources is what tests the detector."""
+
+    def run_fm(self, audio, dur=4.0):
+        z = synth.add_noise(synth.fm(audio, 16_000, 2_500.0, dur, FS_T, OFF), 28.0, 25_000.0, FS_T)
+        return ft.analyze(z, OFF, "nb25", FS_T)
+
+    def test_continuous_narration_is_detected(self):
+        r = self.run_fm(synth.voice_like(4.0, continuous=True))
+        self.assertEqual(r["class"], "analog_voice_like", r["vad_fm"])
+
+    def test_flat_narration_is_a_known_miss(self):
+        # envelope modulation under the coefficient-of-variation gate (0.4) reads as not speech: a recorded limit of the baseline
+        r = self.run_fm(synth.voice_like(4.0, continuous=True, depth=0.25))
+        self.assertFalse(r["vad_fm"]["speech_present"])
+        self.assertLess(r["vad_fm"]["cv"], ft.SYLL_MIN_CV)
+
+    def test_sustained_music_is_not_speech(self):
+        r = self.run_fm(synth.music_like(4.0))
+        self.assertNotEqual(r["class"], "analog_voice_like", r["vad_fm"])
+
+    def test_noise_floor_independent_of_clip_content(self):
+        # the same noise gives the same verdict whatever the clip contains
+        for audio in (synth.voice_like(4.0, continuous=True), synth.voice_like(4.0, seed=2)):
+            z = synth.add_noise(synth.fm(audio, 16_000, 2_500.0, 4.0, FS_T, OFF), 28.0, 25_000.0, FS_T)
+            self.assertAlmostEqual(ft.analyze(z, OFF, "nb25", FS_T)["snr_db"], 28.0, delta=1.5)
 
 
 class Vad(unittest.TestCase):
