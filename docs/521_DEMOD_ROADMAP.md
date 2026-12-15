@@ -34,6 +34,8 @@ Prereqs the owner already named. All on existing HF data; dedirock only on reque
 - Tests: synthetic NBFM tone/voice-like signals at known deviation recover deviation within tolerance; AM; pure carrier -> "carrier"; noise -> no speech; IQ with the XTR uint8 quantisation and the +/-256 kHz canary spur; determinism (same input -> same hash). Python 3.9 compatible (dedirock), numpy only (no scipy there) or add scipy to the venv by owner decision.
 - Exit criterion: all synthetic tests pass in CI; no data touched.
 
+**Stage 2 status (2026-12-14): `docs/521_SLICE3B_VALIDATION_PLAN_DRAFT.md` carries the slice 3A corrections, the pass criteria and a HELD draft declaration. Nothing is captured or authorized.**
+
 ### Stage 2 - Slice 3B: validation on sources whose content is public (needs owner decision per capture)
 Order of least risk, each with a run declaration, digest + window confirmation:
 1. **Replay of Stage-1 synthetic IQ** through the real code path (no hardware).

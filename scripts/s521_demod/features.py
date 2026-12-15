@@ -25,9 +25,8 @@ CARRIER_MAX_DEV_HZ = 100.0         # noise-corrected rms deviation below this: u
 CARRIER_MAX_AM = 0.05
 DIGITAL_MAX_KURT = 2.0             # Gaussian 3, a sine 1.5, two-level FSK about 1
 TONE_SHARE = 0.3                   # one audio bin holding this share of audio power: a steady tone
-WIDE_BW = 120_000.0
-WIDE_FS = 128_000.0
-NOISE_EDGE = (30_000.0, 58_000.0)  # noise density is read from here in the wide channel
+PILOT_HZ = 19_000.0                # stereo pilot and RDS subcarrier of broadcast FM, measured on the discriminator output before any filter
+RDS_HZ = 57_000.0
 
 
 def _frames(x):
@@ -36,8 +35,13 @@ def _frames(x):
     return x[idx] if len(x) >= FRAME else np.zeros((0, FRAME))
 
 
-def vad_baseline(audio):
-    """Speech-present fraction of a 16 kHz audio array. Returns tier-1 numbers only."""
+def vad_baseline(audio, noise_rms=None):
+    """Speech-present fraction of a 16 kHz audio array. Returns tier-1 numbers only.
+
+    `noise_rms` is the audio level the receiver noise alone would give (from the measured SNR). With it the squelch is absolute, so a
+    clip with no pauses (continuous narration) is not mistaken for noise; without it the floor is the clip's own 10th-percentile level,
+    which needs pauses in the clip.
+    """
     fr = _frames(np.asarray(audio, dtype=np.float64))
     out = {"frames": int(len(fr)), "speech_fraction": 0.0, "segments": 0, "speech_s": 0.0, "cv": 0.0, "syllabic_share": 0.0,
            "speech_present": False}
@@ -45,7 +49,8 @@ def vad_baseline(audio):
         return out
     rms = np.sqrt(np.mean(fr ** 2, axis=1)) + 1e-12
     db = 20 * np.log10(rms)
-    open_ = db > np.percentile(db, 10) + SQUELCH_MARGIN_DB
+    floor = 20 * np.log10(noise_rms) if noise_rms else np.percentile(db, 10)
+    open_ = db > floor + SQUELCH_MARGIN_DB
     w = np.hanning(FRAME)
     F = np.fft.rfft(fr * w, n=2 * FRAME, axis=1)
     ac = np.fft.irfft(np.abs(F) ** 2, axis=1)[:, :PITCH_LAGS[1] + 1]
@@ -94,21 +99,60 @@ def _psd_noise(cw, fs_w):
     return np.fft.fftshift(f), np.fft.fftshift(P / max(k, 1)), nfft
 
 
-def measure_snr(z, f_hz, bw_hz, fs=dsp.FS):
-    """In-channel SNR (dB) and the noise density N0 (power per Hz) from the noise edges of a 120 kHz channel around f_hz.
+def measure_snr(z, f_hz, bw_hz, fs=dsp.FS, channel="nb25"):
+    """In-channel SNR (dB), noise density N0 (power per Hz) and signal power, using the channel's own wide extraction.
 
-    Assumes the edges hold noise: a neighbouring signal there raises N0 and lowers the SNR, which is the cautious direction.
+    The noise density is read from the edges of a wide channel (`dsp.CHANNELS[channel]`); for 200 kHz broadcast FM that is 130-240 kHz
+    from the carrier, outside the signal. A neighbouring signal in the edges raises N0 and lowers the SNR, the cautious direction.
     """
-    cw, _ = dsp.channelize(z, f_hz, WIDE_BW, WIDE_FS, fs)
-    f, P, nfft = _psd_noise(cw, WIDE_FS)
-    edge = (np.abs(f) >= NOISE_EDGE[0]) & (np.abs(f) <= NOISE_EDGE[1])
+    p = dsp.CHANNELS[channel]
+    cw, _ = dsp.channelize(z, f_hz, p["wide_bw"], p["wide_fs"], fs)
+    f, P, nfft = _psd_noise(cw, p["wide_fs"])
+    lo, hi = p["noise_edge"]
+    edge = (np.abs(f) >= lo) & (np.abs(f) <= hi)
     pn = float(np.median(P[edge]))
-    binw = WIDE_FS / nfft
+    binw = p["wide_fs"] / nfft
     inband = np.abs(f) <= bw_hz / 2
     p_in = float(np.sum(P[inband]))
     p_noise_in = pn * int(np.sum(inband))
     ps = max(p_in - p_noise_in, 1e-30 * max(p_in, 1e-30))
     return 10 * np.log10(ps / max(p_noise_in, 1e-30)), pn / binw, ps
+
+
+def _band_power(fr, P, centre, half):
+    return float(np.sum(P[(fr >= centre - half) & (fr <= centre + half)]))
+
+
+def broadcast_features(fd, fs_ch):
+    """Broadcast FM measurements on the raw discriminator output (Hz), before any voice-band filtering.
+
+    total_peak_dev_hz is the deviation of the whole multiplex (audio, pilot, RDS); the voice-band deviation in `analyze` is a different
+    number. Pilot and RDS levels are in dB over the neighbouring multiplex at the same width; pilot_dev_hz is the pilot's own peak
+    deviation (9% of 75 kHz = 6.75 kHz in US stereo). Descriptive only: it says the multiplex structure is present, not what it carries.
+    """
+    x = fd - np.mean(fd)
+    seg = 16384
+    w = np.hanning(seg)
+    P = np.zeros(seg // 2 + 1)
+    k = 0
+    for s0 in range(0, len(x) - seg + 1, seg // 2):
+        P += np.abs(np.fft.rfft(x[s0:s0 + seg] * w)) ** 2 / (seg * np.sum(w ** 2))
+        k += 1
+    P /= max(k, 1)
+    fr = np.fft.rfftfreq(seg, 1.0 / fs_ch)
+    out = {"total_peak_dev_hz": round(float(0.5 * (np.percentile(x, 99.9) - np.percentile(x, 0.1))), 1)}
+    if k == 0:
+        return out
+    pil = _band_power(fr, P, PILOT_HZ, 120.0)
+    nb = np.median(P[((fr >= 17_000) & (fr <= 18_500)) | ((fr >= 19_500) & (fr <= 21_000))])
+    nb_bins = int(np.sum((fr >= PILOT_HZ - 120) & (fr <= PILOT_HZ + 120)))
+    out["pilot_db"] = round(float(10 * np.log10(pil / (nb * nb_bins + 1e-30) + 1e-30)), 1)
+    out["pilot_dev_hz"] = round(float(2.0 * np.sqrt(pil)), 1)   # one-sided power A^2/4 -> peak A
+    rds = _band_power(fr, P, RDS_HZ, 2_400.0)
+    nbr = np.median(P[((fr >= 50_000) & (fr <= 53_000)) | ((fr >= 61_000) & (fr <= 64_000))])
+    rds_bins = int(np.sum((fr >= RDS_HZ - 2400) & (fr <= RDS_HZ + 2400)))
+    out["rds_db"] = round(float(10 * np.log10(rds / (nbr * rds_bins + 1e-30) + 1e-30)), 1)
+    return out
 
 
 def _kurtosis(x):
@@ -124,18 +168,32 @@ def _tone_share(audio):
     return float(np.sum(P[max(0, k - 2):k + 3]) / (np.sum(P) + 1e-30))
 
 
-def analyze(z, f_hz, channel="nb25", fs=dsp.FS):
+def _noise_audio_rms(n0, ps, tau, am=False):
+    """Audio-band rms that receiver noise alone would give, from the carrier-relative noise density n0 / ps (see the derivations in the
+    tests): FM phase noise gives a frequency noise density rising as f^2 (shaped by de-emphasis); AM envelope noise is flat."""
+    f = np.linspace(dsp.BAND_HZ[0], dsp.BAND_HZ[1], 2000)
+    if am:
+        var = 2.0 * (dsp.BAND_HZ[1] - dsp.BAND_HZ[0]) * n0 / ps
+    else:
+        g = f ** 2 / (1.0 + (2 * np.pi * f * tau) ** 2) if tau else f ** 2
+        var = (n0 / ps) * float(np.trapz(g, f)) if hasattr(np, "trapz") else (n0 / ps) * float(np.trapezoid(g, f))
+    return float(np.sqrt(max(var, 1e-30)))
+
+
+def analyze(z, f_hz, channel="nb25", fs=dsp.FS, deemph_tau=None):
     """Tier-1 features for the signal at f_hz. Returns numbers and labels only; the audio never leaves this function."""
-    bw, out_fs = dsp.CHANNELS[channel]
-    snr_db, n0, ps = measure_snr(z, f_hz, bw, fs)
+    p = dsp.CHANNELS[channel]
+    bw, out_fs = p["bw"], p["out_fs"]
+    tau = p["tau"] if deemph_tau is None else deemph_tau
+    snr_db, n0, ps = measure_snr(z, f_hz, bw, fs, channel)
     c, centre = dsp.channelize(z, f_hz, bw, out_fs, fs)
-    res = {"channel": channel, "centre_hz": centre, "snr_db": round(float(snr_db), 2), "audio_retained": False}
+    res = {"channel": channel, "centre_hz": centre, "snr_db": round(float(snr_db), 2), "audio_retained": False, "deemph_tau_s": tau}
     if snr_db < SNR_MIN_DB:
         res.update({"class": "no_signal", "modulation": None})
         return res
     fd = dsp.fm_discriminate(c, out_fs)
     carrier_off = float(np.median(fd))
-    dev_series = dsp.audio_condition(fd, out_fs, deemph=False)
+    dev_series = dsp.audio_condition(fd, out_fs, tau=None)
     exp_noise_dev = float(np.sqrt(max(n0 / ps, 0.0) * (dsp.BAND_HZ[1] ** 3 - dsp.BAND_HZ[0] ** 3) / 3.0))
     rms_dev = float(np.sqrt(np.mean(dev_series ** 2)))
     exc_dev = float(np.sqrt(max(rms_dev ** 2 - exp_noise_dev ** 2, 0.0)))
@@ -145,14 +203,17 @@ def analyze(z, f_hz, channel="nb25", fs=dsp.FS):
     depth = float(np.std(env) / (np.mean(env) + 1e-30))
     noise_depth = float(np.sqrt(n0 * dsp.enbw_hz(bw, out_fs) / (2 * ps)))
     exc_depth = float(np.sqrt(max(depth ** 2 - noise_depth ** 2, 0.0)))
-    fm_audio = dsp.audio_condition(fd, out_fs, deemph=True)
-    am_audio = dsp.audio_condition(env, out_fs, deemph=False)
-    v_fm, v_am = vad_baseline(fm_audio), vad_baseline(am_audio)
+    fm_audio = dsp.audio_condition(fd, out_fs, tau=tau)
+    am_audio = dsp.audio_condition(env / (np.mean(env) + 1e-30), out_fs, tau=None)
+    v_fm = vad_baseline(fm_audio, _noise_audio_rms(n0, ps, tau))
+    v_am = vad_baseline(am_audio, _noise_audio_rms(n0, ps, None, am=True))
     res.update({"carrier_offset_hz": round(carrier_off, 1),
                 "fm": {"rms_dev_hz": round(rms_dev, 1), "excess_rms_dev_hz": round(exc_dev, 1), "peak_dev_hz": round(peak_dev, 1),
-                       "kurtosis": round(kurt, 3), "expected_noise_dev_hz": round(exp_noise_dev, 1)},
+                       "voice_band": True, "kurtosis": round(kurt, 3), "expected_noise_dev_hz": round(exp_noise_dev, 1)},
                 "am": {"depth": round(depth, 4), "excess_depth": round(exc_depth, 4)},
                 "vad_fm": v_fm, "vad_am": v_am})
+    if channel == "wb200":
+        res["broadcast"] = broadcast_features(fd, out_fs)
     if v_fm["speech_present"] and v_fm["speech_fraction"] >= v_am["speech_fraction"]:
         res.update({"class": "analog_voice_like", "modulation": "fm"})
     elif v_am["speech_present"]:

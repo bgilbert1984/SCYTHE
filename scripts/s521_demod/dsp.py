@@ -18,11 +18,13 @@ AUDIO_FS = 16_000                  # audio rate after conditioning
 BAND_HZ = (300.0, 3000.0)          # voice band
 DEEMPH_TAU = 750e-6                # land-mobile style de-emphasis (assumption; a measured value would need a source with known audio)
 
-# name -> (channel bandwidth, output rate). 12.5 and 25 kHz are land-mobile style channels; 200 kHz is broadcast FM.
+# Per channel: bandwidth and output rate of the analysis channel, de-emphasis time constant, and the wide channel used to read the noise
+# density (its edges must lie outside the signal, so it is wider for broadcast FM). 12.5 and 25 kHz are land-mobile style channels; the
+# 750 us de-emphasis is an assumption for them. 200 kHz is broadcast FM: 75 us (North America; pass `deemph_tau=50e-6` for 50 us regions).
 CHANNELS = {
-    "nb12_5": (12_500.0, 32_000.0),
-    "nb25": (25_000.0, 32_000.0),
-    "wb200": (200_000.0, 256_000.0),
+    "nb12_5": dict(bw=12_500.0, out_fs=32_000.0, tau=DEEMPH_TAU, wide_bw=120_000.0, wide_fs=128_000.0, noise_edge=(30_000.0, 58_000.0)),
+    "nb25": dict(bw=25_000.0, out_fs=32_000.0, tau=DEEMPH_TAU, wide_bw=120_000.0, wide_fs=128_000.0, noise_edge=(30_000.0, 58_000.0)),
+    "wb200": dict(bw=200_000.0, out_fs=256_000.0, tau=75e-6, wide_bw=500_000.0, wide_fs=512_000.0, noise_edge=(130_000.0, 240_000.0)),
 }
 
 to_complex = ld.to_complex
@@ -72,8 +74,8 @@ def am_envelope(c):
     return np.abs(c)
 
 
-def audio_condition(x, fs_ch, deemph=True, band=BAND_HZ, audio_fs=AUDIO_FS):
-    """Remove the mean, band-pass to the voice band, optionally de-emphasise, and decimate to `audio_fs`. In memory only."""
+def audio_condition(x, fs_ch, tau=None, band=BAND_HZ, audio_fs=AUDIO_FS):
+    """Remove the mean, band-pass to the voice band, de-emphasise with time constant `tau` (None: not), and decimate to `audio_fs`. In memory only."""
     x = np.asarray(x, dtype=np.float64)
     decim = int(round(fs_ch / audio_fs))
     if decim < 1 or abs(fs_ch / decim - audio_fs) > 1e-6:
@@ -86,7 +88,7 @@ def audio_condition(x, fs_ch, deemph=True, band=BAND_HZ, audio_fs=AUDIO_FS):
     up = np.clip((fr - (lo - edge)) / (2 * edge), 0.0, 1.0)
     dn = np.clip(((hi + edge) - fr) / (2 * edge), 0.0, 1.0)
     H = 0.5 * (1 - np.cos(np.pi * up)) * 0.5 * (1 - np.cos(np.pi * dn))
-    if deemph:
-        H = H / np.sqrt(1.0 + (2 * np.pi * fr * DEEMPH_TAU) ** 2)
+    if tau:
+        H = H / np.sqrt(1.0 + (2 * np.pi * fr * tau) ** 2)
     y = np.fft.irfft(X * H, n=len(x))
     return y[::decim]
