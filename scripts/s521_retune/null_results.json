@@ -1,0 +1,5918 @@
+{
+ "exploratory": true,
+ "K": 20,
+ "dense_median_peaks": 100,
+ "params_digest": "88f0086a7f99b06df7564669e156c23412f9cd86c10679875eddec17fa737d84",
+ "groups": [
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 0,
+   "n_peaks": [
+    7,
+    8,
+    9,
+    23
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 8,
+   "n_peaks": [
+    15,
+    15,
+    14,
+    21
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 16,
+   "n_peaks": [
+    230,
+    198,
+    241,
+    44
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 24,
+   "n_peaks": [
+    35,
+    13,
+    40,
+    32
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 32,
+   "n_peaks": [
+    28,
+    27,
+    34,
+    26
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 40,
+   "n_peaks": [
+    19,
+    13,
+    27,
+    23
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 48,
+   "n_peaks": [
+    34,
+    32,
+    43,
+    21
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "feasibility_20261114",
+   "tuning_index": 56,
+   "n_peaks": [
+    16,
+    15,
+    18,
+    15
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 0,
+   "n_peaks": [
+    160,
+    166,
+    145,
+    171
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 132,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 51,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 81,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 53,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 8,
+   "n_peaks": [
+    118,
+    119,
+    118,
+    147
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 85,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 56,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 31,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 16,
+   "n_peaks": [
+    121,
+    136,
+    147,
+    118
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 96,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 26,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 70,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 42,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 24,
+   "n_peaks": [
+    216,
+    185,
+    182,
+    150
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 144,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 53,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 91,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 79,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 32,
+   "n_peaks": [
+    153,
+    138,
+    114,
+    152
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 88,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 49,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 41,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 40,
+   "n_peaks": [
+    795,
+    873,
+    915,
+    904
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 12,
+     "null_mean": 6.05,
+     "null_max": 24
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 5.9,
+     "null_max": 23
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 4.2,
+     "null_max": 15
+    },
+    "RF_FIXED": {
+     "obs": 454,
+     "null_mean": 3.75,
+     "null_max": 15
+    },
+    "RF_FIXED_det3": {
+     "obs": 240,
+     "null_mean": 3.75,
+     "null_max": 15
+    },
+    "RF_FIXED_det4": {
+     "obs": 214,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 230,
+     "null_mean": 2.2,
+     "null_max": 11
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 48,
+   "n_peaks": [
+    202,
+    208,
+    205,
+    174
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 117,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 71,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 64,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_b",
+   "tuning_index": 56,
+   "n_peaks": [
+    111,
+    81,
+    102,
+    101
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 68,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 0,
+   "n_peaks": [
+    28,
+    31,
+    34,
+    36
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 8,
+   "n_peaks": [
+    38,
+    39,
+    27,
+    30
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 16,
+   "n_peaks": [
+    131,
+    160,
+    136,
+    76
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 65,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 34,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 24,
+   "n_peaks": [
+    50,
+    71,
+    50,
+    49
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 31,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 32,
+   "n_peaks": [
+    56,
+    42,
+    68,
+    45
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 36,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 21,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 40,
+   "n_peaks": [
+    287,
+    284,
+    262,
+    404
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 15,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 13,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 15,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 159,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 85,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 74,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 105,
+     "null_mean": 0.1,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 48,
+   "n_peaks": [
+    121,
+    142,
+    123,
+    144
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 78,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 50,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 28,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 54,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "tuning_index": 56,
+   "n_peaks": [
+    38,
+    21,
+    45,
+    36
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 23,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 0,
+   "n_peaks": [
+    49,
+    64,
+    59,
+    59
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 37,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 26,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 8,
+   "n_peaks": [
+    62,
+    57,
+    57,
+    68
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 16,
+   "n_peaks": [
+    163,
+    157,
+    166,
+    99
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 81,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 22,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 59,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 54,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 24,
+   "n_peaks": [
+    47,
+    46,
+    61,
+    51
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 36,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 32,
+   "n_peaks": [
+    51,
+    56,
+    58,
+    51
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 42,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 32,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 23,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 40,
+   "n_peaks": [
+    440,
+    515,
+    391,
+    703
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 8,
+     "null_mean": 0.95,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.95,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.7,
+     "null_max": 3
+    },
+    "RF_FIXED": {
+     "obs": 184,
+     "null_mean": 1.25,
+     "null_max": 10
+    },
+    "RF_FIXED_det3": {
+     "obs": 118,
+     "null_mean": 1.25,
+     "null_max": 10
+    },
+    "RF_FIXED_det4": {
+     "obs": 66,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 124,
+     "null_mean": 1.15,
+     "null_max": 10
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 48,
+   "n_peaks": [
+    109,
+    124,
+    193,
+    112
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 75,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 45,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 49,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat2_20261116",
+   "tuning_index": 56,
+   "n_peaks": [
+    18,
+    21,
+    27,
+    20
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 0,
+   "n_peaks": [
+    28,
+    35,
+    42,
+    38
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 8,
+   "n_peaks": [
+    22,
+    27,
+    24,
+    33
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 16,
+   "n_peaks": [
+    47,
+    70,
+    38,
+    66
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 22,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 24,
+   "n_peaks": [
+    68,
+    84,
+    82,
+    58
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 55,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 28,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 27,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 32,
+   "n_peaks": [
+    89,
+    85,
+    156,
+    82
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 65,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 47,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 52,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 40,
+   "n_peaks": [
+    776,
+    580,
+    963,
+    1147
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 9,
+     "null_mean": 9.65,
+     "null_max": 114
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 9.65,
+     "null_max": 114
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 8,
+     "null_mean": 8.35,
+     "null_max": 99
+    },
+    "RF_FIXED": {
+     "obs": 657,
+     "null_mean": 6.5,
+     "null_max": 51
+    },
+    "RF_FIXED_det3": {
+     "obs": 298,
+     "null_mean": 6.45,
+     "null_max": 50
+    },
+    "RF_FIXED_det4": {
+     "obs": 359,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 444,
+     "null_mean": 5.5,
+     "null_max": 40
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 48,
+   "n_peaks": [
+    165,
+    188,
+    160,
+    177
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 124,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 74,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 50,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 84,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat4_20261117",
+   "tuning_index": 56,
+   "n_peaks": [
+    33,
+    49,
+    41,
+    40
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 28,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 0,
+   "n_peaks": [
+    55,
+    59,
+    60,
+    63
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 54,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 51,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 8,
+   "n_peaks": [
+    50,
+    49,
+    52,
+    56
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 44,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 35,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 16,
+   "n_peaks": [
+    33,
+    25,
+    37,
+    24
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 24,
+   "n_peaks": [
+    48,
+    50,
+    71,
+    47
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 28,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 24,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 32,
+   "n_peaks": [
+    78,
+    71,
+    68,
+    67
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 24,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 40,
+   "n_peaks": [
+    910,
+    592,
+    733,
+    977
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 36,
+     "null_mean": 6.55,
+     "null_max": 20
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 33,
+     "null_mean": 6.5,
+     "null_max": 19
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 32,
+     "null_mean": 5.4,
+     "null_max": 17
+    },
+    "RF_FIXED": {
+     "obs": 428,
+     "null_mean": 5.0,
+     "null_max": 17
+    },
+    "RF_FIXED_det3": {
+     "obs": 178,
+     "null_mean": 5.0,
+     "null_max": 17
+    },
+    "RF_FIXED_det4": {
+     "obs": 250,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 323,
+     "null_mean": 3.7,
+     "null_max": 14
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 48,
+   "n_peaks": [
+    165,
+    127,
+    191,
+    132
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 100,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 78,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 22,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 62,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat5_20261117",
+   "tuning_index": 56,
+   "n_peaks": [
+    52,
+    35,
+    49,
+    43
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 0,
+   "n_peaks": [
+    59,
+    58,
+    57,
+    62
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 55,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 43,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 41,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 8,
+   "n_peaks": [
+    41,
+    37,
+    36,
+    46
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 34,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 27,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 22,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 16,
+   "n_peaks": [
+    57,
+    47,
+    55,
+    55
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 50,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 40,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 24,
+   "n_peaks": [
+    40,
+    48,
+    43,
+    48
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 32,
+   "n_peaks": [
+    61,
+    52,
+    67,
+    45
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 40,
+   "n_peaks": [
+    716,
+    800,
+    848,
+    1011
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 10,
+     "null_mean": 6.65,
+     "null_max": 19
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 6.65,
+     "null_max": 19
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 5.25,
+     "null_max": 13
+    },
+    "RF_FIXED": {
+     "obs": 304,
+     "null_mean": 3.6,
+     "null_max": 13
+    },
+    "RF_FIXED_det3": {
+     "obs": 129,
+     "null_mean": 3.6,
+     "null_max": 13
+    },
+    "RF_FIXED_det4": {
+     "obs": 175,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 181,
+     "null_mean": 2.85,
+     "null_max": 11
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 48,
+   "n_peaks": [
+    159,
+    187,
+    181,
+    131
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 71,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 51,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 47,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "hwy99_repeat_20261115",
+   "tuning_index": 56,
+   "n_peaks": [
+    45,
+    47,
+    45,
+    37
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 21,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 0,
+   "n_peaks": [
+    158,
+    141,
+    151,
+    199
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 109,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 31,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 78,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 73,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 8,
+   "n_peaks": [
+    81,
+    110,
+    83,
+    111
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 83,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 54,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 16,
+   "n_peaks": [
+    239,
+    200,
+    213,
+    167
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 0,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 160,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 47,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 113,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 103,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 24,
+   "n_peaks": [
+    78,
+    84,
+    89,
+    91
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 55,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 23,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 32,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 24,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 32,
+   "n_peaks": [
+    31,
+    28,
+    34,
+    27
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 21,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 40,
+   "n_peaks": [
+    580,
+    558,
+    469,
+    636
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 7,
+     "null_mean": 1.15,
+     "null_max": 9
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 1.15,
+     "null_max": 9
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.75,
+     "null_max": 6
+    },
+    "RF_FIXED": {
+     "obs": 316,
+     "null_mean": 1.3,
+     "null_max": 4
+    },
+    "RF_FIXED_det3": {
+     "obs": 138,
+     "null_mean": 1.3,
+     "null_max": 4
+    },
+    "RF_FIXED_det4": {
+     "obs": 178,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 216,
+     "null_mean": 0.9,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 48,
+   "n_peaks": [
+    169,
+    147,
+    165,
+    158
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 99,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 55,
+     "null_mean": 0.15,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 44,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 50,
+     "null_mean": 0.1,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_20261116",
+   "tuning_index": 56,
+   "n_peaks": [
+    55,
+    51,
+    64,
+    56
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 27,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 0,
+   "n_peaks": [
+    23,
+    43,
+    31,
+    42
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 22,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 8,
+   "n_peaks": [
+    31,
+    31,
+    37,
+    45
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 18,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 16,
+   "n_peaks": [
+    109,
+    106,
+    99,
+    78
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 73,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 57,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 38,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 24,
+   "n_peaks": [
+    23,
+    27,
+    23,
+    28
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 32,
+   "n_peaks": [
+    17,
+    17,
+    21,
+    15
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 40,
+   "n_peaks": [
+    223,
+    260,
+    237,
+    326
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 53,
+     "null_mean": 0.2,
+     "null_max": 2
+    },
+    "RF_FIXED_det3": {
+     "obs": 52,
+     "null_mean": 0.2,
+     "null_max": 2
+    },
+    "RF_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 42,
+     "null_mean": 0.15,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 48,
+   "n_peaks": [
+    70,
+    65,
+    102,
+    45
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 35,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 21,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "lynnwood_antennaon_20261118",
+   "tuning_index": 56,
+   "n_peaks": [
+    15,
+    14,
+    24,
+    24
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 0,
+   "n_peaks": [
+    710,
+    697,
+    691,
+    750
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 6,
+     "null_mean": 3.75,
+     "null_max": 9
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 3.75,
+     "null_max": 9
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 1.3,
+     "null_max": 3
+    },
+    "RF_FIXED": {
+     "obs": 459,
+     "null_mean": 3.1,
+     "null_max": 7
+    },
+    "RF_FIXED_det3": {
+     "obs": 198,
+     "null_mean": 3.1,
+     "null_max": 7
+    },
+    "RF_FIXED_det4": {
+     "obs": 261,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 86,
+     "null_mean": 0.65,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 8,
+   "n_peaks": [
+    1241,
+    1175,
+    1288,
+    1212
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 15,
+     "null_mean": 13.15,
+     "null_max": 23
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 14,
+     "null_mean": 13.1,
+     "null_max": 23
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 1,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 3.2,
+     "null_max": 7
+    },
+    "RF_FIXED": {
+     "obs": 812,
+     "null_mean": 13.75,
+     "null_max": 23
+    },
+    "RF_FIXED_det3": {
+     "obs": 367,
+     "null_mean": 13.65,
+     "null_max": 23
+    },
+    "RF_FIXED_det4": {
+     "obs": 445,
+     "null_mean": 0.1,
+     "null_max": 1
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 88,
+     "null_mean": 3.85,
+     "null_max": 9
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 16,
+   "n_peaks": [
+    2274,
+    2327,
+    2332,
+    2718
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 104,
+     "null_mean": 114.95,
+     "null_max": 144
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 100,
+     "null_mean": 112.25,
+     "null_max": 141
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 2.7,
+     "null_max": 8
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 25,
+     "null_mean": 18.8,
+     "null_max": 30
+    },
+    "RF_FIXED": {
+     "obs": 1691,
+     "null_mean": 92.7,
+     "null_max": 127
+    },
+    "RF_FIXED_det3": {
+     "obs": 757,
+     "null_mean": 89.55,
+     "null_max": 123
+    },
+    "RF_FIXED_det4": {
+     "obs": 934,
+     "null_mean": 3.15,
+     "null_max": 7
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 172,
+     "null_mean": 14.5,
+     "null_max": 25
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 24,
+   "n_peaks": [
+    440,
+    428,
+    451,
+    380
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 7,
+     "null_mean": 0.4,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.4,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.3,
+     "null_max": 2
+    },
+    "RF_FIXED": {
+     "obs": 341,
+     "null_mean": 0.75,
+     "null_max": 3
+    },
+    "RF_FIXED_det3": {
+     "obs": 100,
+     "null_mean": 0.75,
+     "null_max": 3
+    },
+    "RF_FIXED_det4": {
+     "obs": 241,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 188,
+     "null_mean": 0.45,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 32,
+   "n_peaks": [
+    612,
+    559,
+    580,
+    589
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 7,
+     "null_mean": 1.8,
+     "null_max": 7
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 3,
+     "null_mean": 1.8,
+     "null_max": 7
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.7,
+     "null_max": 5
+    },
+    "RF_FIXED": {
+     "obs": 430,
+     "null_mean": 1.8,
+     "null_max": 6
+    },
+    "RF_FIXED_det3": {
+     "obs": 191,
+     "null_mean": 1.8,
+     "null_max": 6
+    },
+    "RF_FIXED_det4": {
+     "obs": 239,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 106,
+     "null_mean": 0.45,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 40,
+   "n_peaks": [
+    2246,
+    2442,
+    2508,
+    3083
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 206,
+     "null_mean": 127.4,
+     "null_max": 229
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 198,
+     "null_mean": 124.1,
+     "null_max": 223
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 8,
+     "null_mean": 3.3,
+     "null_max": 8
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 149,
+     "null_mean": 88.7,
+     "null_max": 179
+    },
+    "RF_FIXED": {
+     "obs": 1903,
+     "null_mean": 110.65,
+     "null_max": 272
+    },
+    "RF_FIXED_det3": {
+     "obs": 641,
+     "null_mean": 108.6,
+     "null_max": 258
+    },
+    "RF_FIXED_det4": {
+     "obs": 1262,
+     "null_mean": 2.05,
+     "null_max": 14
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 833,
+     "null_mean": 79.4,
+     "null_max": 208
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 48,
+   "n_peaks": [
+    2398,
+    2459,
+    2344,
+    2421
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 119,
+     "null_mean": 114.7,
+     "null_max": 242
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 115,
+     "null_mean": 110.9,
+     "null_max": 233
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 3.8,
+     "null_max": 18
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 65,
+     "null_mean": 55.2,
+     "null_max": 123
+    },
+    "RF_FIXED": {
+     "obs": 1893,
+     "null_mean": 93.35,
+     "null_max": 211
+    },
+    "RF_FIXED_det3": {
+     "obs": 740,
+     "null_mean": 91.45,
+     "null_max": 205
+    },
+    "RF_FIXED_det4": {
+     "obs": 1153,
+     "null_mean": 1.9,
+     "null_max": 8
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 552,
+     "null_mean": 46.35,
+     "null_max": 116
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon2_20261118",
+   "tuning_index": 56,
+   "n_peaks": [
+    944,
+    819,
+    952,
+    914
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 12,
+     "null_mean": 5.9,
+     "null_max": 11
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 5.85,
+     "null_max": 11
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 6,
+     "null_mean": 2.1,
+     "null_max": 5
+    },
+    "RF_FIXED": {
+     "obs": 599,
+     "null_mean": 5.4,
+     "null_max": 17
+    },
+    "RF_FIXED_det3": {
+     "obs": 339,
+     "null_mean": 5.35,
+     "null_max": 17
+    },
+    "RF_FIXED_det4": {
+     "obs": 260,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 131,
+     "null_mean": 1.75,
+     "null_max": 5
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 0,
+   "n_peaks": [
+    184,
+    191,
+    179,
+    200
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 162,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 44,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 118,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 75,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 8,
+   "n_peaks": [
+    374,
+    386,
+    386,
+    386
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 1,
+     "null_mean": 0.45,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.45,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 0,
+     "null_mean": 0.25,
+     "null_max": 2
+    },
+    "RF_FIXED": {
+     "obs": 310,
+     "null_mean": 0.2,
+     "null_max": 2
+    },
+    "RF_FIXED_det3": {
+     "obs": 106,
+     "null_mean": 0.2,
+     "null_max": 2
+    },
+    "RF_FIXED_det4": {
+     "obs": 204,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 88,
+     "null_mean": 0.15,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 16,
+   "n_peaks": [
+    665,
+    655,
+    691,
+    662
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 2.7,
+     "null_max": 13
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 2.7,
+     "null_max": 13
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 2.25,
+     "null_max": 11
+    },
+    "RF_FIXED": {
+     "obs": 556,
+     "null_mean": 2.0,
+     "null_max": 10
+    },
+    "RF_FIXED_det3": {
+     "obs": 178,
+     "null_mean": 2.0,
+     "null_max": 10
+    },
+    "RF_FIXED_det4": {
+     "obs": 378,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 293,
+     "null_mean": 1.7,
+     "null_max": 8
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 24,
+   "n_peaks": [
+    375,
+    391,
+    364,
+    325
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.35,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.35,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.35,
+     "null_max": 3
+    },
+    "RF_FIXED": {
+     "obs": 270,
+     "null_mean": 0.55,
+     "null_max": 2
+    },
+    "RF_FIXED_det3": {
+     "obs": 84,
+     "null_mean": 0.55,
+     "null_max": 2
+    },
+    "RF_FIXED_det4": {
+     "obs": 186,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 161,
+     "null_mean": 0.3,
+     "null_max": 2
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 32,
+   "n_peaks": [
+    294,
+    327,
+    342,
+    304
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 5,
+     "null_mean": 0.4,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.4,
+     "null_max": 3
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.35,
+     "null_max": 3
+    },
+    "RF_FIXED": {
+     "obs": 236,
+     "null_mean": 0.4,
+     "null_max": 4
+    },
+    "RF_FIXED_det3": {
+     "obs": 99,
+     "null_mean": 0.4,
+     "null_max": 4
+    },
+    "RF_FIXED_det4": {
+     "obs": 137,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 107,
+     "null_mean": 0.35,
+     "null_max": 4
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 40,
+   "n_peaks": [
+    1919,
+    2180,
+    2100,
+    2722
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 157,
+     "null_mean": 102.25,
+     "null_max": 225
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 149,
+     "null_mean": 99.95,
+     "null_max": 216
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 8,
+     "null_mean": 2.3,
+     "null_max": 9
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 137,
+     "null_mean": 83.85,
+     "null_max": 188
+    },
+    "RF_FIXED": {
+     "obs": 1338,
+     "null_mean": 105.65,
+     "null_max": 450
+    },
+    "RF_FIXED_det3": {
+     "obs": 660,
+     "null_mean": 102.15,
+     "null_max": 414
+    },
+    "RF_FIXED_det4": {
+     "obs": 678,
+     "null_mean": 3.5,
+     "null_max": 36
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 786,
+     "null_mean": 85.75,
+     "null_max": 347
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 48,
+   "n_peaks": [
+    1203,
+    1686,
+    1149,
+    2352
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 29,
+     "null_mean": 28.2,
+     "null_max": 100
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 24,
+     "null_mean": 27.55,
+     "null_max": 94
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.65,
+     "null_max": 6
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 24,
+     "null_mean": 16.6,
+     "null_max": 64
+    },
+    "RF_FIXED": {
+     "obs": 609,
+     "null_mean": 28.5,
+     "null_max": 106
+    },
+    "RF_FIXED_det3": {
+     "obs": 494,
+     "null_mean": 28.25,
+     "null_max": 105
+    },
+    "RF_FIXED_det4": {
+     "obs": 115,
+     "null_mean": 0.25,
+     "null_max": 2
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 391,
+     "null_mean": 18.9,
+     "null_max": 83
+    }
+   }
+  },
+  {
+   "set_id": "muk12426_antennaon_20261118",
+   "tuning_index": 56,
+   "n_peaks": [
+    1140,
+    1110,
+    1377,
+    1186
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 21,
+     "null_mean": 14.25,
+     "null_max": 35
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 17,
+     "null_mean": 13.95,
+     "null_max": 33
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.3,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 14,
+     "null_mean": 5.75,
+     "null_max": 12
+    },
+    "RF_FIXED": {
+     "obs": 497,
+     "null_mean": 13.95,
+     "null_max": 23
+    },
+    "RF_FIXED_det3": {
+     "obs": 460,
+     "null_mean": 13.9,
+     "null_max": 23
+    },
+    "RF_FIXED_det4": {
+     "obs": 37,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 163,
+     "null_mean": 5.1,
+     "null_max": 11
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 0,
+   "n_peaks": [
+    57,
+    54,
+    58,
+    122
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 49,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 37,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 8,
+   "n_peaks": [
+    58,
+    60,
+    56,
+    75
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 44,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 34,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 16,
+   "n_peaks": [
+    105,
+    46,
+    122,
+    33
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 24,
+   "n_peaks": [
+    60,
+    80,
+    64,
+    65
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 54,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 37,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 32,
+   "n_peaks": [
+    34,
+    20,
+    34,
+    21
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 40,
+   "n_peaks": [
+    23,
+    20,
+    19,
+    56
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 48,
+   "n_peaks": [
+    25,
+    24,
+    22,
+    22
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo2_20261117",
+   "tuning_index": 56,
+   "n_peaks": [
+    140,
+    106,
+    128,
+    110
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 85,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 46,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 69,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 0,
+   "n_peaks": [
+    42,
+    43,
+    40,
+    52
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 21,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 8,
+   "n_peaks": [
+    46,
+    47,
+    44,
+    55
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 31,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 20,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 16,
+   "n_peaks": [
+    198,
+    212,
+    216,
+    45
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 32,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 9,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 23,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 24,
+   "n_peaks": [
+    64,
+    112,
+    56,
+    52
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 0,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED": {
+     "obs": 47,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 17,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 30,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 32,
+   "n_peaks": [
+    35,
+    29,
+    18,
+    15
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 40,
+   "n_peaks": [
+    19,
+    15,
+    20,
+    22
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 48,
+   "n_peaks": [
+    22,
+    20,
+    22,
+    17
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 8,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "mukilteo_20261116",
+   "tuning_index": 56,
+   "n_peaks": [
+    21,
+    19,
+    14,
+    17
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 6,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 0,
+   "n_peaks": [
+    8,
+    8,
+    9,
+    9
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 8,
+   "n_peaks": [
+    20,
+    16,
+    26,
+    24
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 16,
+   "n_peaks": [
+    363,
+    250,
+    212,
+    15
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 9,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 24,
+   "n_peaks": [
+    90,
+    128,
+    41,
+    29
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 5,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 32,
+   "n_peaks": [
+    7,
+    6,
+    40,
+    8
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 40,
+   "n_peaks": [
+    53,
+    61,
+    28,
+    67
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 40,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 26,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 32,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 48,
+   "n_peaks": [
+    22,
+    24,
+    14,
+    24
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 12,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "phinney_20261115",
+   "tuning_index": 56,
+   "n_peaks": [
+    9,
+    9,
+    12,
+    9
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 0,
+   "n_peaks": [
+    57,
+    51,
+    79,
+    56
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 38,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 13,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 25,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 8,
+   "n_peaks": [
+    27,
+    26,
+    31,
+    34
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 4,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 16,
+   "n_peaks": [
+    80,
+    77,
+    86,
+    59
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 51,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 11,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 40,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 24,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 24,
+   "n_peaks": [
+    44,
+    40,
+    47,
+    42
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 36,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 29,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 23,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 32,
+   "n_peaks": [
+    63,
+    52,
+    43,
+    46
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 33,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 14,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 19,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 15,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 40,
+   "n_peaks": [
+    161,
+    321,
+    177,
+    358
+   ],
+   "dense": true,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 7,
+     "null_mean": 0.1,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 5,
+     "null_mean": 0.1,
+     "null_max": 2
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 5,
+     "null_mean": 0.1,
+     "null_max": 2
+    },
+    "RF_FIXED": {
+     "obs": 112,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det3": {
+     "obs": 56,
+     "null_mean": 0.05,
+     "null_max": 1
+    },
+    "RF_FIXED_det4": {
+     "obs": 56,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 63,
+     "null_mean": 0.05,
+     "null_max": 1
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 48,
+   "n_peaks": [
+    97,
+    93,
+    141,
+    76
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det3": {
+     "obs": 1,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 53,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 37,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 16,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 39,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  },
+  {
+   "set_id": "strong_20261114",
+   "tuning_index": 56,
+   "n_peaks": [
+    27,
+    16,
+    28,
+    23
+   ],
+   "dense": false,
+   "summary": {
+    "BASEBAND_FIXED": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_det4": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "BASEBAND_FIXED_ge15dB": {
+     "obs": 2,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED": {
+     "obs": 10,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det3": {
+     "obs": 7,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_det4": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    },
+    "RF_FIXED_ge15dB": {
+     "obs": 3,
+     "null_mean": 0.0,
+     "null_max": 0
+    }
+   }
+  }
+ ]
+}
