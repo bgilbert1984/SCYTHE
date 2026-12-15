@@ -22,7 +22,7 @@ These came from a review of #590; each was checked before it was changed.
 ## 3. Pass criteria, fixed before any capture
 Failures are reported, not tuned away.
 1. **Terminated windows (6):** none classed `analog_voice_like`; the 403.200 MHz-type internal lines are not in these tunings and are not scored.
-2. **NOAA, antenna on (3 windows):** SNR measured on the target channel; `analog_voice_like` in at least 2 of 3 windows if SNR is 10 dB or more. Measured deviation is recorded and compared with the nominal narrowband FM figure (to be checked against a source before the comparison is made).
+2. **NOAA, antenna on (3 windows):** SNR measured on the target channel; `analog_voice_like` in at least 2 of 3 windows if SNR is 10 dB or more. Measured deviation is recorded; it is compared with a nominal figure only once a source for it exists (see the checks below).
 3. **Broadcast FM, antenna on (3 windows, two stations):** `pilot_db` of at least 20 dB and `rds_db` of at least 6 dB for each station (the 2026-11-09 analysis found the pilot 34-37 dB over adjacent multiplex and decoded RDS from both: `docs/SCYTHE1_FM_GAIN_AND_RDS_RESULTS.md`); SNR and `total_peak_dev_hz` recorded (US limit 75 kHz).
 4. **Clipping:** a window above 0.001% clipping is excluded and reported.
 5. The same code revision processes every window; the output JSON carries window sha256, code sha256 and the declaration digest.
@@ -35,6 +35,7 @@ Failures are reported, not tuned away.
 | format | 2.048 MS/s, interleaved uint8 IQ |
 | tunings | **100.000 MHz** (99.9 MHz at -100 kHz, 100.7 MHz at +700 kHz); **162.450 MHz** (KHB60 162.550 at +100 kHz, 162.425 at -25 kHz, 162.400 at -50 kHz) |
 | gain | the larger of 14.0 and 19.0 dB whose preflight clipping is at most 0.001% (19 dB is what the 2026-11-09 RDS decode used; the FM level is venue-dependent: `docs/521_CANARY_THRESHOLD_PROPOSAL_DRAFT.md`) |
+| antenna | the 538 mm antenna (owner's statement, as in the 2026-12-08 and 2026-12-12 runs); mount and venue recorded at freeze |
 | conditions | antenna on; 50 ohm load fitted (owner action between the two sets; the order is recorded) |
 | repetitions | 3 x 10 s per tuning and condition: 12 windows, about 492 MB raw IQ |
 | outputs | tier-1 features, quality metrics, provenance; **no audio, no transcripts, no raw IQ published** (raw IQ to the HF dataset only if the owner then asks) |
@@ -45,7 +46,10 @@ Two choices differ from the review's draft, for these reasons:
 - **NOAA centre 162.450 MHz, not 162.650.** The XTR's ±255,996 Hz canary pair falls at 162.394 MHz with a 162.650 centre, 6 kHz from the 162.400 MHz channel. At 162.450 the canaries are at 162.194 and 162.706 MHz, clear of every NOAA channel, and the KHB60 channel is 100 kHz from DC.
 - **Whether the canary gate applies to the FM tuning is an owner decision.** The canary (both ±256 kHz lines, minimum excess 11.0 dB) was lost in strong FM at 14 dB in earlier tests (`scythe-521-catalogue-reproducibility`: recovered 2 of 8 at 14 dB), so the gate would refuse a good FM capture. Proposed: record the canary state at every FM visit but do not use it as a pass condition for this feasibility run, and keep clipping at most 0.001% as the guard. This needs the owner's decision before freezing.
 
-Not verified: reception of KHB60 at the declared site (162.425 MHz, WWG24, is the alternate), the nominal NOAA deviation, and the station frequencies listed (to be checked against the FCC and NOAA listings at freeze).
+### Checks on the draft's assumptions (2026-12-14)
+- **KHB60 is on 162.550 MHz: verified from public pages.** A December 2024 Washington military department document ([Tab B-11 NWS Information](https://mil.wa.gov/asset/6778202ad5ec0/Tab%20B-11_NWS%20Information%2012-18-24.pdf)) lists KHB-60 Seattle at 162.550 MHz on Cougar Mountain, and an NWS outage notice ([weather.gov/sew](https://www.weather.gov/sew/capitol_peak_randle_nwr_outage)) names it as an alternate on 162.550 MHz. The same frequency is used by other NWR stations (Neah Bay, Yakima), so a signal on 162.550 MHz need not be KHB60; the transmitter site is not something the IQ can show. The WWG24 (162.425 MHz) alternate was not checked against a current listing.
+- **Nominal NOAA deviation: not verified.** No NWS or FCC page found gives it. A forum post ([RadioReference](https://forums.radioreference.com/threads/mode-for-noaa-weather-broadcasts.439856/)) says 5 kHz deviation, 16K0F3E; that is consistent with Carson's rule (2 x (5 + 3) = 16 kHz) but is a forum claim. **Criterion 2 therefore does not compare against a nominal deviation:** it records the measured value, and the comparison is made only after a source (an FCC emission designator for a named transmitter, or an NWS engineering document) is found.
+- **Reception with the 538 mm antenna: not testable without a capture.** Only a receive at the site can show it, and the dataset has nothing below 400 MHz. Geometry only, not a prediction: 538 mm is about 0.29 of a wavelength at 162.55 MHz and about 0.18 at 100 MHz (the 400-470 MHz runs used it at 0.7 to 0.8). The first step of the declaration is therefore a **preflight reception check**: one short antenna-on capture at each tuning, SNR and clipping read, before any scored window. If the NOAA channel is below 10 dB SNR, 162.425 MHz is tried; if neither works, the NOAA arm is reported as not testable at this site rather than moved. The preflight is a capture and needs the same authorization as the rest.
 
 ## 5. Sequence
 | slice | deliverable |
