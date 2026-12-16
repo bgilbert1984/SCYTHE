@@ -23,6 +23,9 @@ VOLATILE = re.compile(r"(\.log$|\.pyc$|__pycache__|-wal$|-shm$|\.wal$|\.lock$|\.
 TIME_KEYS = re.compile(r"(time|stamp|uptime|elapsed|_age|age_|now|date|latency|duration|seed|nonce|uuid|request_id|rate|per_sec)", re.I)
 UNSAFE = ("POST", "PUT", "PATCH", "DELETE")
 SAFARI_MSG = "public read-only"
+# Socket.IO events as classified in S2 (test_scythe_safari_gate.py keeps the server side of this list honest):
+SOCKET_EXPECTED_GATED = {"create_room", "join_room", "leave_room", "publish_entity", "send_message", "scrub_edges"}
+SOCKET_REVIEWED_OPEN = {"heartbeat", "list_rooms", "subscribe_edges", "unsubscribe_edges"}     # reads, or the caller's own session
 TRACE = bool(os.environ.get("BATTERY_TRACE"))
 
 
@@ -242,10 +245,10 @@ def main():
         side = {}
         for path in get_routes:
             hits = 0
-            for _ in range(3):
+            for method in ("GET", "GET", "GET", "HEAD", "HEAD", "HEAD"):               # HEAD runs the same handler as GET
                 before = snapshot(a.work)
                 try:
-                    rr = guarded(lambda: client.get(path, buffered=False), 8)
+                    rr = guarded(lambda: client.open(path, method=method, buffered=False), 8)
                     if rr.is_streamed:
                         rr.close()
                     else:
@@ -262,7 +265,7 @@ def main():
             before = snapshot(a.work)
             time.sleep(0.4)
             idle_hits += bool(diff(before, snapshot(a.work)))
-        rep["phases"]["get_side_effect_probe"] = {"routes_changing_state_when_requested_alone": side, "idle_windows_with_change_of_10": idle_hits, "requests_per_route": 3}
+        rep["phases"]["get_side_effect_probe"] = {"routes_changing_state_when_requested_alone": side, "idle_windows_with_change_of_10": idle_hits, "requests_per_route": 6, "methods": "3 x GET, 3 x HEAD"}
         side_routes = {p for p, h in side.items() if h >= 2}
         rep["get_routes_with_side_effects"] = sorted(side_routes)
         get_routes = [p for p in get_routes if p not in side_routes]            # excluded from the sweeps so that they cannot mask other changes
@@ -421,8 +424,14 @@ def main():
         if rep["get_routes_with_side_effects"]:
             rep["findings"].append("GET routes that change persisted state: " + ", ".join(rep["get_routes_with_side_effects"]))
         for who, d in ph.get("socketio_events", {}).get("clients", {}).items():
-            if d["no_safari_error"] and d["connections_made"]:
-                rep["findings"].append("socket events not rejected for %s client: %s" % (who, ", ".join(d["no_safari_error"])))
+            if not d["connections_made"]:
+                continue
+            bad_open = sorted(set(d["no_safari_error"]) - SOCKET_REVIEWED_OPEN)
+            bad_gated = sorted(SOCKET_EXPECTED_GATED - set(d["answered_with_safari_error"]))
+            if bad_open:
+                rep["findings"].append("socket events open to %s client and not on the reviewed-open list: %s" % (who, ", ".join(bad_open)))
+            if bad_gated:
+                rep["findings"].append("socket events that should be gated but are not, for %s client: %s" % (who, ", ".join(bad_gated)))
     json.dump(rep, open(a.out, "w"), indent=1, default=str)
     print(json.dumps({"mode": a.mode, "findings": rep["findings"], "attempts": {k: v.get("attempts") for k, v in ph.items() if isinstance(v, dict)},
                       "control_snapshot_detects_write": rep["control_snapshot_detects_write"]}, indent=1))

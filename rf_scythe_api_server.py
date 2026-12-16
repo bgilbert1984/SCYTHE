@@ -3675,6 +3675,22 @@ if FLASK_AVAILABLE:
     # health checks, registration and internal wiring keep working.
     _SAFARI_SAFE_METHODS = frozenset({'GET', 'HEAD', 'OPTIONS'})
 
+    # GET (and HEAD, which runs the same handler) routes that change state or act on the world. A method-based gate cannot see them, so
+    # Safari mode refuses them by URL rule unless the request carries the internal token. Each was read before it was listed:
+    #   generate-test      builds synthetic nodes/hyperedges in the hypergraph store and persists them
+    #   quick-scan         runs an nmap ping sweep and resets the hypergraph store
+    #   satellites/refresh starts a background Celestrak fetch that rewrites the satellite database
+    #   capture-command(s) emit pcap.capture intents for collection tasks
+    # test_scythe_safari_gate.py fails when a GET route with an action-like name is in neither this set nor the reviewed read-only set, and the
+    # Safari battery (scripts/s521_safari) probes every GET route for persisted-state changes.
+    _SAFARI_STATE_CHANGING_GET_RULES = frozenset({
+        '/api/rf-hypergraph/generate-test',
+        '/api/network-hypergraph/quick-scan',
+        '/api/satellites/refresh',
+        '/api/collection/tasks/<task_id>/capture-command',
+        '/api/collection/capture-commands',
+    })
+
     @app.before_request
     def _guard_builtin_static():
         # Flask's built-in /static route serves the same directory.
@@ -3686,12 +3702,20 @@ if FLASK_AVAILABLE:
     def _safari_gate():
         if not app.config.get('SAFARI_MODE'):
             return None
+        internal = app.config.get('INTERNAL_TOKEN', '')
+        has_internal = bool(internal) and request.headers.get('X-Internal-Token') == internal
         if request.method in _SAFARI_SAFE_METHODS:
+            rule = request.url_rule.rule if request.url_rule is not None else ''
+            if rule in _SAFARI_STATE_CHANGING_GET_RULES and not has_internal:
+                return jsonify({
+                    'status': 'error',
+                    'error': 'Forbidden',
+                    'message': 'Safari mode: this is a public read-only instance',
+                }), 403
             return None
         if request.path.startswith('/socket.io'):
             return None
-        internal = app.config.get('INTERNAL_TOKEN', '')
-        if internal and request.headers.get('X-Internal-Token') == internal:
+        if has_internal:
             return None
         return jsonify({
             'status': 'error',
@@ -18382,6 +18406,7 @@ if FLASK_AVAILABLE:
                 logger.warning(f"[EdgeStream] Cleanup error on disconnect: {e}")
 
         @socketio.on('join_room')
+        @_safari_socket_gate
         def ws_join_room(data):
             """Handle room join request via WebSocket"""
             from flask import session as flask_session
@@ -18408,6 +18433,7 @@ if FLASK_AVAILABLE:
                 emit('error', {'message': message})
 
         @socketio.on('leave_room')
+        @_safari_socket_gate
         def ws_leave_room(data):
             """Handle room leave request via WebSocket"""
             from flask import session as flask_session
@@ -18464,7 +18490,9 @@ if FLASK_AVAILABLE:
                 return
 
             data = data or {}
-            rooms = operator_manager.list_rooms(include_private=data.get('include_private', False))
+            # A public (Safari) client never lists private rooms, whatever it asks for.
+            include_private = bool(data.get('include_private', False)) and not app.config.get('SAFARI_MODE')
+            rooms = operator_manager.list_rooms(include_private=include_private)
             emit('rooms_list', {'status': 'ok', 'rooms': rooms})
 
         @socketio.on('publish_entity')
