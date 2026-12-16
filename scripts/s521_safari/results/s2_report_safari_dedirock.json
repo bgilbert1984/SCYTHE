@@ -1,0 +1,139 @@
+{
+ "mode": "safari",
+ "phases": {
+  "noise_floor": {
+   "fs_changed_idle_10s": [],
+   "read_model_routes_changing_without_attack": [],
+   "fs_changed_after_read_model": [],
+   "note": "attack-phase changes are only attributable if idle windows show none"
+  },
+  "get_side_effect_probe": {
+   "from_pass_1": "/home/bgilbert1984/safari_bench2/out/probe_safari.json"
+  },
+  "http_mutation_attempts": {
+   "attempts": 1032,
+   "status_counts": {
+    "403": 1032
+   },
+   "non_403_in_safari": [],
+   "non_403_total": 0,
+   "latency_rejected_mutation": {
+    "n": 1032,
+    "p50_ms": 0.135,
+    "p95_ms": 0.163,
+    "p99_ms": 0.222,
+    "max_ms": 1.154,
+    "total_s": 0.144
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "method_and_path_tricks": {
+   "attempts": 606,
+   "non_403_404_in_safari": [],
+   "non_403_404_total": 0,
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "socketio_events": {
+   "events_registered": 10,
+   "clients": {
+    "anonymous": {
+     "connections_made": 0,
+     "connect_or_emit_errors": 40,
+     "answered_with_safari_error": [],
+     "no_safari_error": [
+      "create_room",
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "publish_entity",
+      "scrub_edges",
+      "send_message",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "observer": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 2,
+     "answered_with_safari_error": [
+      "create_room",
+      "join_room",
+      "leave_room",
+      "publish_entity",
+      "scrub_edges",
+      "send_message"
+     ],
+     "no_safari_error": [
+      "heartbeat",
+      "list_rooms",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "operator": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 2,
+     "answered_with_safari_error": [
+      "create_room",
+      "join_room",
+      "leave_room",
+      "publish_entity",
+      "scrub_edges",
+      "send_message"
+     ],
+     "no_safari_error": [
+      "heartbeat",
+      "list_rooms",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    }
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "get_sweep": {
+   "gets": 168,
+   "latency_get": {
+    "n": 168,
+    "p50_ms": 0.176,
+    "p95_ms": 0.961,
+    "p99_ms": 1.78,
+    "max_ms": 2.075,
+    "total_s": 0.045
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "trusted_paths": {
+   "valid_token_passes_gate": true,
+   "no_token_blocked_in_safari": true,
+   "adsb_tracks_status": 200,
+   "adsb_served_equals_fixture_positioned": true,
+   "observer_session_can_connect": true,
+   "live_update_on_connect": true,
+   "anonymous_socket_connect_allowed": false
+  }
+ },
+ "findings": [],
+ "routes": {
+  "rules": 314,
+  "get_parameterless": 168,
+  "unsafe_rule_methods": 129
+ },
+ "sessions_created": [
+  "observer",
+  "operator"
+ ],
+ "control_snapshot_detects_write": true,
+ "get_routes_with_side_effects": [],
+ "fixtures_unchanged_end": true,
+ "final_fs_changed_vs_base": []
+}
