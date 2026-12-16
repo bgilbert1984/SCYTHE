@@ -20894,6 +20894,14 @@ def _decide_pending(proposal_id, decision, note, principal):
             'result': executed.get('result')}, 200
 
 
+def _orchestrator_headers(args):
+    """Headers for this instance's calls to the orchestrator's registration endpoint: it takes the shared internal token only."""
+    h = {'Content-Type': 'application/json'}
+    if getattr(args, 'internal_token', None):
+        h['X-Internal-Token'] = args.internal_token
+    return h
+
+
 def main():
     # ── InstanceDB health and diagnostics endpoints (MCP tools) ──
     @app.route('/api/instance/db/health', methods=['GET'])
@@ -21146,7 +21154,7 @@ def main():
             req = urllib.request.Request(
                 f'{args.orchestrator_url}/api/scythe/instances/register',
                 data=reg_data,
-                headers={'Content-Type': 'application/json'},
+                headers=_orchestrator_headers(args),
                 method='POST',
             )
             urllib.request.urlopen(req, timeout=3)
@@ -21171,7 +21179,7 @@ def main():
                     req = urllib.request.Request(
                         f'{orch_url}/api/scythe/instances/register',
                         data=data,
-                        headers={'Content-Type': 'application/json'},
+                        headers=_orchestrator_headers(args),
                         method='POST',
                     )
                     urllib.request.urlopen(req, timeout=3)
@@ -21204,7 +21212,7 @@ def main():
                     req = urllib.request.Request(
                         f'{orch_url}/api/scythe/instances/register',
                         data=data,
-                        headers={'Content-Type': 'application/json'},
+                        headers=_orchestrator_headers(args),
                         method='POST',
                     )
                     urllib.request.urlopen(req, timeout=2)

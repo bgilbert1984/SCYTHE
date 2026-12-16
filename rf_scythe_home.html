@@ -828,7 +828,7 @@
             try {
                 const resp = await fetch(ORCH_BASE + '/api/scythe/instances/new', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Session-Token': SCYTHE_AUTH.restoreSession() || '' },
                     body: JSON.stringify({ name: name || undefined })
                 });
                 if (!resp.ok) {

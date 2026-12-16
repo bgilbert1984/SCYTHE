@@ -453,7 +453,7 @@ def _bootstrap_instance_when_ready(base_url: str, name: str, *, instance_id: str
             if instance_id:
                 body['instance_id'] = instance_id
             created = session.post(f'{base_url}/api/scythe/instances/new',
-                                   json=body, timeout=15.0)
+                                   json=body, headers={'X-Internal-Token': _INTERNAL_TOKEN}, timeout=15.0)
             created.raise_for_status()
             payload = created.json()
             log.info('[bootstrap] Created instance %s (%s)', payload.get('instance_id'), name)
@@ -1093,9 +1093,70 @@ def _instance_bind_host():
     return os.environ.get('SCYTHE_INSTANCE_BIND', '').strip() or '127.0.0.1'
 
 
+# ---------------------------------------------------------------------------
+# Who may manage instances
+#
+# Creating, renaming, terminating and registering instances start processes, send signals and decide where /scythe/i/<id>/ forwards to
+# (127.0.0.1:<registered port>). Each used to answer anyone who could reach the hub, and the instance list publishes ids, ports and pids.
+# Now: the internal token (the orchestrator's own children and its gRPC server hold it) or an administrator session. Registration is the
+# children's call and takes the internal token only; a self-registered operator is not an administrator (registration_policy.py).
+# ---------------------------------------------------------------------------
+def _internal_token_ok() -> bool:
+    """True when X-Internal-Token carries the orchestrator's shared secret (constant-time, tolerant of non-ASCII input)."""
+    incoming = request.headers.get('X-Internal-Token', '')
+    return bool(incoming) and hmac.compare_digest(incoming.encode('utf-8', 'replace'), _INTERNAL_TOKEN.encode('utf-8'))
+
+
+def _presented_session_token():
+    """A session token from X-Session-Token or an Authorization bearer header. Never the query string: those end up in logs."""
+    bearer = request.headers.get('Authorization', '')
+    if bearer.lower().startswith('bearer '):
+        bearer = bearer[7:].strip()
+    else:
+        bearer = ''
+    return request.headers.get('X-Session-Token', '').strip() or bearer or None
+
+
+def _caller_role():
+    """Role name of the operator whose session the request presents, or None (no session, invalid session, no operator manager)."""
+    token = _presented_session_token()
+    if not token or operator_manager is None:
+        return None
+    try:
+        session = operator_manager.validate_session(token)
+        operator = operator_manager.get_operator(session.operator_id) if session else None
+        role = getattr(operator, 'role', None)
+        return getattr(role, 'value', role)
+    except Exception as exc:
+        log.warning(f'[auth] session check failed: {exc}')
+        return None
+
+
+def _instance_admin_denied():
+    """None when the caller may manage instances; otherwise the refusal: 401 with no credentials at all, 403 with insufficient ones."""
+    if _internal_token_ok() or _caller_role() == 'admin':
+        return None
+    has_credentials = bool(request.headers.get('X-Internal-Token') or _presented_session_token())
+    return jsonify({'error': 'Forbidden' if has_credentials else 'Unauthorized',
+                    'message': 'instance management needs an administrator session or the internal token'}), (403 if has_credentials else 401)
+
+
+def _legacy_register_allowed() -> bool:
+    """Transitional, off by default: SCYTHE_REGISTER_ALLOW_LOOPBACK_LEGACY=1 lets children started before the token existed keep
+    heartbeating. Only a request that arrives on loopback and carries no proxy header qualifies, so nothing that came through nginx does."""
+    if os.environ.get('SCYTHE_REGISTER_ALLOW_LOOPBACK_LEGACY', '').strip().lower() not in ('1', 'true', 'yes'):
+        return False
+    if request.remote_addr not in ('127.0.0.1', '::1'):
+        return False
+    return not any(h in request.headers for h in ('X-Forwarded-For', 'X-Real-IP', 'Forwarded', 'X-Forwarded-Host', 'X-Forwarded-Proto'))
+
+
 @app.route('/api/scythe/instances/new', methods=['POST'])
 def spawn_instance():
     """Spawn a new isolated SCYTHE server instance."""
+    denied = _instance_admin_denied()
+    if denied:
+        return denied
     body = request.get_json(silent=True) or {}
     name = body.get('name', '').strip()
     safari = bool(body.get('safari'))
@@ -1218,6 +1279,8 @@ def spawn_instance():
 @app.route('/api/scythe/instances/register', methods=['POST'])
 def register_instance():
     """Endpoint for child servers to self-register on startup."""
+    if not (_internal_token_ok() or _legacy_register_allowed()):
+        return jsonify({'error': 'Unauthorized', 'message': 'instance registration needs the internal token'}), 401
     body = request.get_json(silent=True) or {}
     instance_id = body.get('instance_id', '')
     port = body.get('port', 0)
@@ -1306,6 +1369,9 @@ def get_ready_instance():
 @app.route('/api/scythe/instances/<instance_id>', methods=['DELETE'])
 def kill_instance(instance_id):
     """Terminate and remove an instance."""
+    denied = _instance_admin_denied()
+    if denied:
+        return denied
     with _registry_lock:
         inst = _instances.get(instance_id)
         if not inst:
@@ -1349,6 +1415,9 @@ def kill_instance(instance_id):
 @app.route('/api/scythe/instances/<instance_id>/rename', methods=['POST'])
 def rename_instance(instance_id):
     """Rename an instance."""
+    denied = _instance_admin_denied()
+    if denied:
+        return denied
     body = request.get_json(silent=True) or {}
     new_name = body.get('name', '').strip()
     if not new_name:
@@ -1653,8 +1722,7 @@ def graphops_cloud_full_fidelity():
 def _require_internal_token():
     """Return True if the request carries the correct X-Internal-Token header.
     Uses constant-time comparison to prevent timing oracle attacks."""
-    incoming = request.headers.get('X-Internal-Token', '')
-    return hmac.compare_digest(incoming, _INTERNAL_TOKEN)
+    return _internal_token_ok()
 
 
 @app.route('/api/scythe/sessions/register', methods=['POST'])

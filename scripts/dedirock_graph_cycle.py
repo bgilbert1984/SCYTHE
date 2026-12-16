@@ -190,8 +190,16 @@ REMOTE_RESTART = r'''
 import json, os, subprocess, sys, time, urllib.request
 WANT, PORT, NAME = {want!r}, {port}, {name!r}
 home = os.path.expanduser("~"); data_dir = home + "/SCYTHE/instances/" + WANT
+def _headers():
+    # Creating and renaming an instance needs an administrator session (or the orchestrator's internal token). The session token is read from
+    # a mode-600 file on this host so that it never appears on a command line.
+    h = {{"Content-Type": "application/json"}}
+    f = home + "/.scythe_admin_session"
+    if os.path.exists(f):
+        h["X-Session-Token"] = open(f).read().strip()
+    return h
 def call(method, path, body=None):
-    req = urllib.request.Request("{orch}" + path, method=method, data=(json.dumps(body).encode() if body is not None else None), headers={{"Content-Type": "application/json"}})
+    req = urllib.request.Request("{orch}" + path, method=method, data=(json.dumps(body).encode() if body is not None else None), headers=_headers())
     return json.load(urllib.request.urlopen(req, timeout=60))
 assert not os.path.exists(data_dir + "/hypergraph_snapshot.json"), "snapshot in place: refusing to start"
 created = call("POST", "/api/scythe/instances/new", {{"instance_id": WANT, "name": NAME}})

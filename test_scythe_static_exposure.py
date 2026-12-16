@@ -103,7 +103,7 @@ class InstanceBindTests(unittest.TestCase):
                 mock.patch.dict(os.environ, env or {}, clear=False), \
                 mock.patch.dict(orch._instances, {}, clear=False):
             os.environ.pop('SCYTHE_INSTANCE_BIND', None) if env is None else None
-            resp = orch.app.test_client().post('/api/scythe/instances/new', json={})
+            resp = orch.app.test_client().post('/api/scythe/instances/new', json={}, headers={'X-Internal-Token': orch._INTERNAL_TOKEN})
             self.assertEqual(resp.status_code, 201, resp.get_data())
             orch._instances.clear()
         return captured['cmd']
