@@ -122,6 +122,7 @@ jobs:
           cd scripts/s521_retune
           python test_retune.py
           python test_unblind.py
+          python test_recurrence.py
 
       - name: Run platform tests
         run: |
