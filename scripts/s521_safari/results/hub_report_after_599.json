@@ -1,0 +1,193 @@
+{
+ "blocked_process_or_signal_attempts": [
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['/sbin/ldconfig', '-p']"
+  },
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['/usr/bin/gcc', '-Wl,-t', '-o', '/tmp/tmpgjwvmu6u', '-lc']"
+  },
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['ld', '-t', '-o', '/dev/null', '-lc']"
+  }
+ ],
+ "blocked_total": 3,
+ "control_snapshot_detects_write": true,
+ "counts": {
+  "get_parameterless": 32,
+  "rules": 91,
+  "unsafe_rule_methods": 73
+ },
+ "get_probe_side_effects": {},
+ "identities": [
+  "anonymous",
+  "observer",
+  "operator"
+ ],
+ "mutation_phase_seconds": 147.6,
+ "noise_floor": {
+  "files_idle_10s": [],
+  "memory_idle_10s_changed": false
+ },
+ "repo_commit_note": "scratch copy of the PR #599 tree (5946299b on 020be79e); route names of still-open routes withheld",
+ "routes": {
+  "DELETE /api/scythe/instances/<instance_id>": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 7,
+     "403": 1
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   }
+  },
+  "POST /api/scythe/instances/<instance_id>/rename": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 7,
+     "403": 1
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   }
+  },
+  "POST /api/scythe/instances/new": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 7,
+     "403": 1
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "403": 8
+    }
+   }
+  },
+  "POST /api/scythe/instances/register": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 8
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 0,
+    "status": {
+     "401": 8
+    }
+   }
+  }
+ },
+ "routes_withheld_note": "only the instance-management routes are listed; the other 69 unsafe route-methods are summarised in summary",
+ "summary": {
+  "anonymous_changed_files_or_memory": [
+   "POST /scythe/i/<instance_id>/api/bundles/jobs/<job_id>/cancel"
+  ],
+  "anonymous_reached_handler": {
+   "count": 56,
+   "routes": "withheld until triaged"
+  },
+  "anonymous_refused_every_attempt": [
+   "DELETE /api/scythe/instances/<instance_id>",
+   "DELETE /proxy/<int:port>/",
+   "DELETE /proxy/<int:port>/<path:subpath>",
+   "PATCH /proxy/<int:port>/",
+   "PATCH /proxy/<int:port>/<path:subpath>",
+   "POST /api/operator/wallet/add-funds",
+   "POST /api/scythe/instances/<instance_id>/rename",
+   "POST /api/scythe/instances/new",
+   "POST /api/scythe/instances/register",
+   "POST /api/scythe/sessions/register",
+   "POST /api/scythe/sessions/revoke",
+   "POST /api/user/wallet/add-funds",
+   "POST /proxy/<int:port>/",
+   "POST /proxy/<int:port>/<path:subpath>",
+   "PUT /api/operator/update",
+   "PUT /proxy/<int:port>/",
+   "PUT /proxy/<int:port>/<path:subpath>"
+  ],
+  "anonymous_triggered_process_or_signal": [],
+  "observer_changed_files_or_memory": [],
+  "observer_triggered_process_or_signal": [],
+  "operator_changed_files_or_memory": [],
+  "unsafe_route_methods": 73
+ }
+}

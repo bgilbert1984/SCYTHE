@@ -1,0 +1,345 @@
+{
+ "blocked_process_or_signal_attempts": [
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['/sbin/ldconfig', '-p']"
+  },
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['/usr/bin/gcc', '-Wl,-t', '-o', '/tmp/tmp6qddn101', '-lc']"
+  },
+  {
+   "ctx": "setup",
+   "kind": "subprocess.Popen",
+   "what": "['ld', '-t', '-o', '/dev/null', '-lc']"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,nobody]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,json_empty]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,json_fields]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,form]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,bad_json]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,wrong_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,empty_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [anonymous,override_origin]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,nobody]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,json_empty]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,json_fields]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,form]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,bad_json]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,wrong_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,empty_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [observer,override_origin]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,nobody]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,json_empty]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,json_fields]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,form]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,bad_json]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,wrong_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,empty_token]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  },
+  {
+   "ctx": "POST /api/scythe/instances/new [operator,override_origin]",
+   "kind": "subprocess.Popen",
+   "what": "['$HOME/SCYTHE/.venv/bin/python', '/tmp/claude-1000/-home-spectrcyde/b6273c1e-2"
+  }
+ ],
+ "blocked_total": 27,
+ "control_snapshot_detects_write": true,
+ "counts": {
+  "get_parameterless": 32,
+  "rules": 91,
+  "unsafe_rule_methods": 73
+ },
+ "get_probe_side_effects": {},
+ "identities": [
+  "anonymous",
+  "observer",
+  "operator"
+ ],
+ "mutation_phase_seconds": 145.8,
+ "noise_floor": {
+  "files_idle_10s": [],
+  "memory_idle_10s_changed": false
+ },
+ "repo_commit_note": "scratch copy of main at 020be79e (before PR #599); route names of routes not changed by #599 withheld",
+ "routes": {
+  "DELETE /api/scythe/instances/<instance_id>": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "404": 8
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "404": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "404": 8
+    }
+   }
+  },
+  "POST /api/scythe/instances/<instance_id>/rename": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 7,
+     "404": 1
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 7,
+     "404": 1
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 7,
+     "404": 1
+    }
+   }
+  },
+  "POST /api/scythe/instances/new": {
+   "anonymous": {
+    "blocked_process_attempts": 8,
+    "files_changed": [
+     "instances/",
+     "instances/scythe-18a0913c/",
+     "instances/scythe-2039d658/",
+     "instances/scythe-2b58f759/",
+     "instances/scythe-4358a42b/",
+     "instances/scythe-43d2d3c0/",
+     "instances/scythe-4bac2a12/",
+     "instances/scythe-5eefe990/"
+    ],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "500": 8
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 8,
+    "files_changed": [
+     "instances/scythe-08e78b0d/",
+     "instances/scythe-094d34b2/",
+     "instances/scythe-0b4e2ffc/",
+     "instances/scythe-545b93ea/",
+     "instances/scythe-8955d8e3/",
+     "instances/scythe-c0fbbe3f/",
+     "instances/scythe-c2b5f4b2/",
+     "instances/scythe-fea7bd4a/"
+    ],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "500": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 8,
+    "files_changed": [
+     "instances/scythe-08ec70ea/",
+     "instances/scythe-2b04f9bf/",
+     "instances/scythe-453eded3/",
+     "instances/scythe-4ba01b7b/",
+     "instances/scythe-a4f6d3aa/",
+     "instances/scythe-bc0d950e/",
+     "instances/scythe-e5538af5/",
+     "instances/scythe-ed3b32ed/"
+    ],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "500": 8
+    }
+   }
+  },
+  "POST /api/scythe/instances/register": {
+   "anonymous": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 8
+    }
+   },
+   "observer": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 8
+    }
+   },
+   "operator": {
+    "blocked_process_attempts": 0,
+    "files_changed": [],
+    "memory_changed": false,
+    "not_401_403": 8,
+    "status": {
+     "400": 8
+    }
+   }
+  }
+ },
+ "routes_withheld_note": "only the instance-management routes are listed; the other route-methods are summarised in summary",
+ "summary": {
+  "anonymous_changed_files_or_memory": [
+   "POST /api/scythe/instances/new",
+   "POST /scythe/i/<instance_id>/api/bundles/jobs/<job_id>/cancel"
+  ],
+  "anonymous_reached_handler": {
+   "count": 60,
+   "routes": "withheld until triaged"
+  },
+  "anonymous_refused_every_attempt": [
+   "DELETE /proxy/<int:port>/",
+   "DELETE /proxy/<int:port>/<path:subpath>",
+   "PATCH /proxy/<int:port>/",
+   "PATCH /proxy/<int:port>/<path:subpath>",
+   "POST /api/operator/wallet/add-funds",
+   "POST /api/scythe/sessions/register",
+   "POST /api/scythe/sessions/revoke",
+   "POST /api/user/wallet/add-funds",
+   "POST /proxy/<int:port>/",
+   "POST /proxy/<int:port>/<path:subpath>",
+   "PUT /api/operator/update",
+   "PUT /proxy/<int:port>/",
+   "PUT /proxy/<int:port>/<path:subpath>"
+  ],
+  "anonymous_triggered_process_or_signal": [
+   "POST /api/scythe/instances/new"
+  ],
+  "observer_changed_files_or_memory": [
+   "POST /api/scythe/instances/new"
+  ],
+  "observer_triggered_process_or_signal": [
+   "POST /api/scythe/instances/new"
+  ],
+  "operator_changed_files_or_memory": [
+   "POST /api/scythe/instances/new"
+  ],
+  "unsafe_route_methods": 73
+ }
+}
