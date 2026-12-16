@@ -1,0 +1,29 @@
+{
+ "mode": "safari",
+ "phases": {
+  "noise_floor": {
+   "fs_changed_idle_10s": []
+  },
+  "get_side_effect_probe": {
+   "routes_changing_state_when_requested_alone": {
+    "/api/rf-hypergraph/generate-test": 2
+   },
+   "idle_windows_with_change_of_10": 0,
+   "requests_per_route": 3
+  }
+ },
+ "findings": [],
+ "routes": {
+  "rules": 314,
+  "get_parameterless": 168,
+  "unsafe_rule_methods": 129
+ },
+ "sessions_created": [
+  "observer",
+  "operator"
+ ],
+ "control_snapshot_detects_write": true,
+ "get_routes_with_side_effects": [
+  "/api/rf-hypergraph/generate-test"
+ ]
+}
