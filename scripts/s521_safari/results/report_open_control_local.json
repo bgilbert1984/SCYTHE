@@ -1,0 +1,169 @@
+{
+ "mode": "open",
+ "phases": {
+  "noise_floor": {
+   "fs_changed_idle_10s": [],
+   "read_model_routes_changing_without_attack": [],
+   "fs_changed_after_read_model": [],
+   "note": "attack-phase changes are only attributable if idle windows show none"
+  },
+  "get_side_effect_probe": {
+   "from_pass_1": "/tmp/claude-1000/-home-spectrcyde/b6273c1e-2fc4-4230-9ee1-708ecf38df69/scratchpad/safari/out_local_open/probe_open.json"
+  },
+  "http_mutation_attempts": {
+   "attempts": 1032,
+   "status_counts": {
+    "401": 152,
+    "200": 265,
+    "400": 261,
+    "500": 161,
+    "201": 5,
+    "404": 108,
+    "503": 32,
+    "415": 16,
+    "501": 24,
+    "410": 8
+   },
+   "non_403_in_safari": [],
+   "non_403_total": 0,
+   "fs_changed": [
+    "metrics_logs/interactions_20261215.jsonl",
+    "metrics_logs/map_cache.db",
+    "metrics_logs/metrics.db",
+    "metrics_logs/metrics_20261215.jsonl",
+    "metrics_logs/writebus_state.sqlite3"
+   ],
+   "read_model_changed": [
+    "/api/events/export/parquet",
+    "/api/metrics",
+    "/api/recon/alerts",
+    "/api/recon/simulate",
+    "/api/recon/status",
+    "/api/rf-hypergraph/status",
+    "/api/status"
+   ],
+   "fixtures_unchanged": true
+  },
+  "method_and_path_tricks": {
+   "attempts": 606,
+   "non_403_404_in_safari": [],
+   "non_403_404_total": 0,
+   "fs_changed": [
+    "metrics_logs/map_cache.db",
+    "metrics_logs/parquet_blocks/block_all_0_1797402416601_b460fa8e.parquet",
+    "metrics_logs/writebus_state.sqlite3"
+   ],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "socketio_events": {
+   "events_registered": 10,
+   "clients": {
+    "anonymous": {
+     "connections_made": 0,
+     "connect_or_emit_errors": 40,
+     "answered_with_safari_error": [],
+     "no_safari_error": [
+      "create_room",
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "publish_entity",
+      "scrub_edges",
+      "send_message",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "observer": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 8,
+     "answered_with_safari_error": [],
+     "no_safari_error": [
+      "create_room",
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "publish_entity",
+      "scrub_edges",
+      "send_message",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "operator": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 8,
+     "answered_with_safari_error": [],
+     "no_safari_error": [
+      "create_room",
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "publish_entity",
+      "scrub_edges",
+      "send_message",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    }
+   },
+   "fs_changed": [
+    "metrics_logs/parquet_blocks/block_all_0_1797402419060_b370db80.parquet"
+   ],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "get_sweep": {
+   "gets": 167,
+   "fs_changed": [
+    "metrics_logs/parquet_blocks/block_all_0_1797402422018_6e5ee985.parquet",
+    "metrics_logs/parquet_blocks/block_all_0_1797402423027_fb7802e7.parquet"
+   ],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "trusted_paths": {
+   "valid_token_passes_gate": true,
+   "no_token_blocked_in_safari": false,
+   "adsb_tracks_status": 200,
+   "adsb_served_equals_fixture_positioned": true,
+   "observer_session_can_connect": true,
+   "live_update_on_connect": true,
+   "anonymous_socket_connect_allowed": false
+  }
+ },
+ "findings": [],
+ "routes": {
+  "rules": 314,
+  "get_parameterless": 168,
+  "unsafe_rule_methods": 129
+ },
+ "sessions_created": [
+  "observer",
+  "operator"
+ ],
+ "control_snapshot_detects_write": true,
+ "get_routes_with_side_effects": [
+  "/api/rf-hypergraph/generate-test"
+ ],
+ "fixtures_unchanged_end": true,
+ "final_fs_changed_vs_base": [
+  "metrics_logs/interactions_20261215.jsonl",
+  "metrics_logs/map_cache.db",
+  "metrics_logs/metrics.db",
+  "metrics_logs/metrics_20261215.jsonl",
+  "metrics_logs/parquet_blocks/block_all_0_1797402414888_273ddc6b.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402416601_b460fa8e.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402418153_d88e769c.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402419060_b370db80.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402421090_5e785876.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402422018_6e5ee985.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402423027_fb7802e7.parquet",
+  "metrics_logs/parquet_blocks/block_all_0_1797402424052_c11f914b.parquet",
+  "metrics_logs/writebus_state.sqlite3"
+ ]
+}

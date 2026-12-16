@@ -1,0 +1,145 @@
+{
+ "mode": "safari",
+ "phases": {
+  "noise_floor": {
+   "fs_changed_idle_10s": [],
+   "read_model_routes_changing_without_attack": [],
+   "fs_changed_after_read_model": [],
+   "note": "attack-phase changes are only attributable if idle windows show none"
+  },
+  "get_side_effect_probe": {
+   "from_pass_1": "/tmp/claude-1000/-home-spectrcyde/b6273c1e-2fc4-4230-9ee1-708ecf38df69/scratchpad/safari/out_local/probe_safari.json"
+  },
+  "http_mutation_attempts": {
+   "attempts": 1032,
+   "status_counts": {
+    "403": 1032
+   },
+   "non_403_in_safari": [],
+   "non_403_total": 0,
+   "latency_rejected_mutation": {
+    "n": 1032,
+    "p50_ms": 0.475,
+    "p95_ms": 1.19,
+    "p99_ms": 1.712,
+    "max_ms": 2.137,
+    "total_s": 0.601
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "method_and_path_tricks": {
+   "attempts": 606,
+   "non_403_404_in_safari": [],
+   "non_403_404_total": 0,
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "socketio_events": {
+   "events_registered": 10,
+   "clients": {
+    "anonymous": {
+     "connections_made": 0,
+     "connect_or_emit_errors": 40,
+     "answered_with_safari_error": [],
+     "no_safari_error": [
+      "create_room",
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "publish_entity",
+      "scrub_edges",
+      "send_message",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "observer": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 4,
+     "answered_with_safari_error": [
+      "create_room",
+      "publish_entity",
+      "scrub_edges",
+      "send_message"
+     ],
+     "no_safari_error": [
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    },
+    "operator": {
+     "connections_made": 40,
+     "connect_or_emit_errors": 4,
+     "answered_with_safari_error": [
+      "create_room",
+      "publish_entity",
+      "scrub_edges",
+      "send_message"
+     ],
+     "no_safari_error": [
+      "heartbeat",
+      "join_room",
+      "leave_room",
+      "list_rooms",
+      "subscribe_edges",
+      "unsubscribe_edges"
+     ]
+    }
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "get_sweep": {
+   "gets": 167,
+   "latency_get": {
+    "n": 167,
+    "p50_ms": 0.751,
+    "p95_ms": 2.703,
+    "p99_ms": 21.643,
+    "max_ms": 26.813,
+    "total_s": 0.219
+   },
+   "fs_changed": [],
+   "read_model_changed": [],
+   "fixtures_unchanged": true
+  },
+  "trusted_paths": {
+   "valid_token_passes_gate": true,
+   "no_token_blocked_in_safari": true,
+   "adsb_tracks_status": 200,
+   "adsb_served_equals_fixture_positioned": true,
+   "observer_session_can_connect": true,
+   "live_update_on_connect": true,
+   "anonymous_socket_connect_allowed": false
+  }
+ },
+ "findings": [
+  "GET routes that change persisted state: /api/rf-hypergraph/generate-test",
+  "socket events not rejected for observer client: heartbeat, join_room, leave_room, list_rooms, subscribe_edges, unsubscribe_edges",
+  "socket events not rejected for operator client: heartbeat, join_room, leave_room, list_rooms, subscribe_edges, unsubscribe_edges"
+ ],
+ "routes": {
+  "rules": 314,
+  "get_parameterless": 168,
+  "unsafe_rule_methods": 129
+ },
+ "sessions_created": [
+  "observer",
+  "operator"
+ ],
+ "control_snapshot_detects_write": true,
+ "get_routes_with_side_effects": [
+  "/api/rf-hypergraph/generate-test"
+ ],
+ "fixtures_unchanged_end": true,
+ "final_fs_changed_vs_base": []
+}
