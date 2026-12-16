@@ -1,0 +1,97 @@
+{
+ "exploratory": true,
+ "per_site_class_tally": {
+  "alderwood18606": {
+   "RECEIVER_SIDE_KNOWN": 1,
+   "SINGLE_RUN": 111,
+   "INSUFFICIENT": 1,
+   "RECURRENT_MULTI_SITE": 1
+  },
+  "alderwood19401": {
+   "RECURRENT_MULTI_SITE": 9,
+   "SINGLE_RUN": 12,
+   "RECEIVER_SIDE_KNOWN": 1
+  },
+  "edmonds456": {
+   "RECEIVER_SIDE_KNOWN": 68,
+   "SINGLE_RUN": 542,
+   "INSUFFICIENT": 138,
+   "RECURRENT_SAME_SITE": 161,
+   "RECURRENT_MULTI_SITE": 113
+  },
+  "edmonds8431": {
+   "SINGLE_RUN": 1116,
+   "RECURRENT_SAME_SITE": 1405,
+   "RECEIVER_SIDE_KNOWN": 71,
+   "INSUFFICIENT": 258,
+   "RECURRENT_MULTI_SITE": 169
+  },
+  "harbourpointe": {
+   "SINGLE_RUN": 685,
+   "INSUFFICIENT": 79,
+   "RECURRENT_MULTI_SITE": 5,
+   "RECEIVER_SIDE_KNOWN": 2
+  },
+  "hwy99": {
+   "RECURRENT_SAME_SITE": 215,
+   "INSUFFICIENT": 2058,
+   "SINGLE_RUN": 3391,
+   "RECEIVER_SIDE_KNOWN": 88,
+   "RECURRENT_MULTI_SITE": 248
+  },
+  "lynn4323": {
+   "SINGLE_RUN": 125,
+   "INSUFFICIENT": 32,
+   "RECURRENT_MULTI_SITE": 24,
+   "RECEIVER_SIDE_KNOWN": 14
+  },
+  "lynnwood840": {
+   "RECEIVER_SIDE_KNOWN": 20,
+   "SINGLE_RUN": 579,
+   "INSUFFICIENT": 76,
+   "RECURRENT_MULTI_SITE": 59
+  },
+  "muk11817": {
+   "RECEIVER_SIDE_KNOWN": 10,
+   "SINGLE_RUN": 39,
+   "INSUFFICIENT": 13,
+   "RECURRENT_MULTI_SITE": 6
+  },
+  "muk12426": {
+   "SINGLE_RUN": 1836,
+   "INSUFFICIENT": 93,
+   "RECURRENT_MULTI_SITE": 2,
+   "RECEIVER_SIDE_KNOWN": 2
+  },
+  "muk12502": {
+   "SINGLE_RUN": 1105,
+   "RECEIVER_SIDE_KNOWN": 25,
+   "INSUFFICIENT": 103,
+   "RECURRENT_MULTI_SITE": 64
+  },
+  "muk304": {
+   "RECEIVER_SIDE_KNOWN": 25,
+   "SINGLE_RUN": 175,
+   "RECURRENT_MULTI_SITE": 67,
+   "INSUFFICIENT": 78
+  }
+ },
+ "multi_site_lines": 767,
+ "multi_site_within_1kHz_of_128kHz_multiple": 452,
+ "chance_fraction": 0.0156,
+ "same_site_recurrence_rate_all_runs": 0.1998,
+ "same_site_pairs_all_runs": [
+  6352,
+  31790
+ ],
+ "same_site_recurrence_rate_other_day_only": 0.1424,
+ "same_site_pairs_other_day_only": [
+  3504,
+  24609
+ ],
+ "non_receiver_lines_by_other_day_same_site_status": {
+  "too_few_other_day_same_site_runs": 9281,
+  "recurs_on_other_day": 521,
+  "no_other_day_recurrence": 5391
+ }
+}
