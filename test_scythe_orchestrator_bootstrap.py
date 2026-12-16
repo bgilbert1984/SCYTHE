@@ -36,8 +36,9 @@ class _Session:
             raise requests.ConnectionError('listener not ready')
         return _Response({'count': next(self.counts)})
 
-    def post(self, url, json, timeout):
+    def post(self, url, json, timeout, headers=None):
         self.posts.append((url, json))
+        self.post_headers = headers
         return _Response({'instance_id': 'scythe-bootstrap'}, status=201)
 
 
@@ -103,7 +104,7 @@ class SpawnWithPinnedIdTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _spawn(self, body):
-        return self.client.post('/api/scythe/instances/new', json=body)
+        return self.client.post('/api/scythe/instances/new', json=body, headers={'X-Internal-Token': orch._INTERNAL_TOKEN})
 
     def test_a_pinned_id_reuses_its_data_directory_and_leaves_it_alone(self):
         d = self.root / 'instances' / 'scythe-4744f01e'
