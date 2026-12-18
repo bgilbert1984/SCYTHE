@@ -129,6 +129,7 @@ jobs:
           cd scripts/s521_prereg
           python test_prereg.py
           python test_exp1_analysis.py
+          python test_exp1_extract.py
           python partition.py --check
 
       - name: Run platform tests
