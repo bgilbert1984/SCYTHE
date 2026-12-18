@@ -1,0 +1,651 @@
+{
+ "confirmation_reason": "within-day antenna-length contrast: edmonds, hwy99",
+ "counts": {
+  "confirmation": {
+   "canary_set/antenna_on": 8,
+   "canary_set/load_fitted_50ohm": 9,
+   "observation_run/antenna_on": 13
+  },
+  "development": {
+   "canary_set/antenna_on": 7,
+   "canary_set/load_fitted_50ohm": 11,
+   "observation_run/antenna_on": 9
+  },
+  "validation": {
+   "canary_set/antenna_on": 2,
+   "canary_set/load_fitted_50ohm": 3,
+   "observation_run/antenna_on": 3
+  }
+ },
+ "groups": {
+  "confirmation": [
+   "edmonds",
+   "hwy99"
+  ],
+  "development": [
+   "alderwood18606",
+   "alderwood19401",
+   "lynn18900",
+   "lynn19200",
+   "lynnwood840",
+   "muk11817",
+   "muk12426",
+   "muk12502",
+   "phinney",
+   "sea6thave"
+  ],
+  "validation": [
+   "harbourpointe",
+   "lynn",
+   "lynn4323",
+   "muk304"
+  ]
+ },
+ "merge": {
+  "edmonds456": "edmonds",
+  "edmonds8431": "edmonds"
+ },
+ "post_mirror_runs": {
+  "run_20261212_hewitt538mm": {
+   "note": "docs/521_ANTENNA_ON_HEWITT538MM_20261212_EVIDENCE.md; a new site (group 'hewitt'), assigned by rule 3 if it joins the corpus"
+  },
+  "run_20261214_hwy99_538mm": {
+   "note": "docs/521_ANTENNA_ON_HWY99_538MM_20261214_EVIDENCE.md; group 'hwy99', so confirmation, but a different day from the Dec 2 pair"
+  }
+ },
+ "rules": "1. A site group is a site_key, except the merges in MERGE (two addresses in the same town measured on the same day share an environment).\n2. CONFIRMATION = the groups that hold a within-day antenna-length contrast: some day with two or more antenna-on runs of different stated lengths.\n   (Decision by the owner, 2026-12-18: the length-contrast blocks go to confirmation, all of them.)\n3. Every other group is assigned by SHA-256(SALT + group): ordered by that hash, the first ceil(2/3) go to DEVELOPMENT, the rest to VALIDATION.\n4. A set with no site key goes to DEVELOPMENT (there is no site to leak).\nStated antenna lengths are operator statements, not verified. They come from the run name, or from STATED_LENGTH_MM where the name has none.",
+ "salt": "521-PARTITION-V1",
+ "sets": [
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "edmonds",
+   "kind": "canary_set",
+   "set_id": "edmonds456_load_20261205",
+   "site_key": "edmonds456",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "edmonds",
+   "kind": "canary_set",
+   "set_id": "edmonds8431_load_20261205",
+   "site_key": "edmonds8431",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": null,
+   "kind": "canary_set",
+   "set_id": "feasibility_20261114",
+   "site_key": null,
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_antennaon_20261119_b",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_antennaon_20261119_eve",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_antoff_20261115",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_load_20261118",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_load_20261119",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_load_20261127",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_load_20261202",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_repeat2_20261116",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_repeat4_20261117",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_repeat5_20261117",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "hwy99_repeat_20261115",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "intermediate_20261115",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "load_gains_20261115",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "load_strong_20261115",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn18900",
+   "kind": "canary_set",
+   "set_id": "lynn18900_load_20261129",
+   "site_key": "lynn18900",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn18900",
+   "kind": "canary_set",
+   "set_id": "lynn18900_load_20261129b",
+   "site_key": "lynn18900",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn18900",
+   "kind": "canary_set",
+   "set_id": "lynn18900_load_20261129c",
+   "site_key": "lynn18900",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn19200",
+   "kind": "canary_set",
+   "set_id": "lynn19200_load_20261128",
+   "site_key": "lynn19200",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "alderwood19401",
+   "kind": "canary_set",
+   "set_id": "lynn19401_load_20261201",
+   "site_key": "alderwood19401",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynnwood840",
+   "kind": "canary_set",
+   "set_id": "lynnwood840_load_20261208",
+   "site_key": "lynnwood840",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "lynn",
+   "kind": "canary_set",
+   "set_id": "lynnwood_20261116",
+   "site_key": "lynn",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "lynn",
+   "kind": "canary_set",
+   "set_id": "lynnwood_antennaon_20261118",
+   "site_key": "lynn",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn",
+   "kind": "canary_set",
+   "set_id": "lynnwood_antoff_20261116",
+   "site_key": "lynn",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "lynn",
+   "kind": "canary_set",
+   "set_id": "lynnwood_load_20261118",
+   "site_key": "lynn",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk11817",
+   "kind": "canary_set",
+   "set_id": "muk11817_load_20261202",
+   "site_key": "muk11817",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12426",
+   "kind": "canary_set",
+   "set_id": "muk12426_antennaon2_20261118",
+   "site_key": "muk12426",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12426",
+   "kind": "canary_set",
+   "set_id": "muk12426_antennaon_20261118",
+   "site_key": "muk12426",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk12426",
+   "kind": "canary_set",
+   "set_id": "muk12426_load_20261118",
+   "site_key": "muk12426",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "muk12502_load_20261128",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk304",
+   "kind": "canary_set",
+   "set_id": "muk304_load_20261129",
+   "site_key": "muk304",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "mukilteo2_20261117",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "mukilteo_20261116",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "mukilteo_antoff_20261117",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "load_fitted_50ohm",
+   "group": "muk12502",
+   "kind": "canary_set",
+   "set_id": "mukilteo_antoff_20261118",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "phinney",
+   "kind": "canary_set",
+   "set_id": "phinney_20261115",
+   "site_key": "phinney",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12502",
+   "kind": "observation_run",
+   "set_id": "run_20261117_mukilteo",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12502",
+   "kind": "observation_run",
+   "set_id": "run_20261118_mukilteo",
+   "site_key": "muk12502",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk12426",
+   "kind": "observation_run",
+   "set_id": "run_20261118_mukilteo_12426",
+   "site_key": "muk12426",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261119_hwy99",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "harbourpointe",
+   "kind": "observation_run",
+   "set_id": "run_20261122_harbourpointe_r2",
+   "site_key": "harbourpointe",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261124_hwy99_ofinnigans",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261126_hwy99",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "sea6thave",
+   "kind": "observation_run",
+   "set_id": "run_20261126_sea6thave_r2",
+   "site_key": "sea6thave",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261127_hwy99",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "lynn19200",
+   "kind": "observation_run",
+   "set_id": "run_20261128_lynn19200",
+   "site_key": "lynn19200",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "lynn4323",
+   "kind": "observation_run",
+   "set_id": "run_20261128_lynn4323",
+   "site_key": "lynn4323",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk304",
+   "kind": "observation_run",
+   "set_id": "run_20261129_muk304",
+   "site_key": "muk304",
+   "stage": "validation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "alderwood18606",
+   "kind": "observation_run",
+   "set_id": "run_20261130_alderwood18606",
+   "site_key": "alderwood18606",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "alderwood19401",
+   "kind": "observation_run",
+   "set_id": "run_20261201_alderwood19401",
+   "site_key": "alderwood19401",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261202_hwy99",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": 538
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "observation_run",
+   "set_id": "run_20261202_hwy99_173mm",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": 173
+  },
+  {
+   "condition": "antenna_on",
+   "group": "muk11817",
+   "kind": "observation_run",
+   "set_id": "run_20261202_muk11817",
+   "site_key": "muk11817",
+   "stage": "development",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_admiral173mm",
+   "site_key": "edmonds456",
+   "stage": "confirmation",
+   "stated_length_mm": 173
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_admiral327mm",
+   "site_key": "edmonds456",
+   "stage": "confirmation",
+   "stated_length_mm": 327
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_admiral327mm_mount2",
+   "site_key": "edmonds456",
+   "stage": "confirmation",
+   "stated_length_mm": 327
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_admiral538mm",
+   "site_key": "edmonds456",
+   "stage": "confirmation",
+   "stated_length_mm": 538
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_edmonds8431_173mm",
+   "site_key": "edmonds8431",
+   "stage": "confirmation",
+   "stated_length_mm": 173
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_edmonds8431_345mm",
+   "site_key": "edmonds8431",
+   "stage": "confirmation",
+   "stated_length_mm": 345
+  },
+  {
+   "condition": "antenna_on",
+   "group": "edmonds",
+   "kind": "observation_run",
+   "set_id": "run_20261205_edmonds8431_538mm",
+   "site_key": "edmonds8431",
+   "stage": "confirmation",
+   "stated_length_mm": 538
+  },
+  {
+   "condition": "antenna_on",
+   "group": "lynnwood840",
+   "kind": "observation_run",
+   "set_id": "run_20261208_lynnwood840_538mm",
+   "site_key": "lynnwood840",
+   "stage": "development",
+   "stated_length_mm": 538
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "saturation_20261114",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  },
+  {
+   "condition": "antenna_on",
+   "group": "hwy99",
+   "kind": "canary_set",
+   "set_id": "strong_20261114",
+   "site_key": "hwy99",
+   "stage": "confirmation",
+   "stated_length_mm": null
+  }
+ ],
+ "sets_input_sha256_note": "sets_input.json is sets.json of the dataset mirror (revision 5c396625) with the free-text purpose field removed",
+ "sets_json_sha256": "5107357734bc7fd533e1435741092d5615932a574418f977076ca3a280e7dc68",
+ "stated_length_mm_exceptions": {
+  "run_20261202_hwy99": 538
+ },
+ "version": "partition_v1"
+}
