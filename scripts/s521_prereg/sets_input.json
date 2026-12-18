@@ -1,0 +1,522 @@
+[
+ {
+  "set_id": "edmonds456_load_20261205",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "edmonds456",
+  "capture_start_utc": "2026-12-06T00:36:09Z",
+  "n_captures": 23
+ },
+ {
+  "set_id": "edmonds8431_load_20261205",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "edmonds8431",
+  "capture_start_utc": "2026-12-05T20:28:22Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "feasibility_20261114",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": null,
+  "capture_start_utc": "2026-11-14T21:32:52Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_antennaon_20261119_b",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-19T08:03:44Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_antennaon_20261119_eve",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-20T03:45:36Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_antoff_20261115",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-16T05:13:01Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_load_20261118",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-19T07:53:28Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_load_20261119",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-20T02:36:33Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_load_20261127",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-28T04:11:58Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_load_20261202",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-12-03T05:08:28Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "hwy99_repeat2_20261116",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-16T06:03:54Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_repeat4_20261117",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-18T04:26:08Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_repeat5_20261117",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-18T06:36:27Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "hwy99_repeat_20261115",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-16T04:43:09Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "intermediate_20261115",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-15T16:13:49Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "load_gains_20261115",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-16T05:39:17Z",
+  "n_captures": 64
+ },
+ {
+  "set_id": "load_strong_20261115",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-16T05:37:52Z",
+  "n_captures": 36
+ },
+ {
+  "set_id": "lynn18900_load_20261129",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn18900",
+  "capture_start_utc": "2026-11-29T17:05:13Z",
+  "n_captures": 48
+ },
+ {
+  "set_id": "lynn18900_load_20261129b",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn18900",
+  "capture_start_utc": "2026-11-29T17:48:17Z",
+  "n_captures": 40
+ },
+ {
+  "set_id": "lynn18900_load_20261129c",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn18900",
+  "capture_start_utc": "2026-11-29T19:31:45Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "lynn19200_load_20261128",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn19200",
+  "capture_start_utc": "2026-11-28T22:06:23Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "lynn19401_load_20261201",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "alderwood19401",
+  "capture_start_utc": "2026-12-02T02:41:34Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "lynnwood840_load_20261208",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynnwood840",
+  "capture_start_utc": "2026-12-09T01:18:05Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "lynnwood_20261116",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "lynn",
+  "capture_start_utc": "2026-11-17T01:39:07Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "lynnwood_antennaon_20261118",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "lynn",
+  "capture_start_utc": "2026-11-19T02:19:01Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "lynnwood_antoff_20261116",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn",
+  "capture_start_utc": "2026-11-17T02:26:21Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "lynnwood_load_20261118",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "lynn",
+  "capture_start_utc": "2026-11-19T01:57:28Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "muk11817_load_20261202",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk11817",
+  "capture_start_utc": "2026-12-03T01:37:07Z",
+  "n_captures": 88
+ },
+ {
+  "set_id": "muk12426_antennaon2_20261118",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "muk12426",
+  "capture_start_utc": "2026-11-18T20:21:18Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "muk12426_antennaon_20261118",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "muk12426",
+  "capture_start_utc": "2026-11-18T19:28:25Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "muk12426_load_20261118",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk12426",
+  "capture_start_utc": "2026-11-18T17:50:18Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "muk12502_load_20261128",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-28T16:27:07Z",
+  "n_captures": 44
+ },
+ {
+  "set_id": "muk304_load_20261129",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk304",
+  "capture_start_utc": "2026-11-30T00:01:06Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "mukilteo2_20261117",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-17T14:15:53Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "mukilteo_20261116",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-16T14:38:08Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "mukilteo_antoff_20261117",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-18T02:07:24Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "mukilteo_antoff_20261118",
+  "kind": "canary_set",
+  "condition": "load_fitted_50ohm",
+  "site_key": "muk12502",
+  "capture_start_utc": "2026-11-18T15:04:31Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "phinney_20261115",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "phinney",
+  "capture_start_utc": "2026-11-16T00:03:21Z",
+  "n_captures": 32
+ },
+ {
+  "set_id": "run_20261117_mukilteo",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "muk12502",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261118_mukilteo",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "muk12502",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261118_mukilteo_12426",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "muk12426",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261119_hwy99",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261122_harbourpointe_r2",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "harbourpointe",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261124_hwy99_ofinnigans",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261126_hwy99",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261126_sea6thave_r2",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "sea6thave",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261127_hwy99",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261128_lynn19200",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "lynn19200",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261128_lynn4323",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "lynn4323",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261129_muk304",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "muk304",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261130_alderwood18606",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "alderwood18606",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261201_alderwood19401",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "alderwood19401",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261202_hwy99",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261202_hwy99_173mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261202_muk11817",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "muk11817",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_admiral173mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds456",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_admiral327mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds456",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_admiral327mm_mount2",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds456",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_admiral538mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds456",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_edmonds8431_173mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds8431",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_edmonds8431_345mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds8431",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261205_edmonds8431_538mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "edmonds8431",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "run_20261208_lynnwood840_538mm",
+  "kind": "observation_run",
+  "condition": "antenna_on",
+  "site_key": "lynnwood840",
+  "capture_start_utc": null,
+  "n_captures": 192
+ },
+ {
+  "set_id": "saturation_20261114",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-14T23:56:08Z",
+  "n_captures": 36
+ },
+ {
+  "set_id": "strong_20261114",
+  "kind": "canary_set",
+  "condition": "antenna_on",
+  "site_key": "hwy99",
+  "capture_start_utc": "2026-11-14T23:27:29Z",
+  "n_captures": 32
+ }
+]

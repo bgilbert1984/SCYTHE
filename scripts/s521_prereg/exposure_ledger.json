@@ -1,0 +1,295 @@
+{
+ "completeness": "Built on 2026-12-18 from the analyses recorded in docs/ and scripts/ of this repository. An analysis not recorded there is not in the ledger: absence from it is not proof that data are unseen. Where a record does not say exactly which sets an analysis read, the entry says ALL_RUNS or ALL_LOAD_FITTED, which errs towards 'seen'.",
+ "entries": [
+  {
+   "analysis": "line persistence pass on the 192-visit runs (25 runs)",
+   "analysis_code": [
+    "scripts/s521_persistence/persistence_pass.py"
+   ],
+   "analysis_docs": [
+    "docs/521_PERSISTENCE_25RUNS_LYNNWOOD840_EVIDENCE.md",
+    "docs/521_PERSISTENCE_SETTLED_EVIDENCE.md"
+   ],
+   "id": "E01",
+   "quantity_examined": "per-run persistent lines, classes, comparison with load-fitted controls",
+   "question_families": [
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS"
+   ]
+  },
+  {
+   "analysis": "whole-window vs settled-part comparison; minimum slices",
+   "analysis_code": [
+    "scripts/s521_persistence/compare_whole_settled.py",
+    "scripts/s521_persistence/compare_min_slices.py"
+   ],
+   "analysis_docs": [
+    "docs/521_PERSISTENCE_WHOLE_VS_SETTLED_24RUNS_EVIDENCE.md",
+    "docs/521_PERSISTENCE_15RUNS_SETTLED_EVIDENCE.md"
+   ],
+   "id": "E02",
+   "quantity_examined": "effect of using the settled part on line detection (24 of 25 runs; recorded here as all, conservatively)",
+   "question_families": [
+    "settle_transient",
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS"
+   ]
+  },
+  {
+   "analysis": "line dynamics (modulation tags) on 17 runs",
+   "analysis_code": [
+    "scripts/s521_persistence/line_dynamics.py"
+   ],
+   "analysis_docs": [
+    "docs/521_LINE_DYNAMICS_17RUNS_EVIDENCE.md"
+   ],
+   "id": "E03",
+   "quantity_examined": "carrier-like / keyed / drift tags per persistent line (17 runs; recorded as all, conservatively)",
+   "question_families": [
+    "line_dynamics",
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS"
+   ]
+  },
+  {
+   "analysis": "hopping scan and chance model on 24 runs",
+   "analysis_code": [
+    "scripts/s521_persistence/hop_null.py"
+   ],
+   "analysis_docs": [
+    "docs/521_HOPPING_SCAN_24RUNS_AND_NULL_MODEL_EVIDENCE.md"
+   ],
+   "id": "E04",
+   "quantity_examined": "chains of lines across tunings vs a chance model",
+   "question_families": [
+    "hopping",
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS"
+   ]
+  },
+  {
+   "analysis": "cross-venue excess spectrum with matched controls (17 runs)",
+   "analysis_code": [
+    "scripts/s521_persistence/excess_spectrum.py",
+    "scripts/s521_persistence/venue_controls.py",
+    "scripts/s521_persistence/venue_day.py"
+   ],
+   "analysis_docs": [
+    "docs/521_EXCESS_SPECTRUM_AND_MATCHED_CONTROLS_EVIDENCE.md",
+    "docs/521_PERSISTENCE_17RUNS_AND_CROSS_VENUE_EXCESS_EVIDENCE.md"
+   ],
+   "id": "E05",
+   "quantity_examined": "broadband excess over the load floor per run and venue (17 runs; recorded as all, conservatively)",
+   "question_families": [
+    "antenna_length_response_broadband",
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS"
+   ]
+  },
+  {
+   "analysis": "Highway 99 length pair: 538 mm vs 173 mm, same day",
+   "analysis_code": [
+    "scripts/s521_persistence/excess_spectrum.py"
+   ],
+   "analysis_docs": [
+    "docs/521_EXCESS_SPECTRUM_HWY99_LENGTH_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_HWY99_20261202_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_HWY99_173MM_20261202_EVIDENCE.md"
+   ],
+   "id": "E06",
+   "quantity_examined": "median excess +5.0 dB (538 mm) vs +6.5 dB (173 mm), paired difference +1.8 dB, narrow-line counts per visit; shape flat, no quarter-wave response",
+   "question_families": [
+    "antenna_length_response_broadband"
+   ],
+   "sets_read": [
+    "run_20261202_hwy99",
+    "run_20261202_hwy99_173mm",
+    "hwy99_load_20261202"
+   ]
+  },
+  {
+   "analysis": "Edmonds 8431: 173/345/538 mm and load baseline",
+   "analysis_code": [
+    "scripts/s521_persistence/excess_spectrum.py"
+   ],
+   "analysis_docs": [
+    "docs/521_ANTENNA_ON_EDMONDS8431_173MM_20261205_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_EDMONDS8431_345MM_AND_BASELINE_20261205_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_EDMONDS8431_538MM_20261205_EVIDENCE.md"
+   ],
+   "id": "E07",
+   "quantity_examined": "excess spectrum per length against the load baseline; 173 mm read the most power here",
+   "question_families": [
+    "antenna_length_response_broadband"
+   ],
+   "sets_read": [
+    "run_20261205_edmonds8431_173mm",
+    "run_20261205_edmonds8431_345mm",
+    "run_20261205_edmonds8431_538mm",
+    "edmonds8431_load_20261205"
+   ]
+  },
+  {
+   "analysis": "Admiral Way (Edmonds 456): 327 mm (two mounts), 173 mm, 538 mm",
+   "analysis_code": [
+    "scripts/s521_persistence/excess_spectrum.py"
+   ],
+   "analysis_docs": [
+    "docs/521_ANTENNA_ON_ADMIRAL327MM_20261205_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_ADMIRAL538MM_20261205_EVIDENCE.md",
+    "docs/521_ANTENNA_ON_ADMIRAL_MOUNT2_AND_173MM_20261205_EVIDENCE.md",
+    "docs/521_LOAD_BASELINE_ADMIRAL_PARTIAL_20261205_EVIDENCE.md"
+   ],
+   "id": "E08",
+   "quantity_examined": "sample std and canary excess per run; 173 mm read slightly less than 327 mm here (opposite of Edmonds 8431)",
+   "question_families": [
+    "antenna_length_response_broadband"
+   ],
+   "sets_read": [
+    "run_20261205_admiral173mm",
+    "run_20261205_admiral327mm",
+    "run_20261205_admiral327mm_mount2",
+    "run_20261205_admiral538mm",
+    "edmonds456_load_20261205"
+   ]
+  },
+  {
+   "analysis": "which lines each antenna length sees (edmonds_lines)",
+   "analysis_code": [
+    "scripts/s521_persistence/edmonds_lines.py",
+    "scripts/s521_persistence/edmonds_lines_20261205_rev079427d7.json",
+    "scripts/s521_persistence/edmonds_lines_admiral_runs_20261208_rev5b88a673.json"
+   ],
+   "analysis_docs": [],
+   "id": "E09",
+   "quantity_examined": "per line: the lengths at which it is a qualified persistent RF-fixed line, and its mean SNR over the floor at each; lines seen at every length vs some",
+   "question_families": [
+    "antenna_length_response_lines"
+   ],
+   "sets_read": [
+    "run_20261205_edmonds8431_173mm",
+    "run_20261205_edmonds8431_345mm",
+    "run_20261205_edmonds8431_538mm",
+    "run_20261205_admiral173mm",
+    "run_20261205_admiral327mm",
+    "run_20261205_admiral327mm_mount2",
+    "run_20261205_admiral538mm"
+   ]
+  },
+  {
+   "analysis": "RFI-01 1A: retune invariance on 15 antenna-on canary sets; calibration on 8 load-fitted sets",
+   "analysis_code": [
+    "scripts/s521_retune/retune.py",
+    "scripts/s521_retune/unblind.py",
+    "scripts/s521_retune/calibrate.py"
+   ],
+   "analysis_docs": [
+    "docs/521_RFI01_UNBLINDING_EVIDENCE.md",
+    "docs/521_RFI01_RETUNE_PREREGISTRATION.md"
+   ],
+   "id": "E10",
+   "quantity_examined": "fixed-RF / baseband-fixed / receiver-side feature classes per tuning; classifier calibration on the load-fitted captures",
+   "question_families": [
+    "retune_invariance",
+    "receiver_comb_structure"
+   ],
+   "sets_read": [
+    "feasibility_20261114",
+    "hwy99_antennaon_20261119_b",
+    "hwy99_antennaon_20261119_eve",
+    "hwy99_repeat_20261115",
+    "hwy99_repeat2_20261116",
+    "hwy99_repeat4_20261117",
+    "hwy99_repeat5_20261117",
+    "lynnwood_20261116",
+    "lynnwood_antennaon_20261118",
+    "muk12426_antennaon_20261118",
+    "muk12426_antennaon2_20261118",
+    "mukilteo_20261116",
+    "mukilteo2_20261117",
+    "phinney_20261115",
+    "strong_20261114",
+    "hwy99_antoff_20261115",
+    "hwy99_load_20261118",
+    "hwy99_load_20261119",
+    "lynnwood_antoff_20261116",
+    "lynnwood_load_20261118",
+    "muk12426_load_20261118",
+    "mukilteo_antoff_20261117",
+    "mukilteo_antoff_20261118"
+   ]
+  },
+  {
+   "analysis": "RFI-01 1B: recurrence of fixed-RF lines across the 25 runs",
+   "analysis_code": [
+    "scripts/s521_retune/recurrence.py",
+    "scripts/s521_retune/extract_runs.py"
+   ],
+   "analysis_docs": [
+    "docs/521_RFI01B_RECURRENCE_EVIDENCE.md",
+    "docs/521_RFI01B_RECURRENCE_PREREGISTRATION.md"
+   ],
+   "id": "E11",
+   "quantity_examined": "same-site and other-site recurrence of 15,520 run lines; 128 kHz comb coincidence of multi-site lines (post-hoc)",
+   "question_families": [
+    "line_recurrence",
+    "receiver_comb_structure",
+    "line_persistence"
+   ],
+   "sets_read": [
+    "ALL_RUNS",
+    "hwy99_antoff_20261115",
+    "hwy99_load_20261118",
+    "hwy99_load_20261119",
+    "lynnwood_antoff_20261116",
+    "lynnwood_load_20261118",
+    "muk12426_load_20261118",
+    "mukilteo_antoff_20261117",
+    "mukilteo_antoff_20261118"
+   ]
+  },
+  {
+   "analysis": "load-fitted receiver comb and clock structure studies",
+   "analysis_code": [],
+   "analysis_docs": [
+    "docs/521_LOAD_FITTED_COMB_9P6_14P4_EVIDENCE.md",
+    "docs/521_LOAD_FITTED_LYNN18900_CLOCK_COMB_EVIDENCE.md",
+    "docs/521_LOAD_FITTED_LYNN18900_3P2_WHOLE_MHZ_EVIDENCE.md",
+    "docs/521_LOAD_FITTED_MUK12502_403MHZ_EVIDENCE.md"
+   ],
+   "id": "E12",
+   "quantity_examined": "comb spacings, clock harmonics, 403.2 MHz terminated test (recorded as all load-fitted sets, conservatively)",
+   "question_families": [
+    "receiver_comb_structure"
+   ],
+   "sets_read": [
+    "ALL_LOAD_FITTED"
+   ]
+  }
+ ],
+ "post_mirror_runs_read": [
+  {
+   "doc": "docs/521_ANTENNA_ON_HEWITT538MM_20261212_EVIDENCE.md",
+   "run": "run_20261212_hewitt538mm"
+  },
+  {
+   "doc": "docs/521_ANTENNA_ON_HWY99_538MM_20261214_EVIDENCE.md",
+   "run": "run_20261214_hwy99_538mm"
+  }
+ ],
+ "version": "exposure_ledger_v1",
+ "wildcards": {
+  "ALL_LOAD_FITTED": "every canary set with condition load_fitted_50ohm",
+  "ALL_RUNS": "every observation_run set in the partition"
+ }
+}

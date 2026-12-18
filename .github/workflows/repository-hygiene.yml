@@ -124,6 +124,12 @@ jobs:
           python test_unblind.py
           python test_recurrence.py
 
+      - name: Run s521 pre-registration tests
+        run: |
+          cd scripts/s521_prereg
+          python test_prereg.py
+          python partition.py --check
+
       - name: Run platform tests
         run: |
           python tools/ci_run_explicit_tests.py \
