@@ -17,7 +17,12 @@ Local callers are unchanged: a script, the gRPC server or curl on localhost, tal
 `assets/js/shared_auth.js` attaches the stored session to same-origin fetches of `/api/graphops/`, `/api/bundles/`, `/api/tak-ml/` (and the `/scythe/i/<id>/` forms), so the existing pages keep working for a signed-in visitor. It never overrides a header the page set and never sends the token to another origin. **A visitor with no session now gets 401 from these routes**, including the read-only ones the public demo used (directive preview/execute, solver lineage). Which of those should be public is a decision for the public/Safari design, not this change.
 
 ## Not changed
-- A self-registered account (open registration gives `operator`) still passes these checks, so it can still declare an antenna, propose a tune, ingest events and start bundle jobs. That needs a role decision.
+- A self-registered account (open registration gives `operator`) still passes the other checks, so it can still propose a tune (proposal only, audited), start bundle jobs and use the read-only analysis routes. Antenna declaration and RF-observation and Eve ingest are administrator-only: see below.
 - The hub still forwards with the internal token for any caller that passes the check.
 - The instance side has its own loopback-style exemptions (for requests the hub proxies with `/scythe/i/<id>/`); not touched here.
 - nginx is unchanged.
+
+## Evidence writes need an administrator
+`POST /api/graphops/rf-antenna/declare`, `/api/graphops/rf-observations` and `/api/graphops/eve/events` decide what the system says is attached (the declaration hash keys the signal chain of every RF product), what sensors reported, and what the graph contains. They now accept: a direct local client (the gRPC server's Eve forwarder posts from loopback), the internal token, or an `admin` session (`Authorization: Bearer` or `X-Session-Token`, never the query string). 401 for no, unknown or wrong credentials; 403 for a known session that is not an administrator.
+
+Side effect to know about: the "operator synthetic RF" form in `regional-rf-demo.html` posts to `rf-observations`, so it now needs an administrator session. Narrowing the gate to `observation_origin = EXTERNAL_SENSOR` would keep that form for operators; this change does not.

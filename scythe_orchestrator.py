@@ -1163,6 +1163,23 @@ def _is_direct_local_request() -> bool:
     return name in _LOCAL_HOST_NAMES
 
 
+def _evidence_write_denied():
+    """None when the caller may change what the system records about itself; otherwise the refusal (401 no credentials, 403 not enough).
+
+    Allowed: a client on this machine talking to the hub directly (the gRPC server's Eve forwarder, scripts), the internal token, or an
+    administrator session. A signed-in `operator` is not enough: open registration hands that role to anyone on the internet, and these
+    writes decide what is attached (the signal-chain hash of every RF product), what sensors reported, and what the graph contains.
+    """
+    if _is_direct_local_request() or _internal_token_ok():
+        return None
+    role = _caller_role()
+    if role == 'admin':
+        return None
+    # 403 only for a session we recognise and that is not enough; no session, an unknown one or a wrong token is 401
+    return jsonify({'error': 'Forbidden' if role else 'Authentication required',
+                    'message': 'this write needs an administrator session or the internal token'}), (403 if role else 401)
+
+
 def _legacy_register_allowed() -> bool:
     """Transitional, off by default: SCYTHE_REGISTER_ALLOW_LOOPBACK_LEGACY=1 lets children started before the token existed keep
     heartbeating. Only a request that arrives on loopback and carries no proxy header qualifies, so nothing that came through nginx does."""
@@ -3332,8 +3349,9 @@ def _sync_rf_observations_to_child(port):
 @app.route('/api/graphops/rf-observations', methods=['POST'])
 def orchestrator_graphops_rf_observation_ingest():
     """Accept a validated spectral summary; raw IQ is structurally rejected."""
-    if not _graphops_directive_authorized():
-        return jsonify({'error': 'Authentication required'}), 401
+    denied = _evidence_write_denied()
+    if denied:
+        return denied
     try:
         from graphops_rf_ingest import ingest_measured_rf, validate_measured_rf_frame
         from rf_bridge import get_rf_observation_store
@@ -3412,8 +3430,9 @@ def orchestrator_graphops_rf_antenna():
 @app.route('/api/graphops/rf-antenna/declare', methods=['POST'])
 def orchestrator_graphops_rf_antenna_declare():
     """Record what the operator says is attached. Nothing here is measured."""
-    if not _graphops_directive_authorized():
-        return jsonify({'error': 'Authentication required'}), 401
+    denied = _evidence_write_denied()
+    if denied:
+        return denied
     from graphops_rf_antenna import (AntennaDeclarationRefused, declaration_persistence,
                                      get_antenna_store)
     try:
@@ -3570,8 +3589,9 @@ def orchestrator_graphops_rf_sparse_supports():
 @app.route('/api/graphops/eve/events', methods=['POST'])
 def orchestrator_graphops_eve_events():
     """Forward bounded normalized Eve summaries to the active graph instance."""
-    if not _graphops_directive_authorized():
-        return jsonify({'error': 'Authentication required'}), 401
+    denied = _evidence_write_denied()
+    if denied:
+        return denied
     if request.content_length is not None and request.content_length > 2_000_000:
         return jsonify({'status': 'rejected', 'error': 'Eve batch exceeds 2 MB',
                         'rawPacketsAccepted': False}), 413
