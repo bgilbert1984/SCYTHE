@@ -1,0 +1,10 @@
+{
+ "version": "family_registry_v1",
+ "rule": "A spec's question_family must be registered here, and its exposure_domains must include the domain of that family. Earlier reads count against a spec if they touched the same family OR any family of an exposure domain the spec lists. An unregistered family is refused: it does not imply 'unseen'. Registering a family is a reviewed change to this file.",
+ "domains": {
+  "antenna_length_response": ["antenna_length_response_broadband", "antenna_length_response_lines"],
+  "line_persistence": ["line_persistence", "line_dynamics", "hopping", "line_recurrence"],
+  "receiver_artifact": ["load_baseline", "receiver_comb_structure", "receiver_model"],
+  "retune_and_settling": ["retune_invariance", "settle_transient"]
+ }
+}

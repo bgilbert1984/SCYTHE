@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC = pr.load_json(os.path.join(HERE, "exp1_antenna_length.spec.json"))
 PART = pr.load_partition()
 LEDGER = pr.load_ledger()
+REG = pr.load_registry()
 
 
 class Digest(unittest.TestCase):
@@ -34,9 +35,31 @@ class Validate(unittest.TestCase):
         with self.assertRaisesRegex(pr.PreregError, "CONFIRMATORY_BLIND refused"):
             pr.validate_spec(dict(SPEC, claim_class="CONFIRMATORY_BLIND"))
 
-    def test_a_blind_claim_is_allowed_where_nothing_was_read_for_the_family(self):
-        spec = dict(SPEC, question_family="some_new_family", claim_class="CONFIRMATORY_BLIND")
-        pr.validate_spec(spec)
+    def test_a_blind_claim_is_allowed_only_where_nothing_was_read_in_the_family_or_domain(self):
+        empty = {"entries": []}
+        pr.validate_spec(dict(SPEC, claim_class="CONFIRMATORY_BLIND"), ledger=empty)
+
+    def test_an_unregistered_family_is_refused_not_treated_as_unseen(self):
+        with self.assertRaisesRegex(pr.PreregError, "not registered"):
+            pr.validate_spec(dict(SPEC, question_family="some_new_family", claim_class="CONFIRMATORY_BLIND"))
+
+    def test_exposure_domains_must_be_registered_and_include_the_familys_domain(self):
+        with self.assertRaisesRegex(pr.PreregError, "exposure_domains"):
+            pr.validate_spec(dict(SPEC, exposure_domains=["line_persistence"]))
+        with self.assertRaisesRegex(pr.PreregError, "exposure_domains"):
+            pr.validate_spec(dict(SPEC, exposure_domains=["antenna_length_response", "nonsense"]))
+
+    def test_a_domain_parent_overlap_blocks_a_blind_claim_even_without_an_exact_family_match(self):
+        # an earlier read of the sibling family (broadband) only
+        ledger = {"entries": [{"question_families": ["antenna_length_response_broadband"], "sets_read": ["run_20261202_hwy99_173mm"]}]}
+        spec = copy.deepcopy(SPEC)
+        spec["population"]["included_sets"] = ["run_20261202_hwy99_173mm"]
+        spec["claim_class"] = "CONFIRMATORY_BLIND"
+        with self.assertRaisesRegex(pr.PreregError, "CONFIRMATORY_BLIND refused"):
+            pr.validate_spec(spec, ledger=ledger)
+        # without the domain listed in a spec of another domain the sibling read does not count (family registered elsewhere)
+        other = dict(spec, question_family="receiver_model", exposure_domains=["receiver_artifact"])
+        pr.validate_spec(other, ledger=ledger)
 
     def test_nonblind_with_exposed_data_must_list_what_was_seen(self):
         spec = {k: v for k, v in SPEC.items() if k != "prior_observations"}
@@ -179,11 +202,31 @@ class Ledger(unittest.TestCase):
         for r in LEDGER["post_mirror_runs_read"]:
             self.assertTrue(os.path.exists(os.path.join(root, r["doc"])), r)
 
+    def test_every_family_in_the_ledger_is_registered(self):
+        for e in LEDGER["entries"]:
+            for f in e["question_families"]:
+                self.assertIsNotNone(pr.domain_of(REG, f), (e["id"], f))
+
     def test_the_length_contrast_blocks_are_recorded_as_read_for_the_questions_already_asked(self):
-        self.assertIn("run_20261205_edmonds8431_173mm", pr.exposed_sets(LEDGER, "antenna_length_response_lines"))
-        self.assertIn("run_20261202_hwy99_173mm", pr.exposed_sets(LEDGER, "antenna_length_response_broadband"))
-        # the Highway 99 pair has had no line-level length analysis
-        self.assertNotIn("run_20261202_hwy99_173mm", pr.exposed_sets(LEDGER, "antenna_length_response_lines"))
+        doms = ["antenna_length_response"]
+        self.assertIn("run_20261205_edmonds8431_173mm", pr.exposed_sets(LEDGER, REG, "antenna_length_response_lines", doms))
+        # Highway 99 had no line-level length analysis: exposed by the broadband family, not by the exact lines family
+        self.assertNotIn("run_20261202_hwy99_173mm", pr.exposed_sets(LEDGER, REG, "antenna_length_response_lines", []))
+        self.assertIn("run_20261202_hwy99_173mm", pr.exposed_sets(LEDGER, REG, "antenna_length_response_lines", doms))
+
+
+class Spec(unittest.TestCase):
+    def test_experiment_1_carries_its_declared_meanings(self):
+        t = SPEC["thresholds"]
+        self.assertEqual(t["minimum_effect"], 1.0)
+        self.assertEqual(t["sensitivity_table_not_decisive"], [0.5, 1.0, 2.0])
+        self.assertIn("not an estimate of measurement uncertainty", t["minimum_effect_meaning"])
+        self.assertIn("does not assert ten independent sources", t["minimum_lines_meaning"])
+        self.assertIn("100000", SPEC["primary_metric"]["test"])
+        self.assertIn("(b + 1) / (B + 1)", SPEC["primary_metric"]["test"])
+        self.assertNotIn("exact", SPEC["primary_metric"]["test"])
+        self.assertIn("neither C nor R", SPEC["candidate_selection_rule"]["unclassified"])
+        self.assertEqual(SPEC["exposure_domains"], ["antenna_length_response"])
 
 
 if __name__ == "__main__":

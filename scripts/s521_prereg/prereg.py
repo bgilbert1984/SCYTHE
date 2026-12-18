@@ -8,6 +8,7 @@ analyses already read. Hard rule, enforced in `validate_spec`:
 
     No hypothesis discovered in these windows may be confirmed using the same windows.
 
+Partition stage is not claim class: a set in the confirmation partition can still support only PRESPECIFIED_NONBLIND or EXPLORATORY analysis, because exposure is tracked separately by family and domain (family_registry.json).
 A spec can therefore only claim CONFIRMATORY_BLIND on data nothing in the ledger has examined for that question family; otherwise it must say
 PRESPECIFIED_NONBLIND (the plan was fixed before this analysis, but the data were not unseen) or EXPLORATORY.
 
@@ -30,7 +31,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 
 CLAIM_CLASSES = ("CONFIRMATORY_BLIND", "PRESPECIFIED_NONBLIND", "EXPLORATORY")
 STAGES = ("development", "validation", "confirmation")
-REQUIRED = ("experiment_id", "question_family", "stage", "claim_class", "hypothesis", "null", "population", "preprocessing", "receiver_model_version",
+REQUIRED = ("experiment_id", "question_family", "exposure_domains", "stage", "claim_class", "hypothesis", "null", "population", "preprocessing", "receiver_model_version",
             "candidate_selection_rule", "primary_metric", "thresholds", "multiple_comparison_treatment", "limitations", "stopping_rule")
 REQUIRED_POPULATION = ("included_sets", "excluded", "unit_of_analysis")
 REQUIRED_THRESHOLDS = ("alpha", "minimum_effect")
@@ -65,16 +66,28 @@ def load_partition(path=None):
     return load_json(path or os.path.join(HERE, "partition_v1.json"))
 
 
+def load_registry(path=None):
+    return load_json(path or os.path.join(HERE, "family_registry.json"))
+
+
+def domain_of(registry, family):
+    for d, fams in registry["domains"].items():
+        if family in fams:
+            return d
+    return None
+
+
 def load_ledger(path=None):
     return load_json(path or os.path.join(HERE, "exposure_ledger.json"))
 
 
-def exposed_sets(ledger, family):
-    """Sets (or the wildcard 'ALL_RUNS' / 'ALL_LOAD_FITTED') that an earlier analysis in this question family already read."""
+def exposed_sets(ledger, registry, family, domains=()):
+    """Sets (or the wildcards 'ALL_RUNS' / 'ALL_LOAD_FITTED') that an earlier analysis read for this family or for any family of the given domains."""
     out = set()
     for e in ledger["entries"]:
-        if family in e["question_families"]:
-            out.update(e["sets_read"])
+        for f in e["question_families"]:
+            if f == family or domain_of(registry, f) in set(domains):
+                out.update(e["sets_read"])
     return out
 
 
@@ -88,9 +101,9 @@ def _is_exposed(set_id, kind, condition, exposed):
     return False
 
 
-def validate_spec(spec, partition=None, ledger=None):
+def validate_spec(spec, partition=None, ledger=None, registry=None):
     """Raises PreregError listing every problem; returns the sets of the spec that earlier analyses already read."""
-    partition, ledger = partition or load_partition(), ledger or load_ledger()
+    partition, ledger, registry = partition or load_partition(), ledger or load_ledger(), registry or load_registry()
     errors = []
     for k in REQUIRED:
         if k not in spec or spec[k] in (None, "", [], {}):
@@ -108,6 +121,13 @@ def validate_spec(spec, partition=None, ledger=None):
         errors.append("stage must be one of %s" % (STAGES,))
     if errors:
         raise PreregError("; ".join(errors))
+    fam_domain = domain_of(registry, spec["question_family"])
+    if fam_domain is None:
+        raise PreregError("question_family '%s' is not registered in family_registry.json; register it (a reviewed change) before use" % spec["question_family"])
+    doms = spec["exposure_domains"]
+    bad = [d for d in doms if d not in registry["domains"]]
+    if bad or fam_domain not in doms:
+        raise PreregError("exposure_domains must be registered and include '%s' (the domain of the family); got %s" % (fam_domain, doms))
     info = {s["set_id"]: s for s in partition["sets"]}
     stage_of = {s["set_id"]: s["stage"] for s in partition["sets"]}
     inc = pop["included_sets"]
@@ -119,11 +139,11 @@ def validate_spec(spec, partition=None, ledger=None):
         errors.append("sets outside stage '%s': %s" % (spec["stage"], wrong))
     if not partition.get("sets_json_sha256"):
         errors.append("partition has no input hash")
-    seen = exposed_sets(ledger, spec["question_family"])
+    seen = exposed_sets(ledger, registry, spec["question_family"], doms)
     exposed = sorted(s for s in inc if s in info and _is_exposed(s, info[s]["kind"], info[s]["condition"], seen))
     if exposed and spec["claim_class"] == "CONFIRMATORY_BLIND":
-        errors.append("CONFIRMATORY_BLIND refused: %d included set(s) were already read for question family '%s' (%s%s). Use "
-                      "PRESPECIFIED_NONBLIND, or use data nothing has examined." % (len(exposed), spec["question_family"], ", ".join(exposed[:4]),
+        errors.append("CONFIRMATORY_BLIND refused: %d included set(s) were already read for question family '%s' or its exposure domain(s) %s (%s%s). Use "
+                      "PRESPECIFIED_NONBLIND, or use data nothing has examined." % (len(exposed), spec["question_family"], doms, ", ".join(exposed[:4]),
                                                                                   ", ..." if len(exposed) > 4 else ""))
     if spec["claim_class"] == "PRESPECIFIED_NONBLIND" and exposed and not spec.get("prior_observations"):
         errors.append("PRESPECIFIED_NONBLIND with exposed data must list prior_observations (what was already seen)")
@@ -140,6 +160,7 @@ def seal(spec, confirm_sha, partition=None, ledger=None, now=None):
     return {"spec": spec, "spec_sha256": d, "exposed_included_sets": exposed,
             "partition_sha256": file_sha256(os.path.join(HERE, "partition_v1.json")),
             "exposure_ledger_sha256": file_sha256(os.path.join(HERE, "exposure_ledger.json")),
+            "family_registry_sha256": file_sha256(os.path.join(HERE, "family_registry.json")),
             "frozen_utc": now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
@@ -157,6 +178,8 @@ def verify(record, root=REPO):
         raise PreregError("partition changed since sealing")
     if record["exposure_ledger_sha256"] != file_sha256(os.path.join(HERE, "exposure_ledger.json")):
         raise PreregError("exposure ledger changed since sealing")
+    if record["family_registry_sha256"] != file_sha256(os.path.join(HERE, "family_registry.json")):
+        raise PreregError("family registry changed since sealing")
     cb = record.get("code_binding")
     if cb:
         for p, h in cb["files"].items():

@@ -3,11 +3,15 @@
   "class_C": "qualified RF-fixed persistent lines of a run that are NOT within 50 Hz of a line in the block's matched load-fitted baseline and NOT within 1 kHz of a multiple of 128 kHz",
   "class_R": "qualified RF-fixed persistent lines of a run that ARE within 50 Hz of a line in the block's matched load-fitted baseline",
   "levels": "the level of each line is measured at its frequency in EVERY run of the block, whether or not it qualifies there; a level at or below the detection threshold is recorded as censored at the threshold",
-  "line_identity_across_lengths": "lines of different runs of a block are the same line if within 50 Hz (the 1A/1B tolerance)"
+  "line_identity_across_lengths": "lines of different runs of a block are the same line if within 50 Hz (the 1A/1B tolerance)",
+  "unclassified": "A line that is within 1 kHz of a multiple of 128 kHz but does not match the load baseline is neither C nor R: it is unclassified and excluded from this experiment. C and R are not exhaustive; lines matching the baseline within 50 Hz are R even if on the comb."
  },
  "claim_class": "PRESPECIFIED_NONBLIND",
  "decision_rule": "SUPPORTED if the Holm-adjusted test passes and D_block >= minimum_effect in at least one block of EACH independent environment (Edmonds, Highway 99); NOT SUPPORTED if every block with enough lines fails; otherwise INCONCLUSIVE. Reported either way, with D_block, its permutation interval and the line counts per block.",
  "experiment_id": "521-EXP1-ANTENNA-LENGTH-RESPONSE-V1",
+ "exposure_domains": [
+  "antenna_length_response"
+ ],
  "hypothesis": "H1: lines that are candidate external signals (class C) change between antenna lengths, within one site and one day, by more than lines that are receiver-side (class R) do, after the block-wide broadband level change is removed.",
  "limitations": [
   "Length is confounded with time: the runs of a block were taken in sequence about 10 to 60 minutes apart, in one order. A class C line that moves may have moved because its source changed, not because the antenna did. Class R lines are receiver-side and do not share that time variation, so a difference D_block > 0 is consistent with antenna dependence OR with source variability. A new capture in an ABA or randomized order is needed to separate them.",
@@ -16,7 +20,7 @@
   "The data were examined for length effects before (prior_observations): this is a pre-specified analysis, not a blind confirmation, and cannot be reported as one.",
   "Classes describe whether a line responds to the antenna; none names a source."
  ],
- "multiple_comparison_treatment": "Holm over the three blocks at alpha 0.05",
+ "multiple_comparison_treatment": "Holm over the three blocks at alpha 0.05, applied to the Monte Carlo p-values; the secondary items are not tested",
  "null": "H0 (antenna invariance): the between-length spread of class C lines has the same distribution as that of class R lines; knowing a line is not receiver-side tells nothing about how much it moves when the antenna length changes.",
  "population": {
   "blocks": {
@@ -51,7 +55,7 @@
   "excluded": [
    {
     "what": "run_20261205_admiral327mm as a length point",
-    "why": "first mount was poor (rack); used only as the same-length repeat control against mount2 (PROPOSED)"
+    "why": "first mount was poor (rack); mount geometry is itself an RF variable; kept as the same-length repeat and mount-sensitivity control, not discarded"
    },
    {
     "what": "all other hwy99 runs and canary sets",
@@ -90,11 +94,12 @@
   "line_rule": "persistence_pass.lines_of(..., require_rf_fixed=True)",
   "settled_part": "scripts/s521_persistence/line_dynamics.settle_onset as used by persistence_pass.py"
  },
+ "primary_contrast_note": "Primary Admiral Way contrast: 173 / 327 (mount2) / 538.",
  "primary_metric": {
   "S": "S_line = max over the block's lengths of m minus min over the block's lengths of m",
   "m": "mean SNR over the floor (dB) of the line in a run, minus that run's median broadband excess over the load floor (so a flat floor shift between lengths does not count as line movement)",
   "statistic": "D_block = median(S over class C) minus median(S over class R)",
-  "test": "one-sided exact permutation of the class labels across the block's lines (the line is the exchangeable unit under H0), 100000 draws, seed fixed in the analysis code"
+  "test": "one-sided Monte Carlo permutation of the class labels across the block's lines (the line is the exchangeable unit under H0): B = 100000 random relabelings, fixed seed in the analysis code, p = (b + 1) / (B + 1) where b counts relabelings with D >= the observed D_block"
  },
  "prior_observations": [
   "E06 Highway 99, 2026-12-02: broadband excess +5.0 dB (538 mm) vs +6.5 dB (173 mm); paired difference +1.8 dB; flat shape, no quarter-wave response; run order 538 then 173, one baseline between.",
@@ -105,8 +110,8 @@
  "question_family": "antenna_length_response_lines",
  "receiver_model_version": "NONE: only the frozen 1A/1B receiver-side definitions and the matched load-fitted baselines are used; no output of the later receiver model enters this experiment",
  "secondary_reported_not_decisive": [
-  "median S of class C between the two 327 mm mounts (same nominal length) as a measure of how much lines move without a length change",
-  "D_block with the Admiral 327 mm rack run in place of mount2",
+  "Prespecified secondary: the 327 mm rack run versus the 327 mm mount2 run (median S of class C: movement without a length change)",
+  "Prespecified secondary: D_block with the rack run substituted for mount2 in the 173 / 327 / 538 contrast",
   "the sign of the broadband change per block"
  ],
  "stage": "confirmation",
@@ -115,7 +120,15 @@
  "thresholds": {
   "alpha": 0.05,
   "minimum_effect": 1.0,
-  "minimum_effect_units": "dB in D_block (PROPOSED)",
-  "minimum_lines": "at least 10 lines in each of class C and class R in a block, else the block is INCONCLUSIVE (PROPOSED)"
+  "minimum_effect_meaning": "MPIE: 1.0 dB is the predeclared minimum effect worth carrying forward to a new controlled capture; it is not an estimate of measurement uncertainty or evidence that antenna length caused the difference.",
+  "minimum_effect_units": "dB in D_block",
+  "minimum_lines": 10,
+  "minimum_lines_meaning": "feasibility floor: at least 10 lines in each of class C and class R makes the block statistic computable and stable; it does not assert ten independent sources (harmonics, intermodulation products and common emitters can correlate lines). Fewer lines in either class: block INCONCLUSIVE.",
+  "sensitivity_note": "D_block and the SUPPORTED/NOT SUPPORTED call are reported at 0.5, 1.0 and 2.0 dB; only 1.0 dB controls the decision.",
+  "sensitivity_table_not_decisive": [
+   0.5,
+   1.0,
+   2.0
+  ]
  }
 }
