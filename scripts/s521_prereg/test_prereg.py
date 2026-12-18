@@ -229,5 +229,15 @@ class Spec(unittest.TestCase):
         self.assertEqual(SPEC["exposure_domains"], ["antenna_length_response"])
 
 
+class SealedRecords(unittest.TestCase):
+    def test_every_committed_sealed_record_still_verifies(self):
+        d = os.path.join(HERE, "records")
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".sealed.json"):
+                rec = pr.load_json(os.path.join(d, f))
+                self.assertTrue(pr.verify(rec), f)
+                self.assertEqual(rec["spec_sha256"], pr.spec_digest(rec["spec"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

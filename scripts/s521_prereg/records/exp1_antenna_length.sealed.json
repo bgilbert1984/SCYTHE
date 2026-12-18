@@ -1,0 +1,155 @@
+{
+ "exposed_included_sets": [
+  "edmonds456_load_20261205",
+  "edmonds8431_load_20261205",
+  "hwy99_load_20261202",
+  "run_20261202_hwy99",
+  "run_20261202_hwy99_173mm",
+  "run_20261205_admiral173mm",
+  "run_20261205_admiral327mm",
+  "run_20261205_admiral327mm_mount2",
+  "run_20261205_admiral538mm",
+  "run_20261205_edmonds8431_173mm",
+  "run_20261205_edmonds8431_345mm",
+  "run_20261205_edmonds8431_538mm"
+ ],
+ "exposure_ledger_sha256": "a891b8c8bec606c659fd3e48ca80c2b85b11291a5fe655c56b2efd0879c21457",
+ "family_registry_sha256": "104af207ff6798e08bd36110f60f98ef5ac1344cbcdaedd61678aa1342acdcfe",
+ "frozen_utc": "2026-12-18T20:11:04Z",
+ "partition_sha256": "4153263e28198e2eff74b1d04a4aa46af549cfceb7b0939ca2ea452d024eb581",
+ "spec": {
+  "candidate_selection_rule": {
+   "class_C": "qualified RF-fixed persistent lines of a run that are NOT within 50 Hz of a line in the block's matched load-fitted baseline and NOT within 1 kHz of a multiple of 128 kHz",
+   "class_R": "qualified RF-fixed persistent lines of a run that ARE within 50 Hz of a line in the block's matched load-fitted baseline",
+   "levels": "the level of each line is measured at its frequency in EVERY run of the block, whether or not it qualifies there; a level at or below the detection threshold is recorded as censored at the threshold",
+   "line_identity_across_lengths": "lines of different runs of a block are the same line if within 50 Hz (the 1A/1B tolerance)",
+   "unclassified": "A line that is within 1 kHz of a multiple of 128 kHz but does not match the load baseline is neither C nor R: it is unclassified and excluded from this experiment. C and R are not exhaustive; lines matching the baseline within 50 Hz are R even if on the comb."
+  },
+  "claim_class": "PRESPECIFIED_NONBLIND",
+  "decision_rule": "SUPPORTED if the Holm-adjusted test passes and D_block >= minimum_effect in at least one block of EACH independent environment (Edmonds, Highway 99); NOT SUPPORTED if every block with enough lines fails; otherwise INCONCLUSIVE. Reported either way, with D_block, its permutation interval and the line counts per block.",
+  "experiment_id": "521-EXP1-ANTENNA-LENGTH-RESPONSE-V1",
+  "exposure_domains": [
+   "antenna_length_response"
+  ],
+  "hypothesis": "H1: lines that are candidate external signals (class C) change between antenna lengths, within one site and one day, by more than lines that are receiver-side (class R) do, after the block-wide broadband level change is removed.",
+  "limitations": [
+   "Length is confounded with time: the runs of a block were taken in sequence about 10 to 60 minutes apart, in one order. A class C line that moves may have moved because its source changed, not because the antenna did. Class R lines are receiver-side and do not share that time variation, so a difference D_block > 0 is consistent with antenna dependence OR with source variability. A new capture in an ABA or randomized order is needed to separate them.",
+   "Antenna lengths are the operator's statements, not verified; mounting and placement differ between runs (the Admiral Way rack versus plate mount shows how much).",
+   "Two independent environments only.",
+   "The data were examined for length effects before (prior_observations): this is a pre-specified analysis, not a blind confirmation, and cannot be reported as one.",
+   "Classes describe whether a line responds to the antenna; none names a source."
+  ],
+  "multiple_comparison_treatment": "Holm over the three blocks at alpha 0.05, applied to the Monte Carlo p-values; the secondary items are not tested",
+  "null": "H0 (antenna invariance): the between-length spread of class C lines has the same distribution as that of class R lines; knowing a line is not receiver-side tells nothing about how much it moves when the antenna length changes.",
+  "population": {
+   "blocks": {
+    "B1_edmonds8431_20261205": {
+     "load_baseline": "edmonds8431_load_20261205",
+     "runs": [
+      "run_20261205_edmonds8431_173mm",
+      "run_20261205_edmonds8431_345mm",
+      "run_20261205_edmonds8431_538mm"
+     ]
+    },
+    "B2_edmonds456_20261205": {
+     "load_baseline": "edmonds456_load_20261205",
+     "runs": [
+      "run_20261205_admiral173mm",
+      "run_20261205_admiral327mm_mount2",
+      "run_20261205_admiral538mm"
+     ],
+     "same_length_repeat_control": [
+      "run_20261205_admiral327mm",
+      "run_20261205_admiral327mm_mount2"
+     ]
+    },
+    "B3_hwy99_20261202": {
+     "load_baseline": "hwy99_load_20261202",
+     "runs": [
+      "run_20261202_hwy99",
+      "run_20261202_hwy99_173mm"
+     ]
+    }
+   },
+   "excluded": [
+    {
+     "what": "run_20261205_admiral327mm as a length point",
+     "why": "first mount was poor (rack); mount geometry is itself an RF variable; kept as the same-length repeat and mount-sensitivity control, not discarded"
+    },
+    {
+     "what": "all other hwy99 runs and canary sets",
+     "why": "different days: no within-day length contrast; day and site changes would be confounded with length"
+    },
+    {
+     "what": "runs after the mirror revision (hewitt 2026-12-12, hwy99 538 mm 2026-12-14)",
+     "why": "outside the 25-run corpus; different days"
+    },
+    {
+     "what": "visits that fail the canary gate or clip, and the unsettled part of every window",
+     "why": "the frozen settled-part and gate rules of the persistence pass"
+    }
+   ],
+   "included_sets": [
+    "run_20261205_edmonds8431_173mm",
+    "run_20261205_edmonds8431_345mm",
+    "run_20261205_edmonds8431_538mm",
+    "edmonds8431_load_20261205",
+    "run_20261205_admiral173mm",
+    "run_20261205_admiral327mm_mount2",
+    "run_20261205_admiral538mm",
+    "run_20261205_admiral327mm",
+    "edmonds456_load_20261205",
+    "run_20261202_hwy99",
+    "run_20261202_hwy99_173mm",
+    "hwy99_load_20261202"
+   ],
+   "independent_environments": "2 (Edmonds, which B1 and B2 share by town and day; and Highway 99). Block-level inference therefore rests on two environments.",
+   "unit_of_analysis": "line within a block; a block is one site group on one day with antenna-on runs of at least two stated lengths"
+  },
+  "preprocessing": {
+   "analysis_code": "scripts/s521_prereg/exp1_analysis.py (not yet written; bound to this record with `prereg.py bind-code` before any data are read)",
+   "code_commit": "recorded by bind-code",
+   "dataset_revision": "5c3966253780a5a067b773463c17c124a22da797",
+   "line_rule": "persistence_pass.lines_of(..., require_rf_fixed=True)",
+   "settled_part": "scripts/s521_persistence/line_dynamics.settle_onset as used by persistence_pass.py"
+  },
+  "primary_contrast_note": "Primary Admiral Way contrast: 173 / 327 (mount2) / 538.",
+  "primary_metric": {
+   "S": "S_line = max over the block's lengths of m minus min over the block's lengths of m",
+   "m": "mean SNR over the floor (dB) of the line in a run, minus that run's median broadband excess over the load floor (so a flat floor shift between lengths does not count as line movement)",
+   "statistic": "D_block = median(S over class C) minus median(S over class R)",
+   "test": "one-sided Monte Carlo permutation of the class labels across the block's lines (the line is the exchangeable unit under H0): B = 100000 random relabelings, fixed seed in the analysis code, p = (b + 1) / (B + 1) where b counts relabelings with D >= the observed D_block"
+  },
+  "prior_observations": [
+   "E06 Highway 99, 2026-12-02: broadband excess +5.0 dB (538 mm) vs +6.5 dB (173 mm); paired difference +1.8 dB; flat shape, no quarter-wave response; run order 538 then 173, one baseline between.",
+   "E07 Edmonds 8431, 2026-12-05: 173 mm read the most power of the three lengths.",
+   "E08 Admiral Way (Edmonds 456), 2026-12-05: 173 mm read slightly LESS than 327 mm, the opposite of Edmonds 8431.",
+   "E09 edmonds_lines: per-line lists of the lengths at which each line qualifies were computed for the Edmonds 8431 trio and the Admiral Way runs; their contents were not used to write this spec but were seen by the analyst."
+  ],
+  "question_family": "antenna_length_response_lines",
+  "receiver_model_version": "NONE: only the frozen 1A/1B receiver-side definitions and the matched load-fitted baselines are used; no output of the later receiver model enters this experiment",
+  "secondary_reported_not_decisive": [
+   "Prespecified secondary: the 327 mm rack run versus the 327 mm mount2 run (median S of class C: movement without a length change)",
+   "Prespecified secondary: D_block with the rack run substituted for mount2 in the 173 / 327 / 538 contrast",
+   "the sign of the broadband change per block"
+  ],
+  "stage": "confirmation",
+  "status_note": "DRAFT until sealed with `prereg.py seal --confirm-sha <digest>`. Items marked PROPOSED are the owner's to confirm or change before sealing.",
+  "stopping_rule": "No new hypothesis discovered in these 4,800 antenna-on windows may be confirmed using these same windows. A feature found while running this experiment becomes a hypothesis for a new capture.",
+  "thresholds": {
+   "alpha": 0.05,
+   "minimum_effect": 1.0,
+   "minimum_effect_meaning": "MPIE: 1.0 dB is the predeclared minimum effect worth carrying forward to a new controlled capture; it is not an estimate of measurement uncertainty or evidence that antenna length caused the difference.",
+   "minimum_effect_units": "dB in D_block",
+   "minimum_lines": 10,
+   "minimum_lines_meaning": "feasibility floor: at least 10 lines in each of class C and class R makes the block statistic computable and stable; it does not assert ten independent sources (harmonics, intermodulation products and common emitters can correlate lines). Fewer lines in either class: block INCONCLUSIVE.",
+   "sensitivity_note": "D_block and the SUPPORTED/NOT SUPPORTED call are reported at 0.5, 1.0 and 2.0 dB; only 1.0 dB controls the decision.",
+   "sensitivity_table_not_decisive": [
+    0.5,
+    1.0,
+    2.0
+   ]
+  }
+ },
+ "spec_sha256": "8533e0436c299564ec943cab149d6b80d21c7401a4363aac66354686c44dc797"
+}
