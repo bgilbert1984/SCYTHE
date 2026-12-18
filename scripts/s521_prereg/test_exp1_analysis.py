@@ -152,6 +152,14 @@ class Decision(unittest.TestCase):
         self.assertIsNotNone(res["secondary_reported_not_tested"]["B2_D_with_rack_for_mount2"]["D"])
 
 
+class Binding(unittest.TestCase):
+    def test_the_committed_record_binds_the_current_analysis_code(self):
+        files = REC["code_binding"]["files"]
+        self.assertIn("scripts/s521_prereg/exp1_analysis.py", files)
+        self.assertIn("scripts/s521_prereg/prereg.py", files)
+        self.assertTrue(pr.assert_ready_to_read(REC))
+
+
 class Cli(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -163,11 +171,13 @@ class Cli(unittest.TestCase):
 
     def test_refuses_an_unbound_record(self):
         out = os.path.join(self.tmp, "r.json")
-        self.assertEqual(ea.main([self.table, os.path.join(HERE, "records", "exp1_antenna_length.sealed.json"), "--out", out]), 2)
+        unbound = {k: v for k, v in REC.items() if k != "code_binding"}
+        up = os.path.join(self.tmp, "unbound.json"); json.dump(unbound, open(up, "w"))
+        self.assertEqual(ea.main([self.table, up, "--out", out]), 2)
         self.assertFalse(os.path.exists(out))
 
     def test_refuses_sets_outside_the_population_and_runs_when_bound(self):
-        rec = pr.bind_code(REC, ["scripts/s521_prereg/exp1_analysis.py"])
+        rec = pr.bind_code({k: v for k, v in REC.items() if k != "code_binding"}, ["scripts/s521_prereg/exp1_analysis.py"])
         recpath = os.path.join(self.tmp, "rec.json")
         json.dump(rec, open(recpath, "w"))
         # the sealed record pins the partition etc. by path inside the repo, so verify() works from the temp copy
