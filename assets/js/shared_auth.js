@@ -481,8 +481,22 @@ const SCYTHE_AUTH = (function() {
         return true;
     }
 
+    // The stored session token, read with no side effects (restoreSession also rewrites the cookie and logs).
+    function peekSession() {
+        try {
+            const storage = IS_BROKER ? sessionStorage : localStorage;
+            const saved = storage.getItem(TOKEN_KEY) || (IS_BROKER ? localStorage.getItem(TOKEN_KEY) : null);
+            if (!saved) return null;
+            const data = JSON.parse(saved);
+            return data.sessionToken || data.token || null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     return {
         getApiBase,
+        peekSession,
         persistSession,
         restoreSession,
         exchangeBootstrapFromUrl,
@@ -501,3 +515,29 @@ const SCYTHE_AUTH = (function() {
 })();
 
 window.SCYTHE_AUTH = SCYTHE_AUTH;
+
+// The hub refuses the GraphOps, bundle and TAK-ML routes to a request that carries no session: nginx makes every public request look like
+// a local one, so "no session" is how it tells a visitor from a local script. Pages call those routes with a plain fetch(), so attach the
+// session here, once. Same origin only (a token must not leave for another host), only these paths, never over a header the caller set.
+(function installSessionOnApiFetches() {
+    'use strict';
+    if (typeof window.fetch !== 'function' || window.fetch.__scytheSession) return;
+    const GATED = /^(?:\/scythe\/i\/[^/]+)?\/api\/(?:graphops|bundles|tak-ml)\//;
+    const original = window.fetch.bind(window);
+    const wrapped = function (input, init) {
+        try {
+            const raw = typeof input === 'string' ? input : (input && input.url) || String(input);
+            const url = new URL(raw, window.location.href);
+            const token = SCYTHE_AUTH.peekSession();
+            if (token && url.origin === window.location.origin && GATED.test(url.pathname)) {
+                const headers = new Headers((init && init.headers) || (input && typeof input === 'object' && input.headers) || undefined);
+                if (!headers.has('Authorization')) headers.set('Authorization', 'Bearer ' + token);
+                if (!headers.has('X-Session-Token')) headers.set('X-Session-Token', token);
+                return original(input, Object.assign({}, init, {headers}));
+            }
+        } catch (e) { /* fall through to the plain call */ }
+        return original(input, init);
+    };
+    wrapped.__scytheSession = true;
+    window.fetch = wrapped;
+})();

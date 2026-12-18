@@ -1141,14 +1141,34 @@ def _instance_admin_denied():
                     'message': 'instance management needs an administrator session or the internal token'}), (403 if has_credentials else 401)
 
 
+_FORWARDING_HEADERS = ('X-Forwarded-For', 'X-Real-IP', 'Forwarded', 'X-Forwarded-Host', 'X-Forwarded-Proto', 'X-Forwarded-Port', 'Via',
+                       'CF-Connecting-IP', 'True-Client-IP')
+_LOCAL_HOST_NAMES = frozenset({'127.0.0.1', 'localhost', '::1', '[::1]'})
+
+
+def _is_direct_local_request() -> bool:
+    """True only for a client on this machine talking to the hub directly (a script, the gRPC server, curl on localhost).
+
+    `request.remote_addr` alone says nothing here: nginx runs on the same host and proxies every public request to 127.0.0.1:5001, so
+    every public request arrives from loopback. A request counts as local when it comes from loopback AND carries none of the headers a
+    reverse proxy adds (nginx here sets X-Real-IP and X-Forwarded-For on every location) AND names a loopback host (nginx passes the
+    public Host through). Anything else must authenticate. A missing Host fails closed.
+    """
+    if request.remote_addr not in ('127.0.0.1', '::1'):
+        return False
+    if any(h in request.headers for h in _FORWARDING_HEADERS):
+        return False
+    host = (request.host or '').strip().lower()
+    name = host[:host.find(']') + 1] if host.startswith('[') else host.split(':', 1)[0]
+    return name in _LOCAL_HOST_NAMES
+
+
 def _legacy_register_allowed() -> bool:
     """Transitional, off by default: SCYTHE_REGISTER_ALLOW_LOOPBACK_LEGACY=1 lets children started before the token existed keep
     heartbeating. Only a request that arrives on loopback and carries no proxy header qualifies, so nothing that came through nginx does."""
     if os.environ.get('SCYTHE_REGISTER_ALLOW_LOOPBACK_LEGACY', '').strip().lower() not in ('1', 'true', 'yes'):
         return False
-    if request.remote_addr not in ('127.0.0.1', '::1'):
-        return False
-    return not any(h in request.headers for h in ('X-Forwarded-For', 'X-Real-IP', 'Forwarded', 'X-Forwarded-Host', 'X-Forwarded-Proto'))
+    return _is_direct_local_request()
 
 
 @app.route('/api/scythe/instances/new', methods=['POST'])
@@ -1463,7 +1483,7 @@ def graphops_explain_coverage_cell():
     typed SOLVER_OUTPUT sample, then returns the same deterministic explanation
     used by the GraphOps MCP tool.  Remote callers must use a valid session.
     """
-    if request.remote_addr not in {'127.0.0.1', '::1'}:
+    if not _is_direct_local_request():
         token = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
         if not validate_jwt(token):
             return jsonify({'error': 'Authentication required'}), 401
@@ -1490,7 +1510,7 @@ def graphops_rf_solver_lineage():
         observations coincident in frequency/time.  Observations carry no sensor
         location, so every link is basis-labelled and ``verified: false``.
     """
-    if request.remote_addr not in {'127.0.0.1', '::1'}:
+    if not _is_direct_local_request():
         token = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
         if not validate_jwt(token):
             return jsonify({'error': 'Authentication required'}), 401
@@ -1536,7 +1556,7 @@ def graphops_rf_solver_lineage():
 
 
 def _graphops_directive_authorized():
-    if request.remote_addr in {'127.0.0.1', '::1'}:
+    if _is_direct_local_request():
         return True
     token = request.headers.get('Authorization', '').removeprefix('Bearer ').strip()
     return bool(validate_jwt(token))
@@ -2525,7 +2545,7 @@ def _bundle_error(exc, status=400):
 
 
 def _bundle_requester():
-    return 'loopback' if request.remote_addr in {'127.0.0.1', '::1'} else 'bearer'
+    return 'loopback' if _is_direct_local_request() else 'bearer'
 
 
 @app.route('/api/bundles/cache', methods=['GET'])
@@ -3660,6 +3680,10 @@ def orchestrator_takml_infer():
     Allows the browser to call a single stable URL regardless of which instance
     port the API server is running on.  Returns the instance response unchanged.
     """
+    # The instance wants a session or the internal token for this route, and this passthrough adds the internal token: without a check
+    # here a public caller would get the instance's inference with the hub's authority.
+    if not (_graphops_directive_authorized() or validate_jwt(request.headers.get('X-Session-Token', '').strip())):
+        return jsonify({'status': 'error', 'reachable': False, 'score': 0.0, 'message': 'Session token required'}), 401
     port = _get_primary_instance_port()
     if not port:
         return jsonify({'status': 'error', 'reachable': False, 'score': 0.0,
