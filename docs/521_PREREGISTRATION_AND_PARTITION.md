@@ -34,3 +34,8 @@ Owner decisions folded in: 1.0 dB is the minimum practically interesting effect 
 
 ## Not done here
 No receiver model, no analysis, no capture. A capture in an ABA or randomized order would separate antenna effect from time drift and is the larger gain; it needs its own declaration.
+
+## Experiment 1 analysis code (`exp1_analysis.py`)
+The pre-registered statistics only, tested on synthetic block tables; it reads no capture data. Spec values (blocks, runs, thresholds, sensitivity levels) come from the sealed record; the code fixes what the spec leaves to it (Monte Carlo B = 100,000, seed 521001 plus block index, censor level 10 dB = the detection threshold, 50 Hz and 128 kHz / 1 kHz rules). Holm treats a block without enough lines as p = 1. The "permutation interval" is the central 95% of the permuted D values. The CLI refuses unless the sealed record verifies, this file is bound to it (`prereg.py bind-code`), and the table's sets lie inside the pre-registered population.
+
+Not covered here: the extraction step that turns windows into the block table (line merging within 50 Hz, levels at every run, broadband excess). It is a separate file and must be written, tested on synthetic IQ and bound on its own before any window is read. Binding `exp1_analysis.py` is a following PR once this one is merged, so the bound hash is that of the merged file.
