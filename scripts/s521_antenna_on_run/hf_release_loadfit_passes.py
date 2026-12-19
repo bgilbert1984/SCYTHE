@@ -4,7 +4,9 @@
   python hf_release_loadfit_passes.py RUN_DIR --stage DIR   dry run: builds every changed file under DIR and prints the plan; writes nothing to the hub
   python hf_release_loadfit_passes.py RUN_DIR --stage DIR --push   the commit (parent pinned to the head the build was made against)
 
-Layout rule (owner, 2026-12-18): three sets `mukilteo621_load_20261218_p1..p3`, site_key `muk621`, each in the existing 88-file load-fitted layout, so no schema changes.
+Layout rule (owner, 2026-12-18): one set per pass (`<prefix>_p1..p3`), one site_key per address, each in the existing 88-file load-fitted layout, so no schema changes.
+The venue, set prefix, dates and the owner's quotes are arguments (`--site-key --address --set-prefix --date --quotes`); the README anchors are relative to the current head, so releases chain
+(`--parent SHA` must be the head the build is made against; `--stage-out` is the stage a following build can start from with `--base-stage`).
 The per-set statistics (floor rise, gate passes, weaker-side excess, sample std) are taken over the 32 standard-tuning captures, as for the published load-fitted sets.
 """
 import argparse
@@ -24,6 +26,8 @@ HEAD_EXPECTED = "3a51b04bda3661c0af3ae4c13a8d8146dc915cb8"
 STD = [8 * i for i in range(8)]
 SITE_KEY, SITE_ADDR = "muk621", "621 Front St, Mukilteo, WA 98275"
 SET_FMT = "mukilteo621_load_20261218_p%d"
+DATE, QUOTES = "2026-12-18", ["Load-On at 621 Front St, Mukilteo, WA 98275 for 5.21 Baseline", "Capture the Load Fitted Baseline at current venue"]
+PREFIX_PARA_END = None
 CAP_S = 1.5 + 8 * 0.256
 
 
@@ -102,11 +106,13 @@ def selftest():
     return 1 if bad else 0
 
 
-def build(run_dir, stage):
+def build(run_dir, stage, parent=None, base_stage=None):
     api = HfApi()
-    head = api.dataset_info(RID).sha
-    assert head == HEAD_EXPECTED or os.environ.get("ALLOW_HEAD") == head, "dataset head moved: %s" % head
-    dl = lambda f: hf_hub_download(RID, f, repo_type="dataset", revision=head, force_download=True)
+    head = parent or api.dataset_info(RID).sha
+    if not base_stage:
+        assert api.dataset_info(RID).sha == head, "dataset head moved: %s" % api.dataset_info(RID).sha
+    BASE = {"README.md": "README.md", "SHA256SUMS": "SHA256SUMS", ".gitattributes": "gitattributes"}
+    dl = (lambda f: os.path.join(base_stage, BASE.get(f, f))) if base_stage else (lambda f: hf_hub_download(RID, f, repo_type="dataset", revision=head, force_download=True))
     ref = {int(k): v for k, v in json.load(open(dl("metadata/floor_reference.json")))["reference_load_floor_db"].items()}
     shutil.rmtree(stage, ignore_errors=True); os.makedirs(stage + "/metadata")
     log = json.load(open(run_dir + "/capture_log.json")); gate_all = json.load(open(run_dir + "/gate_results.json"))
@@ -119,11 +125,10 @@ def build(run_dir, stage):
         start = datetime.datetime.fromtimestamp(t0, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         end = datetime.datetime.fromtimestamp(caps[-1]["t_unix"], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         meta = {"set_id": sid, "site_key": SITE_KEY, "site_address": SITE_ADDR, "site_label_basis": "stated", "capture_start_utc": start}
-        purpose = ("FEASIBILITY ONLY, ANTENNA-OFF 50 ohm LOAD FITTED (owner-stated 'Load-On at 621 Front St, Mukilteo, WA 98275 for 5.21 Baseline', 2026-12-18; "
-                   "'Capture the Load Fitted Baseline at current venue'), LOAD-FITTED BASELINE at 621 Front St, Mukilteo, WA 98275 (owner-stated), pass %d of %d of one run "
+        purpose = ("FEASIBILITY ONLY, ANTENNA-OFF 50 ohm LOAD FITTED (owner-stated %s, %s), LOAD-FITTED BASELINE at %s (owner-stated), pass %d of %d of one run "
                    "(%s; the 88 jobs of each pass in a random order from a recorded seed, about %d s between passes, a 1.5 s post-retune discard instead of the sequencer's 0.3 s, "
                    "8 windows of 256 ms per capture); the 8 standard tunings with the 4 standard retune offsets, plus one capture at retune offset 0 for each of the other 56 schedule tunings; "
-                   "not a catalogue run" % (n, len(log["passes"]), decl["run_id"], decl["recipe"]["pause_between_passes_s"]))
+                   "not a catalogue run" % (" and ".join("'%s'" % q for q in QUOTES), DATE, SITE_ADDR, n, len(log["passes"]), decl["run_id"], decl["recipe"]["pause_between_passes_s"]))
         gate = [{k: v for k, v in r.items() if k != "pass_number"} | {"file": os.path.basename(r["file"])} for r in gate_all if r["pass_number"] == n]
         pcaps = [{"file": os.path.basename(c["file"]), "centre_hz": c["centre_hz"], "tuning_index": c["tuning_index"], "delta_hz": c["delta_hz"], "live": c["live"], "t_unix": c["t_unix"]} for c in caps]
         sha = {}
@@ -160,26 +165,34 @@ def build(run_dir, stage):
     def rep(t, a, b):
         assert t.count(a) == 1, (a[:80], t.count(a)); return t.replace(a, b)
     n_new = len(new_rows); total_new = n_new * 8388608 / 1e9
-    readme = rep(readme, "(%s rows): set, condition" % format(len(cap), ","), "(%s rows): set, condition" % format(len(cap2), ","))
-    readme = rep(readme, "one row per canary set (34 sets)", "one row per canary set (%d sets)" % len(fl2))
-    readme = rep(readme, "one row per capture set or run (66 rows)", "one row per capture set or run (%d rows)" % len(st2))
-    readme = rep(readme, "| 40 capture sets of 32 to 88 files each", "| 43 capture sets of 32 to 88 files each")
     import re
+    def num(pat, f):
+        nonlocal readme
+        m = list(re.finditer(pat, readme)); assert len(m) == 1, (pat, len(m)); readme = readme[:m[0].start(1)] + str(f(int(m[0].group(1).replace(",", "")))) + readme[m[0].end(1):]
+    readme = rep(readme, "(%s rows): set, condition" % format(len(cap), ","), "(%s rows): set, condition" % format(len(cap2), ","))
+    num(r"one row per canary set \((\d+) sets\)", lambda v: len(fl2)); num(r"one row per capture set or run \((\d+) rows\)", lambda v: len(st2))
+    num(r"\| (\d+) capture sets of 32 to 88 files each", lambda v: v + len(new_sets))
     m = re.search(r"Total about ([0-9.]+) GB", readme); readme = readme.replace(m.group(0), "Total about %.1f GB" % (float(m.group(1)) + total_new))
     fr = {r["set_id"]: r for r in new_floor}
-    para = (" `mukilteo621_load_20261218_p1`, `_p2` and `_p3` are the three passes of one load-fitted run at 621 Front St, Mukilteo, WA 98275 on 2026-12-18 (venue and load state stated by the operator, "
-            "who stated \"Load-On\" and \"Capture the Load Fitted Baseline at current venue\"; `site_key` `muk621`, a new address; `site_label_basis` `stated`). Each pass is one set in the 88-capture layout, "
+    pref = SET_FMT.replace("_p%d", "")
+    p1, p2, p3 = (SET_FMT % k for k in (1, 2, 3))
+    para = (" `%s`, `_p2` and `_p3` are the three passes of one load-fitted run at %s on %s (venue and load state stated by the operator, "
+            "who stated %s; `site_key` `%s`, a new address; `site_label_basis` `stated`). Each pass is one set in the 88-capture layout, "
             "with the 88 jobs in a random order drawn from one recorded seed (the order is in each set's `capture_log.json`), about 3 minutes between passes, and a 1.5 s discard after each retune instead of the "
             "sequencer's 0.3 s (the file format is unchanged: 8 windows of 256 ms, 8,388,608 bytes). The start of a set is the completion time of its first capture minus the settle and window time. They were evaluated with "
-            "the same gate and floor method (`gate_recomputed_uniform` false, not in the pooled reference) by `gate_eval.py` in each set, and passed 88/88 each.")
-    readme = rep(readme, "and Suricata was running on the Windows host during it.", "and Suricata was running on the Windows host during it." + para)
-    readme = rep(readme, "and `lynnwood840_load_20261208` passed 88/88.", "and `lynnwood840_load_20261208` passed 88/88 and `mukilteo621_load_20261218_p1`, `_p2` and `_p3` passed 88/88 each.")
-    readme = rep(readme, "and of `lynnwood840_load_20261208` (not", "and of `lynnwood840_load_20261208` and of each pass of `mukilteo621_load_20261218` (not")
+            "the same gate and floor method (`gate_recomputed_uniform` false, not in the pooled reference) by `gate_eval.py` in each set, and passed %s each."
+            % (p1, SITE_ADDR, DATE, " and ".join('"%s"' % q for q in QUOTES), SITE_KEY, "88/88"))
+    assert all(r["passed"] for r in gate_all) and all(sum(1 for r in gate_all if r["pass_number"] == k) == 88 for k in (1, 2, 3)), "the README says 88/88 each; the gate results differ"
+    anchor = "and passed 88/88 each." if "mukilteo621_load_20261218_p1" in readme else "and Suricata was running on the Windows host during it."
+    assert readme.count(anchor) == 1; readme = readme.replace(anchor, anchor + para)
+    prev = "`mukilteo621_load_20261218_p1`, `_p2` and `_p3` passed 88/88 each." if "`mukilteo621_load_20261218_p1`, `_p2` and `_p3` passed 88/88 each." in readme else "and `lynnwood840_load_20261208` passed 88/88."
+    readme = rep(readme, prev, prev[:-1] + " and `%s`, `_p2` and `_p3` passed 88/88 each." % p1)
+    prev2 = "of each pass of `mukilteo621_load_20261218` (not" if "of each pass of `mukilteo621_load_20261218` (not" in readme else "and of `lynnwood840_load_20261208` (not"
+    readme = rep(readme, prev2, prev2.replace(" (not", " and of each pass of `%s` (not" % pref))
     fl_txt = "; ".join("`%s` is at %+.2f dB (lower band) and %+.2f dB (upper), with a sample std of %.2f LSB" % (sid, r["lower_band_floor_rise_db"], r["upper_band_floor_rise_db"], r["sample_std_median_lsb"]) for sid, r in fr.items())
-    tail = "with a sample std of 0.75 LSB."
-    i = readme.rfind("`lynnwood840_load_20261208` is at"); j = readme.find(tail, i)
-    assert i > 0 and j > 0
-    readme = readme[:j + len(tail) - 1] + "; " + fl_txt + "." + readme[j + len(tail):]
+    k = readme.rfind("`mukilteo621_load_20261218_p3` is at"); k = k if k > 0 else readme.rfind("`lynnwood840_load_20261208` is at")
+    j = readme.find(" LSB.", k); assert k > 0 and j > 0
+    readme = readme[:j + 4] + "; " + fl_txt + "." + readme[j + 5:]
     open(stage + "/README.md", "w").write(readme)
     sums = open(dl("SHA256SUMS")).read().splitlines()
     changed = {"README.md": stage + "/README.md", "metadata/captures.parquet": stage + "/metadata/captures.parquet", "metadata/floor_rise_by_set.parquet": stage + "/metadata/floor_rise_by_set.parquet",
@@ -202,11 +215,14 @@ def sha_by_src(src, rows, run_dir):
     return sha_file(src)
 
 
+MSG = "Add the load-fitted baseline mukilteo621_load_20261218_p1..p3 (621 Front St, Mukilteo, 2026-12-18, three passes, gate 88/88 each)"
+
+
 def push(head, commit_ops, stage):
     api = HfApi()
     ops = [CommitOperationAdd(path_in_repo=dest, path_or_fileobj=src) for src, dest in commit_ops]
     info = api.create_commit(repo_id=RID, repo_type="dataset", operations=ops, parent_commit=head,
-                             commit_message="Add the load-fitted baseline mukilteo621_load_20261218_p1..p3 (621 Front St, Mukilteo, 2026-12-18, three passes, gate 88/88 each)",
+                             commit_message=MSG,
                              commit_description="Observation-only load-fitted baseline (50 ohm load, antenna off, operator-stated) in three passes of one run, each in the 88-capture layout. Venue and load state are the operator's statements.")
     print("COMMIT", info.commit_url, info.oid)
     return info.oid
@@ -214,10 +230,16 @@ def push(head, commit_ops, stage):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("run_dir", nargs="?"); ap.add_argument("--stage"); ap.add_argument("--push", action="store_true"); ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--site-key"); ap.add_argument("--address"); ap.add_argument("--set-prefix", help="e.g. everett4thave_load_20261219"); ap.add_argument("--date"); ap.add_argument("--quotes", nargs="+")
+    ap.add_argument("--parent"); ap.add_argument("--base-stage")
     a = ap.parse_args()
+    global SITE_KEY, SITE_ADDR, SET_FMT, DATE, QUOTES, MSG
+    if a.site_key:
+        SITE_KEY, SITE_ADDR, SET_FMT, DATE, QUOTES = a.site_key, a.address, a.set_prefix + "_p%d", a.date, a.quotes
+        MSG = "Add the load-fitted baseline %s_p1..p3 (%s, %s, three passes, gate 88/88 each)" % (a.set_prefix, SITE_ADDR, DATE)
     if a.selftest:
         return selftest()
-    head, ops = build(os.path.abspath(a.run_dir), os.path.abspath(a.stage))
+    head, ops = build(os.path.abspath(a.run_dir), os.path.abspath(a.stage), a.parent, os.path.abspath(a.base_stage) if a.base_stage else None)
     if a.push:
         push(head, ops, a.stage)
     else:
