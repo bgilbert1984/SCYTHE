@@ -482,16 +482,24 @@ const SCYTHE_AUTH = (function() {
     }
 
     // The stored session token, read with no side effects (restoreSession also rewrites the cookie and logs).
-    function peekSession() {
+    // On an instance page the instance's own session comes first; when the page has none, the hub's broker session (the one the home page
+    // login stores) is the fallback, so one login covers both. A broker page only ever reads its own.
+    const BROKER_KEY = 'scythe:orchestrator:brokerSession';
+    function readToken(storage, key) {
         try {
-            const storage = IS_BROKER ? sessionStorage : localStorage;
-            const saved = storage.getItem(TOKEN_KEY) || (IS_BROKER ? localStorage.getItem(TOKEN_KEY) : null);
+            const saved = storage.getItem(key);
             if (!saved) return null;
             const data = JSON.parse(saved);
             return data.sessionToken || data.token || null;
         } catch (e) {
             return null;
         }
+    }
+    function peekSession() {
+        const own = readToken(IS_BROKER ? sessionStorage : localStorage, TOKEN_KEY)
+            || (IS_BROKER ? readToken(localStorage, TOKEN_KEY) : null);
+        if (own || IS_BROKER) return own;
+        return readToken(sessionStorage, BROKER_KEY) || readToken(localStorage, BROKER_KEY);
     }
 
     return {
