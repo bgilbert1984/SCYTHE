@@ -1,0 +1,1222 @@
+{
+ "blocks": {
+  "B1_edmonds8431_20261205": {
+   "lines": [
+    {
+     "freq_hz": 400783000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.474828084309896,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 14.393114566802979
+     },
+     "load_observing_captures": 5,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 400912000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.048277020454407,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.13315424323082
+     },
+     "load_observing_captures": 5,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 401243000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 21.41587410370509,
+      "run_20261205_edmonds8431_345mm": 11.150777498881022,
+      "run_20261205_edmonds8431_538mm": 22.581559717655182
+     },
+     "load_observing_captures": 7,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 402197000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.705591458540697,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.962307489835299
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 403118000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 24.100931406021118,
+      "run_20261205_edmonds8431_345mm": 12.731245279312134,
+      "run_20261205_edmonds8431_538mm": 24.505536019802094
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 403200000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 31.71709810362922,
+      "run_20261205_edmonds8431_345mm": 36.63505842950609,
+      "run_20261205_edmonds8431_538mm": 31.673329909642536
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_PRESENT"
+    },
+    {
+     "freq_hz": 403611000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 16.01890770594279,
+      "run_20261205_edmonds8431_345mm": 10.320735375086466,
+      "run_20261205_edmonds8431_538mm": 15.606069644292196
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 404993000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.466840744018555,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.734393119812012
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 404998000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.1171506245931,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.255223274230957
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 405013000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 15.253327369689941,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 405026000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.72098477681478,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.598153909047445
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 405496000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.647063573201498,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.930773258209229
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 406440000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.222693045934042,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.152924908532036
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 406868000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.631208101908365,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.72170352935791
+     },
+     "load_observing_captures": 4,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 407855000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.974462270736694,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.06177145242691
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 407999000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.557229916254679,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 410618000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.342333316802979,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 15.226128419240316
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 412493000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.474775473276773,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.778835455576578
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 413512000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 14.193742871284485,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 15.814252018928528
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 417783000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 16.367937088012695,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.954305013020834
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 418494000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.0,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.151057879130045
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 433442000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.320420662562052,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.141042232513428
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 436271000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.573167006174723,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.021360079447428
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 437685000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.899782657623291,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.395928462346395
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 438742000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.26119867960612,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.131780624389648
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 439100000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.279667059580484,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.742325385411581
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 442359000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.810076986040388,
+      "run_20261205_edmonds8431_345mm": 11.921136140823364,
+      "run_20261205_edmonds8431_538mm": 13.33799922466278
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 442492000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 21.785211622714996,
+      "run_20261205_edmonds8431_345mm": 14.535121281941732,
+      "run_20261205_edmonds8431_538mm": 24.06417359246148
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 442495000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.551623821258545,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.032718631956312
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 444757000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 15.201284620496962,
+      "run_20261205_edmonds8431_345mm": 10.07250256008572,
+      "run_20261205_edmonds8431_538mm": 11.36727786064148
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 444885000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.338032563527426,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.884985155529446
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 444917000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.0,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.224907159805298
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 444923000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.054668850368923,
+      "run_20261205_edmonds8431_345mm": 12.736351834403145,
+      "run_20261205_edmonds8431_538mm": 10.19611292415195
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 444962000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.404763433668348,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.394808345370823
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445007000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.961968231201173,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 14.194053387641906
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445052000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 19.411445227536287,
+      "run_20261205_edmonds8431_345mm": 11.18372683091597,
+      "run_20261205_edmonds8431_538mm": 19.63355669108304
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445058000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 23.162541584535077,
+      "run_20261205_edmonds8431_345mm": 28.32986109906977,
+      "run_20261205_edmonds8431_538mm": 28.40710607441989
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_PRESENT"
+    },
+    {
+     "freq_hz": 445072000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 15.929564194245772,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.460586027665572
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445097000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.737178910862315,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 14.177525932138616
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445125000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.824380267750133,
+      "run_20261205_edmonds8431_345mm": 11.910210219296543,
+      "run_20261205_edmonds8431_538mm": 10.228276469490744
+     },
+     "load_observing_captures": 7,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445142000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.49866550618952,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 12.393836931748824
+     },
+     "load_observing_captures": 7,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445193000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.64780400016091,
+      "run_20261205_edmonds8431_345mm": 11.965869665145874,
+      "run_20261205_edmonds8431_538mm": 10.163013978437943
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 445493000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.093958218892416,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.187844276428223
+     },
+     "load_observing_captures": 4,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 446300000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.22153377532959,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.758115450541178
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 446400000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.328882353646415,
+      "run_20261205_edmonds8431_345mm": 14.379845891680036,
+      "run_20261205_edmonds8431_538mm": 10.503414869308472
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 447714000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.583047270774841,
+      "run_20261205_edmonds8431_345mm": 10.054194927215576,
+      "run_20261205_edmonds8431_538mm": 10.266724467277527
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 448117000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 18.994550148646038,
+      "run_20261205_edmonds8431_345mm": 13.289641181627909,
+      "run_20261205_edmonds8431_538mm": 16.500394701957703
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 449129000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.769960270987617,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 5,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 449993000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 20.763653967115616,
+      "run_20261205_edmonds8431_345mm": 12.628930515713161,
+      "run_20261205_edmonds8431_538mm": 20.876066790686714
+     },
+     "load_observing_captures": 4,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 450543000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 18.832621335983276,
+      "run_20261205_edmonds8431_345mm": 10.719531893730164,
+      "run_20261205_edmonds8431_538mm": 14.85716986656189
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 451200000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.0,
+      "run_20261205_edmonds8431_345mm": 11.975918491681417,
+      "run_20261205_edmonds8431_538mm": 10.204087893168131
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 451958000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.589714050292969,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 452050000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.066745122273764,
+      "run_20261205_edmonds8431_345mm": 10.499720414479574,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 453372000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.918909651892525,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.509829252958298
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454056000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 32.28569960594177,
+      "run_20261205_edmonds8431_345mm": 27.821510016918182,
+      "run_20261205_edmonds8431_538mm": 28.666872322559357
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454256000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.007428963979086,
+      "run_20261205_edmonds8431_345mm": 10.5653026898702,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454612000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.0,
+      "run_20261205_edmonds8431_345mm": 11.04532233874003,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454786000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 18.86250178019206,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.50529925028483
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 455617000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 17.663016001383465,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 15.92840846379598
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 456029000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.59736188252767,
+      "run_20261205_edmonds8431_345mm": 10.6168186267217,
+      "run_20261205_edmonds8431_538mm": 10.0
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 456031000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.61456867059072,
+      "run_20261205_edmonds8431_345mm": 11.69530987739563,
+      "run_20261205_edmonds8431_538mm": 10.948777834574381
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 456200000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.7938871383667,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.12718415260315
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 457615000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 12.809466123580933,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 10.804495573043823
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 460444000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 17.8905512491862,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.580155372619629
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 463116000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.67577854792277,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 13.110138098398844
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 463272000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.555614153544107,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.800776720046997
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 466101000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 13.276745676994324,
+      "run_20261205_edmonds8431_345mm": 10.30119868687221,
+      "run_20261205_edmonds8431_538mm": 11.135934263467789
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 468741000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 11.476078192392984,
+      "run_20261205_edmonds8431_345mm": 10.0,
+      "run_20261205_edmonds8431_538mm": 11.422885100046793
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 468992000.0,
+     "levels_db": {
+      "run_20261205_edmonds8431_173mm": 10.401264826456705,
+      "run_20261205_edmonds8431_345mm": 10.68145497639974,
+      "run_20261205_edmonds8431_538mm": 11.18232504526774
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    }
+   ],
+   "run_broadband_excess_db": {
+    "run_20261205_edmonds8431_173mm": 2.8049999999999997,
+    "run_20261205_edmonds8431_345mm": 0.24,
+    "run_20261205_edmonds8431_538mm": 0.835
+   }
+  },
+  "B2_edmonds456_20261205": {
+   "lines": [
+    {
+     "freq_hz": 403200000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 31.516972329881455,
+      "run_20261205_admiral327mm": 29.671602937910293,
+      "run_20261205_admiral327mm_mount2": 33.32139253616333,
+      "run_20261205_admiral538mm": 30.119205315907795
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_PRESENT"
+    },
+    {
+     "freq_hz": 407991000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 13.695223649342855,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 12.340100447336832,
+      "run_20261205_admiral538mm": 14.506701787312826
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 407999000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.297126611073812,
+      "run_20261205_admiral327mm": 10.689126173655191,
+      "run_20261205_admiral327mm_mount2": 10.0,
+      "run_20261205_admiral538mm": 10.192291895548502
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 408000000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.459494590759277,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 10.0,
+      "run_20261205_admiral538mm": 10.815401236216227
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 417600000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.0,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 11.515336513519287,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 418009000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.37987756729126,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 10.238609155019125,
+      "run_20261205_admiral538mm": 10.774171511332193
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 427904000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.0,
+      "run_20261205_admiral327mm": 10.663166046142578,
+      "run_20261205_admiral327mm_mount2": 13.370750745137533,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 436096000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 14.063565611839294,
+      "run_20261205_admiral327mm": 11.719513416290283,
+      "run_20261205_admiral327mm_mount2": 15.357552289962769,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 444288000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 11.409223397572836,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 12.880176226298014,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 444416000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.051609134674072,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 11.14706792831421,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 444441000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.42629337310791,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 12.914756536483765,
+      "run_20261205_admiral538mm": 10.619759440422058
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 445496000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.594483216603598,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 12.173547943433126,
+      "run_20261205_admiral538mm": 12.822487672170004
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 446400000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 16.540578842163086,
+      "run_20261205_admiral327mm": 14.018363543919154,
+      "run_20261205_admiral327mm_mount2": 14.353718621390206,
+      "run_20261205_admiral538mm": 14.909655570983887
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 452608000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.462896347045898,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 11.709291553497314,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454050000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 22.615833520889282,
+      "run_20261205_admiral327mm": 16.031037092208862,
+      "run_20261205_admiral327mm_mount2": 15.280423641204834,
+      "run_20261205_admiral538mm": 17.82140976190567
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 454457000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 11.540273666381836,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 10.0,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 455987000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 13.321396589279175,
+      "run_20261205_admiral327mm": 10.122621178627014,
+      "run_20261205_admiral327mm_mount2": 14.241283535957336,
+      "run_20261205_admiral538mm": 16.08745527267456
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 456000000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 10.0,
+      "run_20261205_admiral327mm": 10.0,
+      "run_20261205_admiral327mm_mount2": 10.978768825531006,
+      "run_20261205_admiral538mm": 10.0
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 468992000.0,
+     "levels_db": {
+      "run_20261205_admiral173mm": 14.854381561279297,
+      "run_20261205_admiral327mm": 10.40463892618815,
+      "run_20261205_admiral327mm_mount2": 12.617366790771484,
+      "run_20261205_admiral538mm": 11.561335245768229
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    }
+   ],
+   "run_broadband_excess_db": {
+    "run_20261205_admiral173mm": 5.51,
+    "run_20261205_admiral327mm": 5.145,
+    "run_20261205_admiral327mm_mount2": 5.58,
+    "run_20261205_admiral538mm": 4.05
+   }
+  },
+  "B3_hwy99_20261202": {
+   "lines": [
+    {
+     "freq_hz": 400527000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 10.749849081039429,
+      "run_20261202_hwy99_173mm": 12.514543294906616
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 400584000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 29.407915115356445,
+      "run_20261202_hwy99_173mm": 31.363382816314697
+     },
+     "load_observing_captures": 4,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 403041000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 19.142602384090424,
+      "run_20261202_hwy99_173mm": 21.924170315265656
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 403200000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 29.315039528740776,
+      "run_20261202_hwy99_173mm": 28.203772491878933
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_PRESENT"
+    },
+    {
+     "freq_hz": 405499000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 28.285207112630207,
+      "run_20261202_hwy99_173mm": 30.111319224039715
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 407957000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 20.170433203379314,
+      "run_20261202_hwy99_173mm": 20.916247208913166
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 408005000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 14.491934935251871,
+      "run_20261202_hwy99_173mm": 10.342395941416422
+     },
+     "load_observing_captures": 0,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 410414000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 19.471568703651428,
+      "run_20261202_hwy99_173mm": 22.243167757987976
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 410672000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 10.085259056091308,
+      "run_20261202_hwy99_173mm": 10.91298246383667
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 412872000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 11.691568851470947,
+      "run_20261202_hwy99_173mm": 17.683354377746582
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 415329000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 17.475273026360405,
+      "run_20261202_hwy99_173mm": 20.090959813859726
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 416000000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 16.898807406425476,
+      "run_20261202_hwy99_173mm": 14.5434849858284
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 416264000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 15.80763179063797,
+      "run_20261202_hwy99_173mm": 12.143666684627533
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 416267000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 16.91306507587433,
+      "run_20261202_hwy99_173mm": 16.093302249908447
+     },
+     "load_observing_captures": 6,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 417787000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 18.616535027821858,
+      "run_20261202_hwy99_173mm": 18.761239051818848
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 420244000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 23.695085207621258,
+      "run_20261202_hwy99_173mm": 24.960447311401367
+     },
+     "load_observing_captures": 1,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 422338000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 10.411358621385363,
+      "run_20261202_hwy99_173mm": 12.82440185546875
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 422368000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 22.913289546966553,
+      "run_20261202_hwy99_173mm": 26.223948061466217
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 422398000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 10.12506357828776,
+      "run_20261202_hwy99_173mm": 12.851076549953884
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_PRESENT"
+    },
+    {
+     "freq_hz": 422702000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 21.48117470741272,
+      "run_20261202_hwy99_173mm": 21.265361388524372
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 424459000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 10.0,
+      "run_20261202_hwy99_173mm": 10.233937740325928
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 425159000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 14.250579198201498,
+      "run_20261202_hwy99_173mm": 19.10806401570638
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 425160000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 18.533851464589436,
+      "run_20261202_hwy99_173mm": 14.712717374165853
+     },
+     "load_observing_captures": 3,
+     "load_state": "LOAD_ABSENT"
+    },
+    {
+     "freq_hz": 427617000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 21.014554595947267,
+      "run_20261202_hwy99_173mm": 21.03026714324951
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    },
+    {
+     "freq_hz": 430074000.0,
+     "levels_db": {
+      "run_20261202_hwy99": 16.524196815490722,
+      "run_20261202_hwy99_173mm": 17.13382558822632
+     },
+     "load_observing_captures": 2,
+     "load_state": "LOAD_UNOBSERVED"
+    }
+   ],
+   "run_broadband_excess_db": {
+    "run_20261202_hwy99": 4.55,
+    "run_20261202_hwy99_173mm": 6.09
+   }
+  }
+ },
+ "diagnostics": {
+  "B1_edmonds8431_20261205": {
+   "baseline_lines": 7,
+   "dropped_unobservable": 1,
+   "load_state_counts": {
+    "LOAD_ABSENT": 27,
+    "LOAD_PRESENT": 2,
+    "LOAD_UNOBSERVED": 40
+   },
+   "merged_lines": 70,
+   "near_miss_pairs": 0,
+   "runs": [
+    "run_20261205_edmonds8431_173mm",
+    "run_20261205_edmonds8431_345mm",
+    "run_20261205_edmonds8431_538mm"
+   ],
+   "seed_lines": 116
+  },
+  "B2_edmonds456_20261205": {
+   "baseline_lines": 1,
+   "dropped_unobservable": 2,
+   "load_state_counts": {
+    "LOAD_PRESENT": 1,
+    "LOAD_UNOBSERVED": 18
+   },
+   "merged_lines": 21,
+   "near_miss_pairs": 1,
+   "runs": [
+    "run_20261205_admiral173mm",
+    "run_20261205_admiral327mm_mount2",
+    "run_20261205_admiral538mm",
+    "run_20261205_admiral327mm"
+   ],
+   "seed_lines": 38
+  },
+  "B3_hwy99_20261202": {
+   "baseline_lines": 7,
+   "dropped_unobservable": 17,
+   "load_state_counts": {
+    "LOAD_ABSENT": 12,
+    "LOAD_PRESENT": 2,
+    "LOAD_UNOBSERVED": 11
+   },
+   "merged_lines": 42,
+   "near_miss_pairs": 1,
+   "runs": [
+    "run_20261202_hwy99",
+    "run_20261202_hwy99_173mm"
+   ],
+   "seed_lines": 60
+  }
+ },
+ "schema": 2,
+ "sets_read": [
+  "edmonds456_load_20261205",
+  "edmonds8431_load_20261205",
+  "hwy99_load_20261202",
+  "run_20261202_hwy99",
+  "run_20261202_hwy99_173mm",
+  "run_20261205_admiral173mm",
+  "run_20261205_admiral327mm",
+  "run_20261205_admiral327mm_mount2",
+  "run_20261205_admiral538mm",
+  "run_20261205_edmonds8431_173mm",
+  "run_20261205_edmonds8431_345mm",
+  "run_20261205_edmonds8431_538mm"
+ ]
+}
