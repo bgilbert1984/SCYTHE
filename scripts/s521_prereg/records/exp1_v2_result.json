@@ -1,0 +1,80 @@
+{
+ "blocks": {
+  "B1_edmonds8431_20261205": {
+   "D": null,
+   "n_C": 26,
+   "n_R": 2,
+   "n_unclassified": 41,
+   "p": null,
+   "p_holm": 1.0,
+   "reason": "fewer than 10 lines in a class",
+   "runs": [
+    "run_20261205_edmonds8431_173mm",
+    "run_20261205_edmonds8431_345mm",
+    "run_20261205_edmonds8431_538mm"
+   ],
+   "status": "INCONCLUSIVE"
+  },
+  "B2_edmonds456_20261205": {
+   "D": null,
+   "n_C": 0,
+   "n_R": 1,
+   "n_unclassified": 18,
+   "p": null,
+   "p_holm": 1.0,
+   "reason": "fewer than 10 lines in a class",
+   "runs": [
+    "run_20261205_admiral173mm",
+    "run_20261205_admiral327mm_mount2",
+    "run_20261205_admiral538mm"
+   ],
+   "status": "INCONCLUSIVE"
+  },
+  "B3_hwy99_20261202": {
+   "D": null,
+   "n_C": 11,
+   "n_R": 2,
+   "n_unclassified": 12,
+   "p": null,
+   "p_holm": 1.0,
+   "reason": "fewer than 10 lines in a class",
+   "runs": [
+    "run_20261202_hwy99",
+    "run_20261202_hwy99_173mm"
+   ],
+   "status": "INCONCLUSIVE"
+  }
+ },
+ "decision": "INCONCLUSIVE",
+ "decision_by_minimum_effect_dB": {
+  "0.5": "INCONCLUSIVE",
+  "1.0": "INCONCLUSIVE",
+  "2.0": "INCONCLUSIVE"
+ },
+ "decision_note": "only minimum_effect 1.0 controls; the other levels are a sensitivity table",
+ "schema": 2,
+ "secondary_reported_not_tested": {
+  "B2_D_with_rack_for_mount2": {
+   "D": null,
+   "n_C": 0,
+   "n_R": 1,
+   "status": "INCONCLUSIVE"
+  },
+  "B2_median_S_C_rack_vs_mount2": null
+ },
+ "sets_read": [
+  "edmonds456_load_20261205",
+  "edmonds8431_load_20261205",
+  "hwy99_load_20261202",
+  "run_20261202_hwy99",
+  "run_20261202_hwy99_173mm",
+  "run_20261205_admiral173mm",
+  "run_20261205_admiral327mm",
+  "run_20261205_admiral327mm_mount2",
+  "run_20261205_admiral538mm",
+  "run_20261205_edmonds8431_173mm",
+  "run_20261205_edmonds8431_345mm",
+  "run_20261205_edmonds8431_538mm"
+ ],
+ "spec_sha256": "e80472a9086530adcd7bd12a6c0b0254d5c5c4aa8a92f1068091f580f0026ae5"
+}
