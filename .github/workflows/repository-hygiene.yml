@@ -130,6 +130,7 @@ jobs:
           python test_prereg.py
           python test_exp1_analysis.py
           python test_exp1_extract.py
+          python test_exp1_v2.py
           python partition.py --check
 
       - name: Run platform tests
