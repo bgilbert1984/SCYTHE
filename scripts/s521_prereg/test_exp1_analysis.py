@@ -157,6 +157,8 @@ class Binding(unittest.TestCase):
         files = REC["code_binding"]["files"]
         self.assertIn("scripts/s521_prereg/exp1_analysis.py", files)
         self.assertIn("scripts/s521_prereg/prereg.py", files)
+        self.assertIn("scripts/s521_prereg/exp1_extract.py", files)
+        self.assertIn("scripts/s521_persistence/persistence_pass.py", files)
         self.assertTrue(pr.assert_ready_to_read(REC))
 
 
