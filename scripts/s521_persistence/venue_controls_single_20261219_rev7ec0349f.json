@@ -1,0 +1,520 @@
+{
+ "schema": 1,
+ "source_dataset_revision": "7ec0349fbbbf976581c2a90a8013b3a653a44594",
+ "runs": [
+  "run_20261219_evt4thave_127mm"
+ ],
+ "controls": [
+  "edmonds456_load_20261205",
+  "edmonds8431_load_20261205",
+  "everett4thave_load_20261219_p1",
+  "everett4thave_load_20261219_p2",
+  "everett4thave_load_20261219_p3",
+  "hwy99_antoff_20261115",
+  "hwy99_load_20261118",
+  "hwy99_load_20261119",
+  "hwy99_load_20261127",
+  "hwy99_load_20261202",
+  "load_strong_20261115",
+  "lynn18900_load_20261129",
+  "lynn18900_load_20261129b",
+  "lynn18900_load_20261129c",
+  "lynn19200_load_20261128",
+  "lynn19401_load_20261201",
+  "lynnwood840_load_20261208",
+  "lynnwood_antoff_20261116",
+  "lynnwood_load_20261118",
+  "muk11817_load_20261202",
+  "muk12426_load_20261118",
+  "muk12502_load_20261128",
+  "muk304_load_20261129",
+  "mukilteo621_load_20261218_p1",
+  "mukilteo621_load_20261218_p2",
+  "mukilteo621_load_20261218_p3",
+  "mukilteo_antoff_20261117",
+  "mukilteo_antoff_20261118"
+ ],
+ "matched_sets": [
+  "everett4thave_load_20261219_p1",
+  "everett4thave_load_20261219_p2",
+  "everett4thave_load_20261219_p3"
+ ],
+ "venues_without_matched_control": [],
+ "summary": {
+  "PRESENT_AT_A_MATCHED_VENUE": 14,
+  "ABSENT_AT_ALL_MATCHED_VENUES": 7,
+  "NO_USABLE_MATCHED_CONTROL": 1,
+  "AMBIGUOUS_AT_A_MATCHED_VENUE": 4
+ },
+ "pooled_vs_matched_differ": [],
+ "frequencies": [
+  {
+   "freq_hz": 403200000.0,
+   "class": "REFERENCE_HARMONIC_CANDIDATE",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 8,
+     "present_captures": 8,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 34.5,
+     "peak_db_max": 35.0
+    }
+   }
+  },
+  {
+   "freq_hz": 406501000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 18,
+     "present_captures": 0,
+     "absent_captures": 18,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.6
+    }
+   }
+  },
+  {
+   "freq_hz": 406508000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 18,
+     "present_captures": 0,
+     "absent_captures": 18,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 407296000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 15,
+     "present_captures": 14,
+     "absent_captures": 1,
+     "observing_sets": 3,
+     "peak_db_median": 7.5,
+     "peak_db_max": 7.9
+    }
+   }
+  },
+  {
+   "freq_hz": 407999000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "NO_USABLE_MATCHED_CONTROL",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_UNOBSERVED",
+     "observing_captures": 0,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 0,
+     "peak_db_median": null,
+     "peak_db_max": null
+    }
+   }
+  },
+  {
+   "freq_hz": 411392000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "AMBIGUOUS_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_AMBIGUOUS",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 5.1,
+     "peak_db_max": 5.2
+    }
+   }
+  },
+  {
+   "freq_hz": 415488000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 15,
+     "present_captures": 11,
+     "absent_captures": 4,
+     "observing_sets": 3,
+     "peak_db_median": 7.4,
+     "peak_db_max": 8.3
+    }
+   }
+  },
+  {
+   "freq_hz": 415616000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "AMBIGUOUS_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_AMBIGUOUS",
+     "observing_captures": 15,
+     "present_captures": 5,
+     "absent_captures": 5,
+     "observing_sets": 3,
+     "peak_db_median": 5.0,
+     "peak_db_max": 7.8
+    }
+   }
+  },
+  {
+   "freq_hz": 417600000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 2,
+     "absent_captures": 1,
+     "observing_sets": 3,
+     "peak_db_median": 9.8,
+     "peak_db_max": 10.2
+    }
+   }
+  },
+  {
+   "freq_hz": 419712000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "AMBIGUOUS_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_AMBIGUOUS",
+     "observing_captures": 6,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 6.2,
+     "peak_db_max": 7.2
+    }
+   }
+  },
+  {
+   "freq_hz": 427904000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 8.3,
+     "peak_db_max": 8.5
+    }
+   }
+  },
+  {
+   "freq_hz": 436096000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 11.5,
+     "peak_db_max": 11.6
+    }
+   }
+  },
+  {
+   "freq_hz": 444288000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 9,
+     "present_captures": 8,
+     "absent_captures": 1,
+     "observing_sets": 3,
+     "peak_db_median": 9.1,
+     "peak_db_max": 11.5
+    }
+   }
+  },
+  {
+   "freq_hz": 444416000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 18,
+     "present_captures": 17,
+     "absent_captures": 1,
+     "observing_sets": 3,
+     "peak_db_median": 9.6,
+     "peak_db_max": 11.2
+    }
+   }
+  },
+  {
+   "freq_hz": 444787000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 18,
+     "present_captures": 0,
+     "absent_captures": 18,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.4
+    }
+   }
+  },
+  {
+   "freq_hz": 444989000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 18,
+     "present_captures": 0,
+     "absent_captures": 18,
+     "observing_sets": 3,
+     "peak_db_median": 0.2,
+     "peak_db_max": 0.5
+    }
+   }
+  },
+  {
+   "freq_hz": 445056000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 18,
+     "present_captures": 0,
+     "absent_captures": 18,
+     "observing_sets": 3,
+     "peak_db_median": 1.0,
+     "peak_db_max": 2.0
+    }
+   }
+  },
+  {
+   "freq_hz": 448384000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 4,
+     "absent_captures": 2,
+     "observing_sets": 3,
+     "peak_db_median": 6.8,
+     "peak_db_max": 8.1
+    }
+   }
+  },
+  {
+   "freq_hz": 448512000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 9,
+     "present_captures": 7,
+     "absent_captures": 2,
+     "observing_sets": 3,
+     "peak_db_median": 8.7,
+     "peak_db_max": 9.0
+    }
+   }
+  },
+  {
+   "freq_hz": 452608000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 6,
+     "present_captures": 4,
+     "absent_captures": 2,
+     "observing_sets": 3,
+     "peak_db_median": 14.6,
+     "peak_db_max": 14.7
+    }
+   }
+  },
+  {
+   "freq_hz": 454056000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 3,
+     "peak_db_median": 1.0,
+     "peak_db_max": 1.4
+    }
+   }
+  },
+  {
+   "freq_hz": 454250000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_ABSENT",
+   "matched_verdict": "ABSENT_AT_ALL_MATCHED_VENUES",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_ABSENT",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 3,
+     "observing_sets": 3,
+     "peak_db_median": 1.0,
+     "peak_db_max": 1.0
+    }
+   }
+  },
+  {
+   "freq_hz": 455998000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_AMBIGUOUS",
+   "matched_verdict": "AMBIGUOUS_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_AMBIGUOUS",
+     "observing_captures": 3,
+     "present_captures": 0,
+     "absent_captures": 2,
+     "observing_sets": 3,
+     "peak_db_median": 2.7,
+     "peak_db_max": 3.0
+    }
+   }
+  },
+  {
+   "freq_hz": 456704000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 18,
+     "present_captures": 16,
+     "absent_captures": 2,
+     "observing_sets": 3,
+     "peak_db_median": 10.6,
+     "peak_db_max": 10.9
+    }
+   }
+  },
+  {
+   "freq_hz": 464896000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 13.0,
+     "peak_db_max": 13.2
+    }
+   }
+  },
+  {
+   "freq_hz": 468992000.0,
+   "class": "SINGLE_RUN",
+   "pooled_state": "LOAD_PRESENT",
+   "matched_verdict": "PRESENT_AT_A_MATCHED_VENUE",
+   "matched": {
+    "run_20261219_evt4thave_127mm": {
+     "site": "evt4thave",
+     "state": "LOAD_PRESENT",
+     "observing_captures": 3,
+     "present_captures": 3,
+     "absent_captures": 0,
+     "observing_sets": 3,
+     "peak_db_median": 13.0,
+     "peak_db_max": 13.1
+    }
+   }
+  }
+ ]
+}
