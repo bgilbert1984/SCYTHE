@@ -106,5 +106,16 @@ class Cli(unittest.TestCase):
         self.assertEqual(va.main([os.path.join(HERE, "records", "exp1_table.json"), rec, "--out", os.devnull]), 2)
 
 
+class Binding(unittest.TestCase):
+    def test_v2_record_is_sealed_and_bound_to_the_code_files_that_will_run(self):
+        rec = pr.load_json(os.path.join(HERE, "records", "exp1_v2_antenna_length.sealed.json"))
+        self.assertEqual(rec["spec_sha256"], "e80472a9086530adcd7bd12a6c0b0254d5c5c4aa8a92f1068091f580f0026ae5")
+        files = rec["code_binding"]["files"]
+        for f in ("exp1_v2_analysis.py", "exp1_v2_extract.py", "exp1_analysis.py", "exp1_extract.py", "prereg.py"):
+            self.assertIn("scripts/s521_prereg/" + f, files)
+        self.assertIn("scripts/s521_persistence/persistence_pass.py", files)
+        self.assertTrue(pr.assert_ready_to_read(rec))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

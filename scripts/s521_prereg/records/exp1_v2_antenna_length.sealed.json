@@ -1,4 +1,15 @@
 {
+ "code_binding": {
+  "chain_sha256": "e9fe02a1f2797c56faf1d31b1a7ba8f74f2199f1c07a4c5fa6e16290ba3c1649",
+  "files": {
+   "scripts/s521_persistence/persistence_pass.py": "072920aafc85ab6b9c3057ff31ad28549d5f05138968de36d3b51eb7f884750d",
+   "scripts/s521_prereg/exp1_analysis.py": "dce6211025dad1686cd18800132c708d80f5485d73f09ce7dd303efcbc8273c9",
+   "scripts/s521_prereg/exp1_extract.py": "24931cbb0cbdf9f40396559f69a57c4f4e97d58b861f48be81b11f32460f6c7e",
+   "scripts/s521_prereg/exp1_v2_analysis.py": "8f2b3db90a55b93cdbbcce413e911f02546541122ee716bd1664ee8eb1d07f37",
+   "scripts/s521_prereg/exp1_v2_extract.py": "199c82fdf2ba4041c39861609fbd15c52bb9ec07bd0bbd4aa1b3e16474d641ee",
+   "scripts/s521_prereg/prereg.py": "a647aa7fdaf6934a5d1457877be471eff7ad0b9f699d77fa549bd8001f05661c"
+  }
+ },
  "exposed_included_sets": [
   "edmonds456_load_20261205",
   "edmonds8431_load_20261205",
