@@ -38,6 +38,6 @@ Five of the 11 lines depend on the antenna at this venue by the pass's own rule,
 
 ## Limits
 - One run, one antenna length (538 mm as stated), one venue; nothing was varied.
-- Seven lines have only 3 detecting visits; the persistence rule allows that at 3 covering visits.
+- Five lines have only 3 detecting visits (428.785, 451.991, 452.050, 453.575 and 464.906 MHz); the persistence rule allows that at 3 covering visits.
 - The matched control was taken before the run on the same evening, not during it.
 - No catalogue entry, classification or origin claim; band assignments were not looked at.
