@@ -1,0 +1,490 @@
+{
+ "provenance": {
+  "analysis_schema_version": 3,
+  "source_dataset_revision": "7ec0349fbbbf976581c2a90a8013b3a653a44594",
+  "captures_parquet_sha256": "6432d202db3dee7a83a56206edb7745df3987bf2c32154fd1b74fc40e1c974b6",
+  "capture_manifest_sha256": "768a93f3608e677c9df6a6896f39baf1ba3a8f4c0eb82c91c34b7474aafc7b53",
+  "detection_document_sha256": {
+   "run_20261218_mukilteo621_538mm": "dd14a2cc170c28555e2154849bb8c6ae5ef63ed35e33f5c3ed3a12d5bc8418cc"
+  },
+  "analysis_config_sha256": "d3267575b26c563c348f28546c24a599a917cc182bed97f7e2675f210377d769",
+  "analysis_code_sha256": "072920aafc85ab6b9c3057ff31ad28549d5f05138968de36d3b51eb7f884750d",
+  "software": {
+   "git_head": null,
+   "git_dirty": null
+  },
+  "expected_visits": 192,
+  "processed_visits": 192,
+  "integrity_verified": true,
+  "capture_manifest_sha256_by_run": {
+   "run_20261218_mukilteo621_538mm": "73b3af160e87d7630d66506a271cfc3e58488a49428b2119a00928eb328f1062"
+  }
+ },
+ "config": {
+  "nfft": 4096,
+  "edge_hz": 920000.0,
+  "dc_guard_hz": 15000.0,
+  "canary_hz": 255996.0,
+  "canary_guard_hz": 1500.0,
+  "floor_half_bins": 100,
+  "detect_db": 10.0,
+  "max_width_bins": 12,
+  "clip_max_pct": 0.001,
+  "min_cover": 3,
+  "min_persist": 0.6,
+  "quiet_persist": 0.2,
+  "min_spread_hz": 50000.0,
+  "ref_hz": 28800000.0,
+  "ref_tol_hz": 2000.0,
+  "group_max_diameter_hz": 3000.0,
+  "presence_tol_bins": 2,
+  "expected_bytes": 8388608,
+  "present_db": 6.0,
+  "absent_db": 3.0,
+  "control_present_fraction": 0.6,
+  "control_absent_fraction": 0.8,
+  "control_min_captures": 3,
+  "control_search_hz": 3000.0,
+  "spectrum_decimals": 1,
+  "settled_min_slices": 30
+ },
+ "window_mode": "settled",
+ "runs": {
+  "run_20261218_mukilteo621_538mm": {
+   "site_key": "muk621",
+   "visits_used": 154,
+   "visits_excluded": 38,
+   "observable_fraction_400_470_mhz": 0.6893,
+   "persistent_lines": 11,
+   "rf_fixed_persistent_lines": 11
+  }
+ },
+ "class_counts": {
+  "REFERENCE_HARMONIC_CANDIDATE": 1,
+  "SINGLE_RUN": 10
+ },
+ "distinct_rf_fixed_frequencies": 11,
+ "classified": [
+  {
+   "freq_hz": 403200000.0,
+   "freq_min_hz": 403200000.0,
+   "freq_max_hz": 403200000.0,
+   "class": "REFERENCE_HARMONIC_CANDIDATE",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 34.7,
+   "reference_harmonic": {
+    "n": 14,
+    "offset_hz": 0.0
+   },
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 403200000.0,
+     "persistence": 1.0,
+     "covering_visits": 9,
+     "detecting_visits": 9,
+     "centre_offset_spread_khz": 1685.5,
+     "mean_snr_db": 34.7
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 9,
+     "detecting_visits": 9,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 1685.5,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 422400000.0,
+   "freq_min_hz": 422400000.0,
+   "freq_max_hz": 422400000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 13.0,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 422400000.0,
+     "persistence": 0.889,
+     "covering_visits": 9,
+     "detecting_visits": 8,
+     "centre_offset_spread_khz": 1435.0,
+     "mean_snr_db": 13.0
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 9,
+     "detecting_visits": 8,
+     "persistence": 0.889,
+     "centre_offset_spread_khz": 1435.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 428785000.0,
+   "freq_min_hz": 428785000.0,
+   "freq_max_hz": 428785000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 14.8,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 428785000.0,
+     "persistence": 1.0,
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "centre_offset_spread_khz": 150.0,
+     "mean_snr_db": 14.8
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 150.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 446400000.0,
+   "freq_min_hz": 446400000.0,
+   "freq_max_hz": 446400000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 14.6,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 446400000.0,
+     "persistence": 1.0,
+     "covering_visits": 5,
+     "detecting_visits": 5,
+     "centre_offset_spread_khz": 705.0,
+     "mean_snr_db": 14.6
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 5,
+     "detecting_visits": 5,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 705.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 451200000.0,
+   "freq_min_hz": 451200000.0,
+   "freq_max_hz": 451200000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 11.1,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 451200000.0,
+     "persistence": 0.8,
+     "covering_visits": 5,
+     "detecting_visits": 4,
+     "centre_offset_spread_khz": 561.0,
+     "mean_snr_db": 11.1
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 5,
+     "detecting_visits": 4,
+     "persistence": 0.8,
+     "centre_offset_spread_khz": 561.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 451262000.0,
+   "freq_min_hz": 451262000.0,
+   "freq_max_hz": 451262000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 16.2,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 451262000.0,
+     "persistence": 1.0,
+     "covering_visits": 5,
+     "detecting_visits": 5,
+     "centre_offset_spread_khz": 561.0,
+     "mean_snr_db": 16.2
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 5,
+     "detecting_visits": 5,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 561.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 451991000.0,
+   "freq_min_hz": 451991000.0,
+   "freq_max_hz": 451991000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 25.2,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 451991000.0,
+     "persistence": 1.0,
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "centre_offset_spread_khz": 150.0,
+     "mean_snr_db": 25.2
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 150.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 452050000.0,
+   "freq_min_hz": 452050000.0,
+   "freq_max_hz": 452050000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 13.5,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 452050000.0,
+     "persistence": 1.0,
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "centre_offset_spread_khz": 150.0,
+     "mean_snr_db": 13.5
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 150.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 453575000.0,
+   "freq_min_hz": 453575000.0,
+   "freq_max_hz": 453575000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 15.6,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 453575000.0,
+     "persistence": 0.6,
+     "covering_visits": 5,
+     "detecting_visits": 3,
+     "centre_offset_spread_khz": 1066.0,
+     "mean_snr_db": 15.6
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 5,
+     "detecting_visits": 3,
+     "persistence": 0.6,
+     "centre_offset_spread_khz": 1066.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 464896000.0,
+   "freq_min_hz": 464896000.0,
+   "freq_max_hz": 464896000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 11.0,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 464896000.0,
+     "persistence": 0.667,
+     "covering_visits": 3,
+     "detecting_visits": 2,
+     "centre_offset_spread_khz": 150.0,
+     "mean_snr_db": 11.0
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 3,
+     "detecting_visits": 2,
+     "persistence": 0.667,
+     "centre_offset_spread_khz": 150.0,
+     "rf_fixed": true
+    }
+   }
+  },
+  {
+   "freq_hz": 464906000.0,
+   "freq_min_hz": 464906000.0,
+   "freq_max_hz": 464906000.0,
+   "class": "SINGLE_RUN",
+   "unresolved_association": false,
+   "runs_detecting": 1,
+   "runs_observed": 1,
+   "sites_detecting": [
+    "muk621"
+   ],
+   "sites_observed": [
+    "muk621"
+   ],
+   "max_snr_db": 28.5,
+   "reference_harmonic": null,
+   "members": [
+    {
+     "run": "run_20261218_mukilteo621_538mm",
+     "freq_hz": 464906000.0,
+     "persistence": 1.0,
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "centre_offset_spread_khz": 250.0,
+     "mean_snr_db": 28.5
+    }
+   ],
+   "per_run": {
+    "run_20261218_mukilteo621_538mm": {
+     "state": "DETECTING",
+     "covering_visits": 3,
+     "detecting_visits": 3,
+     "persistence": 1.0,
+     "centre_offset_spread_khz": 250.0,
+     "rf_fixed": true
+    }
+   }
+  }
+ ]
+}
