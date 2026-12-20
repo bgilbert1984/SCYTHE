@@ -6,9 +6,8 @@
 
 ---
 
-For a few weeks dedirock held a 46 GB mirror of our public RF evidence set. Its disk
-went from 57% to 98% full, a 970 MB graph snapshot out-of-memory-killed the live
-hypergraph, and every new capture needed a decision about what to delete first.
+For a while dedirock held a 46 GB mirror of our public RF evidence set. The disk sat
+at 98% full, and every new capture needed a decision about what to delete first.
 This week we deleted the mirror and ran two persistence passes anyway. The passes
 read the data straight from Hugging Face, one window at a time, and kept none of it.
 This post describes how that works and what it does and does not give you.
@@ -49,7 +48,7 @@ error for that visit and the run does not reconcile.
 
 ## What it cost
 
-Both runs finished in about ten minutes each, with two workers. Nothing but the
+The 538 mm run took about ten minutes with two workers. Nothing but the
 detection documents and logs was written to dedirock; peak scratch was a couple of
 windows per worker. Retiring the mirror took dedirock from 98% to 57% disk use, 49 GB
 free. Before deleting it we verified the mirror against the hub, and kept a short
@@ -100,6 +99,6 @@ re-stream the same revision and reproduce a result.
 ## The rule that came out of it
 
 New captures go to Hugging Face and an evidence PR first. The analysis streams from
-there, writes a small signed-off document, and the raw windows are never copied to a
+there, writes a small result document, and the raw windows are never copied to a
 second place that has to be kept in sync, paid for or cleaned up. The dataset is the
 only copy that matters, and every claim points at a commit.
