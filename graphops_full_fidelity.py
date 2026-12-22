@@ -223,6 +223,14 @@ def _trace_frame(trace: Dict[str, Any]) -> Dict[str, Any]:
         # speed-of-light check, `geo_physically_impossible` / `geo_check`).
         if hop.get("physics_anomaly") is not None:
             frame["differential_rtt_anomaly"] = hop["physics_anomaly"]
+        check = frame.get("geo_check")
+        if isinstance(check, dict) and isinstance(check.get("vantage_bound"), dict):
+            # The probe-to-claim distance and its limit are local evidence: with the claim's coordinates in
+            # this same capsule they are range circles that locate the probe. Whitelist what may leave.
+            from geo_physics import VANTAGE_BOUND_DISCLOSED_KEYS
+            frame["geo_check"] = {**check, "vantage_bound": {
+                key: check["vantage_bound"][key] for key in VANTAGE_BOUND_DISCLOSED_KEYS
+                if key in check["vantage_bound"]}}
         hops.append(_safe_mapping(frame))
     return {
         "evidenceId": trace.get("evidenceId"),
@@ -547,8 +555,11 @@ corroboration. RTT magnitude alone cannot classify a path as local, nearby, shor
 long-haul. A traceroute's last responding hop is not evidence that the packet path ended there.
 A hop flagged geo_physically_impossible (see geoPhysics) has a GeoIP claim that cannot coexist with
 another hop's claim under the speed-of-light bound on the two measured RTTs: at least one claim of each
-conflicting pair is wrong, and the flagged claim is the one a greedy minimal cover selected, not a proven
-culprit. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
+conflicting pair is wrong, and a claim whose geo_check.basis is only PAIRWISE_BOUND is the one a greedy minimal
+cover selected, not a proven culprit. A claim whose basis includes VANTAGE_BOUND is farther from the probe than
+the speed of light allows in half its RTT (geo_check.vantage_bound.light_limit_km is that bound, ignoring slack
+and uncertainty): that is a finding about that claim alone, resting on the probe's configured position, which
+is never named and from which no distance to any hop is given. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
 that the location is confirmed; NOT_CHECKED means a located claim or an RTT was missing.
 The capsule does not say where the traceroute was run from: never name the probe's vantage, and the
 target host is the destination, not the source.

@@ -1,7 +1,8 @@
+import json
 import unittest
 
-from geo_physics import (BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED, STATUS_NOT_CHECKED,
-                         STATUS_NOT_REFUTED, check_hops, haversine_km)
+from geo_physics import (BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
+                         STATUS_NOT_CHECKED, STATUS_NOT_REFUTED, check_hops, haversine_km, vantage_from_env)
 
 BUFFALO = (42.8864, -78.8784)
 CHICAGO = (41.8781, -87.6298)
@@ -9,6 +10,14 @@ DALLAS = (32.7767, -96.7970)
 TORONTO = (43.6532, -79.3832)
 MONTREAL = (45.5017, -73.5673)
 WATTRELOS = (50.7000, 3.2167)
+CLEVELAND = (41.4993, -81.6944)
+CEDAR_KNOLLS = (40.8200, -74.4500)
+NEW_YORK = (40.7128, -74.0060)
+LISBON = (38.7223, -9.1393)
+SAN_JOSE = (37.3382, -121.8863)
+SAO_PAULO = (-23.5505, -46.6333)
+DALLAS_VANTAGE = {"lat": DALLAS[0], "lon": DALLAS[1], "accuracy_km": 20}
+BUFFALO_PROBE = {"lat": 42.893, "lon": -78.873, "accuracy_km": 10}      # dedirock, BUF1 data center, Buffalo NY
 
 
 def hop(number, ip, rtt, place=None, **extra):
@@ -106,6 +115,131 @@ class PhysicsBoundTests(unittest.TestCase):
         near_b = hop(2, "b", 1.0, DALLAS)
         near_b["geo"]["accuracy_km"] = 5000
         self.assertEqual(check_hops([near_a, near_b])[1]["contradictedHops"], [])
+
+
+class VantageBoundTests(unittest.TestCase):
+    def trace(self):
+        """Hops from two observed traces, probed from a vantage near Dallas."""
+        return [hop(7, "66.28.4.142", 1.43, BUFFALO), hop(8, "a", 3.83, DALLAS), hop(9, "b", 12.95, DALLAS),
+                hop(10, "c", 13.01, CEDAR_KNOLLS), hop(11, "d", 123.18, SAO_PAULO)]
+
+    def test_the_observed_dedirock_traces_blame_the_dallas_hop_not_the_buffalo_one(self):
+        # Two host traces from dedirock (Buffalo), whose tooltips list last-seen 2026-12-21T23:19Z and
+        # 2026-12-22T00:05Z (UTC; the pasted tooltips do not carry the trace's own time). The pairwise check
+        # could not tell which of Buffalo (1.4 ms) and Dallas (3.8 ms) was wrong and picked Buffalo, the
+        # correct one.
+        first = [hop(7, "66.28.4.142", 1.43, BUFFALO), hop(8, "154.54.168.5", 3.83, DALLAS),
+                 hop(9, "154.54.162.170", 12.95, DALLAS), hop(10, "154.54.0.142", 13.01, CEDAR_KNOLLS),
+                 hop(11, "154.54.88.2", 123.18, SAO_PAULO), hop(19, "2.18.113.234", 136.76, NEW_YORK)]
+        second = [hop(7, "66.28.4.142", 1.37, BUFFALO), hop(8, "154.54.169.181", 3.94, DALLAS),
+                  hop(9, "154.54.6.221", 10.19, CLEVELAND), hop(10, "154.54.166.73", 18.72, DALLAS),
+                  hop(16, "154.24.30.130", 57.89, TORONTO), hop(18, "185.226.198.23", 66.26, SAN_JOSE)]
+        for trace in (first, second):
+            self.assertEqual(check_hops(trace)[1]["contradictedHops"], [7])
+            annotated, summary = check_hops(trace, vantage=BUFFALO_PROBE)
+            self.assertEqual(summary["contradictedHops"], [8])
+            by_hop = {h["hop"]: h for h in annotated}
+            self.assertEqual(by_hop[7]["geo_check"]["status"], STATUS_NOT_REFUTED)
+            self.assertEqual(by_hop[8]["geo_check"]["basis"], [BASIS_VANTAGE, BASIS_PAIRWISE])
+
+    def test_without_a_vantage_nothing_changes(self):
+        annotated, summary = check_hops(self.trace())
+        self.assertFalse(summary["vantageBoundApplied"])
+        self.assertEqual(summary["method"], "PAIRWISE_SPEED_OF_LIGHT_BOUND")
+        self.assertEqual(summary["vantageContradictedHops"], [])
+        self.assertEqual(summary["contradictedHops"], [7])
+
+    def test_a_claim_closer_in_time_than_in_distance_is_refuted_on_its_own(self):
+        # 13 ms round trip is at most 1,950 km at the speed of light; Dallas to Cedar Knolls is about 2,170 km.
+        # The pairwise check cannot see this: 13 + 12.95 ms allows 3,900 km between the two hops.
+        self.assertEqual(check_hops(self.trace())[1]["contradictedHops"], [7])
+        annotated, summary = check_hops(self.trace(), vantage=DALLAS_VANTAGE)
+        by_hop = {h["hop"]: h for h in annotated}
+        self.assertEqual(summary["contradictedHops"], [7, 10])
+        self.assertEqual(summary["vantageContradictedHops"], [7, 10])
+        self.assertEqual(summary["method"], "PAIRWISE_AND_VANTAGE_SPEED_OF_LIGHT_BOUND")
+        check = by_hop[10]["geo_check"]
+        self.assertEqual(check["status"], STATUS_CONTRADICTED)
+        self.assertEqual(check["basis"], [BASIS_VANTAGE])
+        self.assertGreater(check["vantage_bound"]["distance_km"], check["vantage_bound"]["max_km"])
+        self.assertEqual(by_hop[10]["geo_physically_impossible"], True)
+
+    def test_a_vantage_refuted_claim_resolves_its_pairs_so_no_correct_claim_is_blamed(self):
+        hops = [hop(1, "a", 2.0, BUFFALO), hop(2, "b", 2.0, DALLAS)]
+        self.assertEqual(len(check_hops(hops)[1]["contradictedHops"]), 1)   # pairwise: one of two, undecided
+        annotated, summary = check_hops(hops, vantage=DALLAS_VANTAGE)
+        self.assertEqual(summary["contradictedHops"], [1])                  # Buffalo cannot be 2 ms from Dallas
+        by_hop = {h["hop"]: h for h in annotated}
+        self.assertEqual(by_hop[1]["geo_check"]["basis"], [BASIS_VANTAGE, BASIS_PAIRWISE])
+        self.assertEqual(by_hop[2]["geo_check"]["status"], STATUS_NOT_REFUTED)
+        self.assertEqual(summary["conflictingPairs"], 1)
+
+    def test_possible_but_implausible_claims_are_never_flagged(self):
+        # The bound is the speed of light in vacuum: slow routes, detours and far claims at high RTT pass.
+        hops = [hop(1, "a", 57.89, TORONTO), hop(2, "b", 136.21, NEW_YORK), hop(3, "c", 66.26, LISBON)]
+        annotated, summary = check_hops(hops, vantage=DALLAS_VANTAGE)
+        self.assertEqual(summary["contradictedHops"], [])
+        self.assertTrue(all(h["geo_check"]["status"] == STATUS_NOT_REFUTED for h in annotated))
+
+    def test_a_vague_vantage_loosens_the_bound(self):
+        hops = [hop(1, "a", 13.01, CEDAR_KNOLLS)]
+        self.assertEqual(check_hops(hops, vantage=DALLAS_VANTAGE)[1]["contradictedHops"], [1])
+        vague = {**DALLAS_VANTAGE, "accuracy_km": 500}
+        self.assertEqual(check_hops(hops, vantage=vague)[1]["contradictedHops"], [])
+
+    def test_the_vantage_position_is_not_copied_into_the_result(self):
+        secret = {"lat": 32.91234, "lon": -96.63456, "accuracy_km": 21.5}   # distinct from every claim's coordinates
+        annotated, summary = check_hops(self.trace(), vantage=secret)
+        self.assertEqual(summary["vantageContradictedHops"], [7, 10])
+        blob = json.dumps([annotated, summary])
+        for needle in ("32.91234", "-96.63456", "21.5"):
+            self.assertNotIn(needle, blob)
+
+    def test_an_unusable_vantage_is_ignored_not_guessed(self):
+        for bad in ({"lat": 95.0, "lon": 0.0}, {"lat": "x", "lon": 1}, {"lon": 1.0}, "Dallas", 5, {}):
+            annotated, summary = check_hops(self.trace(), vantage=bad)
+            self.assertFalse(summary["vantageBoundApplied"], bad)
+            self.assertEqual(summary["contradictedHops"], [7])
+
+    def test_the_vantage_comes_from_the_environment_and_defaults_its_accuracy(self):
+        self.assertIsNone(vantage_from_env({}))
+        self.assertIsNone(vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78"}))
+        self.assertIsNone(vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "999", "SCYTHE_PROBE_VANTAGE_LON": "1"}))
+        found = vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78", "SCYTHE_PROBE_VANTAGE_LON": "-96.8"})
+        self.assertEqual(found, {"lat": 32.78, "lon": -96.8, "accuracy_km": 100.0, "config_id": None})
+        found = vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78", "SCYTHE_PROBE_VANTAGE_LON": "-96.8",
+                                  "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "30"})
+        self.assertEqual(found["accuracy_km"], 30.0)
+
+    def test_a_missing_accuracy_defaults_but_a_malformed_one_disables_the_bound(self):
+        base = {"SCYTHE_PROBE_VANTAGE_LAT": "42.893", "SCYTHE_PROBE_VANTAGE_LON": "-78.873"}
+        for missing in ({}, {"SCYTHE_PROBE_VANTAGE_ACCURACY_KM": ""}, {"SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "  "}):
+            self.assertEqual(vantage_from_env({**base, **missing})["accuracy_km"], 100.0, missing)
+        for bad in ("garbage", "-1", "nan", "inf", "-inf", "1e999", "10 km"):
+            self.assertIsNone(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": bad}), bad)
+            annotated, summary = check_hops(self.trace(), vantage=vantage_from_env(
+                {**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": bad}))
+            self.assertFalse(summary["vantageBoundApplied"], bad)
+        for bad in ("garbage", -1, float("nan"), float("inf"), True):
+            self.assertFalse(check_hops(self.trace(), vantage={**BUFFALO_PROBE, "accuracy_km": bad})[1]
+                             ["vantageBoundApplied"], bad)
+        self.assertEqual(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "0"})["accuracy_km"], 0.0)
+
+    def test_the_config_id_ties_a_result_to_its_configuration_without_carrying_a_position(self):
+        base = {"SCYTHE_PROBE_VANTAGE_LAT": "42.893", "SCYTHE_PROBE_VANTAGE_LON": "-78.873"}
+        self.assertIsNone(check_hops(self.trace(), vantage=vantage_from_env(base))[1]["vantageConfigId"])
+        with_id = vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ID": "dedirock-egress-v1"})
+        self.assertEqual(check_hops(self.trace(), vantage=with_id)[1]["vantageConfigId"], "dedirock-egress-v1")
+        self.assertIsNone(check_hops(self.trace())[1]["vantageConfigId"])         # no vantage, no id
+        for bad in ("42.893,-78.873", "has space", "-leading-dash", "x" * 65, "a/b"):
+            self.assertIsNone(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ID": bad}), bad)
+
+    def test_slack_is_applied_once_per_claim_to_the_vantage_bound(self):
+        d = haversine_km(*DALLAS, *CLEVELAND)
+        rtt = (d - 40) / C_KM_PER_RTT_MS                 # bound 40 km short of the distance
+        no_acc = {**DALLAS_VANTAGE, "accuracy_km": 0}
+        self.assertEqual(check_hops([hop(1, "a", rtt, CLEVELAND)], vantage=no_acc)[1]["contradictedHops"], [])
+        self.assertEqual(check_hops([hop(1, "a", rtt, CLEVELAND)], vantage=no_acc, slack_km=0)[1]["contradictedHops"], [1])
 
 
 if __name__ == "__main__":

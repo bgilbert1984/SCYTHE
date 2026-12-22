@@ -684,6 +684,80 @@ class HostTraceGeoPhysicsEndpointTests(unittest.TestCase):
         self.assertEqual(kept['geo_check']['status'], 'CONTRADICTED')
 
 
+class VantageBoundDisclosureTests(unittest.TestCase):
+    """From the configured probe position to the GraphOps capsule: the contradiction is kept, the position
+    and every probe-to-claim distance are not."""
+    LAT, LON = 42.87654, -78.81234          # distinctive, so a leak of the position cannot hide in other data
+
+    @patch('scythe_orchestrator._proxy_post')
+    @patch('scythe_orchestrator._proxy_post_with_status')
+    @patch('scythe_orchestrator._get_primary_instance_port', return_value=1234)
+    @patch('scythe_orchestrator._graphops_directive_authorized', return_value=True)
+    def test_vantage_refutations_reach_the_capsule_without_ranging_the_probe(
+            self, _authorized, _port, resolve, proxy):
+        import json as _json
+        import os
+        from geo_physics import haversine_km
+        from scythe_orchestrator import _HOST_TRACE_CACHE
+        _HOST_TRACE_CACHE.clear()
+        _trace, resolved = evidence_fixture()
+        resolve.return_value = (resolved, 200)
+        # Three claims too far from the probe for their RTT, each at its own distinct place, plus one that is fine.
+        far = {1: ('Dallas', 32.7767, -96.7970, 3.9), 2: ('Denver', 39.7392, -104.9903, 6.0),
+               3: ('Seattle', 47.6062, -122.3321, 9.0)}
+        hops = [{'hop': n, 'ip': f'10.77.0.{n}', 'rtt_ms': r, 'geo': {'lat': la, 'lon': lo, 'city': c}}
+                for n, (c, la, lo, r) in far.items()]
+        hops.append({'hop': 4, 'ip': '10.77.0.4', 'rtt_ms': 20.0,
+                     'geo': {'lat': 40.7128, 'lon': -74.0060, 'city': 'New York'}})
+        proxy.side_effect = lambda port, path, body=None, timeout=0: (
+            {'status': 'ok', 'rtt_avg_ms': 20.0} if path.endswith('probe') else
+            {'status': 'ok', 'hops': [dict(h) for h in hops]})
+        env = {'SCYTHE_PROBE_VANTAGE_LAT': str(self.LAT), 'SCYTHE_PROBE_VANTAGE_LON': str(self.LON),
+               'SCYTHE_PROBE_VANTAGE_ACCURACY_KM': '7.25', 'SCYTHE_PROBE_VANTAGE_ID': 'test-egress-v1'}
+        with patch.dict(os.environ, env):
+            response = app.test_client().post('/api/graphops/host-trace', json={
+                'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact', 'maxHops': 20})
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+
+        # Local result: the contradiction, with the exact distances kept as local analytic evidence.
+        self.assertEqual(result['geoPhysics']['vantageContradictedHops'], [1, 2, 3])
+        self.assertEqual(result['geoPhysics']['vantageConfigId'], 'test-egress-v1')
+        local = {h['hop']: h for h in result['traceroute']['hops']}
+        self.assertEqual(local[4]['geo_check']['status'], 'NOT_REFUTED')
+        distances = {}
+        for number, (_c, la, lo, _r) in far.items():
+            bound = local[number]['geo_check']['vantage_bound']
+            self.assertTrue(bound['refuted'])
+            self.assertGreater(bound['distance_km'], bound['max_km'])
+            distances[number] = haversine_km(self.LAT, self.LON, la, lo)
+
+        # Capsule: the contradiction survives, the ranging data does not.
+        selection = {'kind': 'graph-node', 'entityId': 'host:20.189.172.33', 'graphRevision': 'graph-exact'}
+        capsule = build_full_fidelity_capsule('q', selection, resolved, result)
+        frames = {h['hop']: h for h in capsule['hostTrace']['traceroute']['hops']}
+        for number in far:
+            check = frames[number]['geo_check']
+            self.assertEqual(check['status'], 'CONTRADICTED')
+            self.assertIn('VANTAGE_BOUND', check['basis'])
+            self.assertEqual(set(check['vantage_bound']), {'refuted', 'light_limit_km'})
+            self.assertTrue(check['vantage_bound']['refuted'])
+        self.assertEqual(capsule['hostTrace']['geoPhysics']['vantageContradictedHops'], [1, 2, 3])
+        blob = _json.dumps(capsule)
+        # (hop-to-hop `distance_km` in pairwise conflicts is legitimate and says nothing about the probe)
+        for needle in (str(self.LAT), str(self.LON), '7.25'):
+            self.assertNotIn(needle, blob, needle)
+        for number, distance in distances.items():
+            local_bound = local[number]['geo_check']['vantage_bound']
+            for value in (distance, local_bound['distance_km'], local_bound['max_km'],
+                          local_bound['distance_km'] - local_bound['max_km']):
+                self.assertNotIn(f'{value:.1f}', blob, f'hop {number}: {value}')
+        # What the model is told matches what it is given.
+        from graphops_full_fidelity import _SYSTEM_PROMPT
+        self.assertIn('light_limit_km', _SYSTEM_PROMPT)
+        self.assertNotIn('gives that distance and limit', _SYSTEM_PROMPT)
+
+
 def _trace_102_67_165_90():
     """The 2026-12-13 trace to 102.67.165.90 (Dallas / New York / Dar es Salaam / Johannesburg claims)."""
     from geo_physics import check_hops
