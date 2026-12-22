@@ -142,6 +142,7 @@ jobs:
             test_eve_graph_ingest \
             test_eve_grpc_retry \
             test_geo_physics \
+            test_vantage_selftest \
             test_graph_event_fields \
             test_graphfusion \
             test_graphops_address_context \

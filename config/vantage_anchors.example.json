@@ -1,0 +1,8 @@
+{
+  "_comment": "EXAMPLE. Anchors for vantage_selftest.py: hosts whose physical position you trust. Anchors are trust roots in both directions: a wrong anchor position can make a correct vantage look impossible AND can let a wrong vantage pass, so check each one against its operator's own statement of where it is. NIST allows at most one query per server every 4 seconds: the self-test sends one request per server and is cached, so do not run the command line in a loop. These are NIST Internet Time Service servers (https://tf.nist.gov/tf-cgi/servers.cgi lists each server and its site); they answer SNTP on UDP 123. Coordinates are approximate (a few km); accuracy_km says how approximate. Copy to a path of your choice and set SCYTHE_PROBE_VANTAGE_ANCHORS to it. Add anchors close to the probe if you can: only an anchor that answers within a few ms can say anything about where the probe is.",
+  "anchors": [
+    {"name": "NIST Gaithersburg MD", "host": "time-a-g.nist.gov", "lat": 39.134, "lon": -77.215, "accuracy_km": 10, "method": "ntp"},
+    {"name": "NIST Boulder CO", "host": "time-a-b.nist.gov", "lat": 39.995, "lon": -105.263, "accuracy_km": 10, "method": "ntp"},
+    {"name": "NIST WWV Fort Collins CO", "host": "time-a-wwv.nist.gov", "lat": 40.681, "lon": -105.044, "accuracy_km": 10, "method": "ntp"}
+  ]
+}
