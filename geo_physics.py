@@ -15,11 +15,20 @@ The bound is the vacuum speed of light, not the ~2/3 c of glass fibre, so a flag
 "unusual". A pair does not say which of its two claims is wrong; a minimal set of claims that resolves every
 conflict (greedy, most-conflicted first) is the one flagged ``geo_physically_impossible``. Nothing here is a
 confidence score and nothing is promoted to a measurement: the result is DERIVED_INFERENCE.
+
+Vantage bound (optional). The pairwise bound is blind to where the probe ran, so it cannot tell which of two
+conflicting claims is wrong, and it is loose for hops that answered quickly but are claimed far away. When the
+probe's own position is configured (``vantage``), a hop that answered in ``rtt`` ms was at most
+``C_KM_PER_RTT_MS * rtt`` km from it, and a claim farther than that (plus the same slack, the claim's accuracy
+and the vantage's accuracy) is wrong on its own, with no partner needed. Those hops are flagged first, and the
+pairs they are part of are treated as resolved, so the greedy cover never blames a correct claim for the wrong
+one's conflict. The result is only as good as the vantage: a probe that left through a tunnel or another host
+measures that exit's position, not the configured one. Without a vantage nothing changes.
 """
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 C_KM_PER_MS = 299.792458                  # km per millisecond, vacuum
 C_KM_PER_RTT_MS = C_KM_PER_MS / 2.0       # radius around the vantage per millisecond of round trip
@@ -30,9 +39,12 @@ EVIDENCE_CLASS = "DERIVED_INFERENCE"
 STATUS_CONTRADICTED = "CONTRADICTED"
 STATUS_NOT_REFUTED = "NOT_REFUTED"
 STATUS_NOT_CHECKED = "NOT_CHECKED"
-BOUNDARY = ("A CONTRADICTED GEOIP CLAIM CONFLICTS WITH ANOTHER HOP'S CLAIM UNDER THE SPEED-OF-LIGHT BOUND ON "
-            "THE MEASURED RTTS; AT LEAST ONE CLAIM OF EACH CONFLICTING PAIR IS WRONG. NOT_REFUTED IS NOT "
-            "CONFIRMED; THIS NEVER ESTABLISHES WHERE A ROUTER IS")
+BASIS_PAIRWISE = "PAIRWISE_BOUND"
+BASIS_VANTAGE = "VANTAGE_BOUND"
+DEFAULT_VANTAGE_ACCURACY_KM = 100.0       # metro-scale, used when the configured vantage names no accuracy
+BOUNDARY = ("A CONTRADICTED GEOIP CLAIM CONFLICTS WITH ANOTHER HOP'S CLAIM, OR WITH THE PROBE'S CONFIGURED "
+            "POSITION, UNDER THE SPEED-OF-LIGHT BOUND ON THE MEASURED RTTS; AT LEAST ONE CLAIM OF EACH "
+            "CONFLICTING PAIR IS WRONG. NOT_REFUTED IS NOT CONFIRMED; THIS NEVER ESTABLISHES WHERE A ROUTER IS")
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -66,11 +78,45 @@ def _claim(hop: Dict[str, Any]) -> Optional[Tuple[float, float, float, float]]:
     return lat, lon, rtt, max(accuracy, 0.0)
 
 
-def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """Return (annotated copies of the hops, summary). Input hops are not modified."""
+def vantage_from_env(environ: Mapping[str, str]) -> Optional[Dict[str, float]]:
+    """The probe's configured position, or None. SCYTHE_PROBE_VANTAGE_LAT / _LON (degrees) are both required;
+    _ACCURACY_KM is optional. Anything unusable disables the vantage bound rather than guessing."""
+    return _vantage({"lat": environ.get("SCYTHE_PROBE_VANTAGE_LAT"),
+                     "lon": environ.get("SCYTHE_PROBE_VANTAGE_LON"),
+                     "accuracy_km": environ.get("SCYTHE_PROBE_VANTAGE_ACCURACY_KM")})
+
+
+def _vantage(value: Any) -> Optional[Dict[str, float]]:
+    if not isinstance(value, Mapping):
+        return None
+    lat, lon = _number(value.get("lat")), _number(value.get("lon"))
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    accuracy = _number(value.get("accuracy_km"))
+    if accuracy is None or accuracy < 0:
+        accuracy = DEFAULT_VANTAGE_ACCURACY_KM
+    return {"lat": lat, "lon": lon, "accuracy_km": accuracy}
+
+
+def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
+               vantage: Optional[Mapping[str, Any]] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Return (annotated copies of the hops, summary). Input hops are not modified.
+
+    ``vantage`` is the probe's own position as {"lat", "lon", "accuracy_km"}; see the module docstring."""
     annotated = [dict(hop) for hop in hops]
     claims = {i: _claim(hop) for i, hop in enumerate(annotated)}
     checked = [i for i, c in claims.items() if c is not None]
+    origin = _vantage(vantage)
+
+    # Unilateral bound: a claim farther from the probe than light could have gone in half the RTT is wrong.
+    by_vantage: Dict[int, Dict[str, Any]] = {}
+    if origin is not None:
+        for i in checked:
+            lat, lon, rtt, accuracy = claims[i]
+            distance = haversine_km(origin["lat"], origin["lon"], lat, lon)
+            limit = C_KM_PER_RTT_MS * rtt + slack_km + accuracy + origin["accuracy_km"]
+            if distance > limit:
+                by_vantage[i] = {"distance_km": round(distance, 1), "max_km": round(limit, 1)}
 
     conflicts: Dict[int, Dict[int, Dict[str, Any]]] = {i: {} for i in checked}
     pairs = 0
@@ -86,8 +132,11 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM) -> Tup
                 conflicts[j][i] = {"distance_km": round(distance, 1), "max_km": round(limit, 1)}
 
     # Greedy cover: repeatedly flag the claim in the most conflicts (ties: larger total excess, then lower index).
-    flagged: List[int] = []
-    remaining = {i: dict(partners) for i, partners in conflicts.items() if partners}
+    # Claims the vantage bound already refuted resolve every pair they are in, so the cover skips them.
+    flagged: List[int] = sorted(by_vantage)
+    remaining = {i: {j: v for j, v in partners.items() if j not in by_vantage}
+                 for i, partners in conflicts.items() if i not in by_vantage}
+    remaining = {i: partners for i, partners in remaining.items() if partners}
     while any(remaining.values()):
         pick = max((i for i in remaining if remaining[i]), key=lambda i: (
             len(remaining[i]), sum(v["distance_km"] - v["max_km"] for v in remaining[i].values()), -i))
@@ -104,22 +153,30 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM) -> Tup
             hop["geo_physically_impossible"] = True
             hop["geo_check"] = {
                 "status": STATUS_CONTRADICTED, "evidence_class": EVIDENCE_CLASS,
+                "basis": ([BASIS_VANTAGE] if i in by_vantage else []) + ([BASIS_PAIRWISE] if conflicts[i] else []),
                 "rtt_ms_used": claims[i][2],
                 "conflicts": [{"hop": annotated[j].get("hop"), "ip": annotated[j].get("ip"), **detail}
                               for j, detail in sorted(conflicts[i].items())],
             }
+            if i in by_vantage:
+                # Distances only: the probe's own position is never copied into a hop or the summary.
+                hop["geo_check"]["vantage_bound"] = by_vantage[i]
         else:
             hop["geo_check"] = {"status": STATUS_NOT_REFUTED, "evidence_class": EVIDENCE_CLASS,
                                 "rtt_ms_used": claims[i][2]}
 
     summary = {
-        "method": "PAIRWISE_SPEED_OF_LIGHT_BOUND",
+        "method": ("PAIRWISE_AND_VANTAGE_SPEED_OF_LIGHT_BOUND" if origin is not None
+                   else "PAIRWISE_SPEED_OF_LIGHT_BOUND"),
+        "vantageBoundApplied": origin is not None,
         "evidenceClass": EVIDENCE_CLASS,
         "boundKmPerRttMs": round(C_KM_PER_RTT_MS, 3),
         "slackKm": slack_km,
         "checkedHops": len(checked),
         "conflictingPairs": pairs,
         "contradictedHops": sorted(annotated[i].get("hop") for i in flagged if annotated[i].get("hop") is not None),
+        "vantageContradictedHops": sorted(annotated[i].get("hop") for i in by_vantage
+                                          if annotated[i].get("hop") is not None),
         "boundary": BOUNDARY,
     }
     return annotated, summary

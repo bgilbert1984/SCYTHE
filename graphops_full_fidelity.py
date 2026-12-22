@@ -547,8 +547,11 @@ corroboration. RTT magnitude alone cannot classify a path as local, nearby, shor
 long-haul. A traceroute's last responding hop is not evidence that the packet path ended there.
 A hop flagged geo_physically_impossible (see geoPhysics) has a GeoIP claim that cannot coexist with
 another hop's claim under the speed-of-light bound on the two measured RTTs: at least one claim of each
-conflicting pair is wrong, and the flagged claim is the one a greedy minimal cover selected, not a proven
-culprit. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
+conflicting pair is wrong, and a claim whose geo_check.basis is only PAIRWISE_BOUND is the one a greedy minimal
+cover selected, not a proven culprit. A claim whose basis includes VANTAGE_BOUND is farther from the probe than
+the speed of light allows in half its RTT (geo_check.vantage_bound gives that distance and limit): that is a
+finding about that claim alone, resting on the probe's configured position, which is never named. Do not use a
+flagged hop's location. NOT_REFUTED means only that no conflict was found, never
 that the location is confirmed; NOT_CHECKED means a located claim or an RTT was missing.
 The capsule does not say where the traceroute was run from: never name the probe's vantage, and the
 target host is the destination, not the source.
