@@ -10,15 +10,30 @@ An anchor at distance ``d`` from the vantage cannot answer in less than ``2 d / 
 farther than that (plus slack and both positions' accuracy) is impossible. Nothing more is claimed:
 
 - ``NOT_REFUTED`` is not confirmation. The vacuum bound is loose: an anchor that answers in 33 ms only rules
-  out positions more than 4,900 km from it. ``tightAnchors`` counts the anchors whose bound is under
-  ``TIGHT_KM``; with none, a pass says very little.
+  out positions more than 4,900 km from it. ``tightAnchors`` counts the anchors whose full admissible bound
+  (light reach plus slack and both accuracies) is under ``TIGHT_KM``; with none, a pass says very little.
 - A slow answer is never evidence (queueing, a long path, ICMP rate limits only raise an RTT), and a probe is
   the *minimum* over several tries, which can miss a contradiction but cannot invent one.
-- The anchors are trusted. A wrong anchor position can only refute a correct vantage, so anchors come from an
-  operator-supplied file (``SCYTHE_PROBE_VANTAGE_ANCHORS``) and none are built in.
+- The anchors are trust roots, in both directions. A wrong anchor position can refute a correct vantage, and it
+  can equally HIDE a wrong one: an anchor that is really in Gaithersburg but listed near Seattle lets a
+  mistaken Seattle vantage pass. So anchors come from an operator-supplied file
+  (``SCYTHE_PROBE_VANTAGE_ANCHORS``), none are built in, and each one should be checked against its operator's
+  own statement of where it is.
+
+Fail closed. Once anchors are configured, the vantage bound is used only after the test ran and did not
+refute the position: ``CONTRADICTED`` and ``NOT_CHECKED`` (no anchor answered, a firewall, DNS, an outage) both
+disable it and leave the pairwise check. ``SCYTHE_PROBE_VANTAGE_SELFTEST_FAIL_OPEN=1`` is the explicit
+operator choice to keep a vantage whose test could not run; a CONTRADICTED vantage is never kept. With no
+anchors configured at all nothing changes.
 
 Probes: ``ntp`` (an SNTP request on UDP 123: no raw socket, answered by design by NTP servers, and the server
-only ever adds delay) and ``icmp`` (the system ``ping``, where ICMP is not filtered).
+only ever adds delay) and ``icmp`` (the system ``ping``, where ICMP is not filtered). NIST's Internet Time
+Service forbids querying a server more often than once every 4 seconds, so the NTP probe sends one request
+per anchor (a slow sample only loosens the bound, it cannot create a false contradiction), retries once only
+after silence, and never sends to the same host twice within ``NTP_MIN_INTERVAL_SECONDS``.
+
+The cache is bound to the host's observable route state (default route, source addresses), so a changed
+egress or VPN invalidates it at once, and expires after ``CACHE_TTL_SECONDS`` regardless.
 
 What leaves this module is a status and counts. The per-anchor distances and bounds are range circles around
 the probe, so they stay in the local detail and are never part of ``public_summary``.
@@ -43,14 +58,20 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 import geo_physics
 
-EVIDENCE_CLASS = "DERIVED_INFERENCE"
-STATUS_CONTRADICTED = "CONTRADICTED"
-STATUS_NOT_REFUTED = "NOT_REFUTED"
-STATUS_NOT_CHECKED = "NOT_CHECKED"
+# One concept, one home: the verdict words and the evidence class are geo_physics's, not redeclared here.
+EVIDENCE_CLASS = geo_physics.EVIDENCE_CLASS
+STATUS_CONTRADICTED = geo_physics.STATUS_CONTRADICTED
+STATUS_NOT_REFUTED = geo_physics.STATUS_NOT_REFUTED
+STATUS_NOT_CHECKED = geo_physics.STATUS_NOT_CHECKED
 TIGHT_KM = 1000.0                 # an anchor bound below this is informative about where the probe is
-CACHE_TTL_SECONDS = 6 * 3600
-PROBES_PER_ANCHOR = 5
+CACHE_TTL_SECONDS = 900                  # also invalidated at once when the route state changes
+UNCHECKED_TTL_SECONDS = 60               # a test that could not run is retried soon, not held for a quarter hour
+NTP_SAMPLES = 1
+NTP_MAX_ATTEMPTS = 2                     # one retry, only after silence
+NTP_MIN_INTERVAL_SECONDS = 4.0           # NIST ITS: never query a server more often than once every 4 seconds
+ICMP_PROBES = 5
 PROBE_TIMEOUT_SECONDS = 1.5
+FAIL_OPEN_ENV = "SCYTHE_PROBE_VANTAGE_SELFTEST_FAIL_OPEN"
 NTP_PORT = 123
 _HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9.:-]{0,252}\Z")      # a name or an address, never an option or a shell word
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._ -]{0,63}\Z")
@@ -103,17 +124,43 @@ def load_anchors(path: str) -> List[Dict[str, Any]]:
 
 # --- probes -----------------------------------------------------------------------------------------------
 
-def measure_ntp(host: str, count: int = PROBES_PER_ANCHOR, timeout: float = PROBE_TIMEOUT_SECONDS,
-                port: int = NTP_PORT) -> Optional[float]:
-    """Minimum SNTP round trip to ``host`` in ms, or None. The reply must echo our transmit timestamp, so a
-    stray datagram is not mistaken for an answer."""
+_NTP_LAST_SENT: Dict[str, float] = {}
+_NTP_LOCK = threading.Lock()
+
+
+def _space_ntp_request(host: str, min_interval: float, sleep: Callable[[float], None],
+                       clock: Callable[[], float]) -> None:
+    """Block until ``min_interval`` seconds have passed since the last request to ``host`` from this process,
+    then record this one. The slot is reserved under the lock so concurrent callers queue behind each other."""
+    with _NTP_LOCK:
+        wait = 0.0
+        last = _NTP_LAST_SENT.get(host)
+        if last is not None:
+            wait = max(0.0, min_interval - (clock() - last))
+        _NTP_LAST_SENT[host] = clock() + wait
+    if wait > 0:
+        sleep(wait)
+
+
+def measure_ntp(host: str, samples: int = NTP_SAMPLES, timeout: float = PROBE_TIMEOUT_SECONDS,
+                port: int = NTP_PORT, max_attempts: int = NTP_MAX_ATTEMPTS,
+                min_interval: float = NTP_MIN_INTERVAL_SECONDS,
+                sleep: Callable[[float], None] = time.sleep,
+                clock: Callable[[], float] = time.monotonic) -> Optional[float]:
+    """Minimum SNTP round trip to ``host`` in ms over ``samples`` answered requests (at most ``max_attempts``
+    sent), or None. Requests to one host are spaced at least ``min_interval`` seconds apart. The reply must
+    echo our transmit timestamp, so a stray datagram is not mistaken for an answer."""
     best: Optional[float] = None
+    answered = 0
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_DGRAM)
     except OSError:
         return None
     family, kind, proto, _canon, address = infos[0]
-    for _ in range(count):
+    for _ in range(max(1, max_attempts)):
+        if answered >= max(1, samples):
+            break
+        _space_ntp_request(host, min_interval, sleep, clock)
         stamp = os.urandom(8)
         packet = bytearray(48)
         packet[0] = 0x1B                      # LI 0, version 3, mode 3 (client)
@@ -128,11 +175,12 @@ def measure_ntp(host: str, count: int = PROBES_PER_ANCHOR, timeout: float = PROB
         except OSError:
             continue
         if len(data) >= 48 and (data[0] & 0x07) == 4 and data[24:32] == stamp:
+            answered += 1
             best = elapsed if best is None else min(best, elapsed)
     return best
 
 
-def measure_icmp(host: str, count: int = PROBES_PER_ANCHOR, timeout: float = PROBE_TIMEOUT_SECONDS) -> Optional[float]:
+def measure_icmp(host: str, count: int = ICMP_PROBES, timeout: float = PROBE_TIMEOUT_SECONDS) -> Optional[float]:
     """Minimum ICMP round trip to ``host`` in ms from the system ping, or None."""
     ping = shutil.which("ping")
     if not ping:
@@ -171,7 +219,7 @@ def evaluate(vantage: Optional[Mapping[str, Any]], measurements: List[Dict[str, 
         limit = reach + slack_km + accuracy + origin["accuracy_km"]
         distance = geo_physics.haversine_km(origin["lat"], origin["lon"], lat, lon)
         details.append({"name": item.get("name"), "rtt_min_ms": round(rtt, 3), "distance_km": round(distance, 1),
-                        "max_km": round(limit, 1), "tight": reach < TIGHT_KM,
+                        "max_km": round(limit, 1), "tight": limit < TIGHT_KM,
                         "status": STATUS_CONTRADICTED if distance > limit else STATUS_NOT_REFUTED})
     measured = [d for d in details if d["status"] != STATUS_NOT_CHECKED]
     contradicted = [d for d in measured if d["status"] == STATUS_CONTRADICTED]
@@ -217,12 +265,43 @@ _CACHE_LOCK = threading.Lock()
 _CACHE: Dict[str, Any] = {"key": None, "at": 0.0, "result": None}
 
 
+def route_fingerprint() -> Tuple[Any, ...]:
+    """Observable state of this host's egress: the default route(s) from /proc/net/route and the source
+    addresses the kernel would pick (a UDP connect sends nothing). A VM that moved, a changed VPN or a new
+    default route changes it; it carries no position and is never reported."""
+    parts: List[Any] = []
+    try:
+        with open("/proc/net/route", "r", encoding="ascii") as handle:
+            next(handle, None)
+            parts.append(tuple(sorted((f[0], f[1], f[2]) for f in (line.split() for line in handle)
+                                      if len(f) > 2 and f[1] == "00000000")))
+    except OSError:
+        parts.append(None)
+    for family, target in ((socket.AF_INET, "192.0.2.1"), (socket.AF_INET6, "2001:db8::1")):    # documentation ranges
+        try:
+            with socket.socket(family, socket.SOCK_DGRAM) as sock:
+                sock.connect((target, 9))
+                parts.append(sock.getsockname()[0])
+        except OSError:
+            parts.append(None)
+    return tuple(parts)
+
+
+def _fail_open(environ: Mapping[str, str]) -> bool:
+    return str(environ.get(FAIL_OPEN_ENV, "")).strip().lower() in ("1", "true", "yes")
+
+
 def vantage_with_selftest(environ: Mapping[str, str], *, now: Callable[[], float] = time.time,
                           probes: Optional[Mapping[str, Callable[..., Optional[float]]]] = None,
-                          ttl: float = CACHE_TTL_SECONDS) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
-    """(vantage to use, public self-test summary). A vantage the self-test CONTRADICTS is not used (fail closed);
-    with no anchors configured the vantage is used as configured and the summary says NOT_CHECKED. The probe
-    results are cached for ``ttl`` seconds per configuration."""
+                          ttl: float = CACHE_TTL_SECONDS,
+                          route_state: Callable[[], Any] = route_fingerprint
+                          ) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """(vantage to use, public self-test summary). With no anchors configured the vantage is used as configured
+    and the summary says NOT_CHECKED. With anchors configured it is used only if the test ran and did not
+    contradict it; CONTRADICTED and NOT_CHECKED both return no vantage (pairwise check only) unless the
+    operator set SCYTHE_PROBE_VANTAGE_SELFTEST_FAIL_OPEN, which keeps a vantage whose test could not run but
+    never one that was contradicted. Results are cached per configuration, route state and ``ttl``; a result
+    that could not run is cached only ``UNCHECKED_TTL_SECONDS``."""
     vantage = geo_physics.vantage_from_env(environ)
     if vantage is None:
         return None, None
@@ -235,28 +314,37 @@ def vantage_with_selftest(environ: Mapping[str, str], *, now: Callable[[], float
         mtime = os.path.getmtime(path)
     except OSError:
         mtime = None
-    key = (path, mtime, json.dumps(vantage, sort_keys=True))
+    key = (path, mtime, json.dumps(vantage, sort_keys=True), route_state())
     with _CACHE_LOCK:
-        if _CACHE["key"] == key and now() - _CACHE["at"] < ttl:
-            result = _CACHE["result"]
+        age = now() - _CACHE["at"]
+        cached = _CACHE["result"]
+        limit = UNCHECKED_TTL_SECONDS if cached and cached["status"] == STATUS_NOT_CHECKED else ttl
+        if _CACHE["key"] == key and age < limit:
+            result = cached
         else:
             try:
                 result = run_selftest(vantage, load_anchors(path), probes=probes)
-            except AnchorFileError as exc:
+            except AnchorFileError:
                 # An unreadable anchor file is a broken configuration, not a pass: the bound is not used.
                 return None, {"status": STATUS_NOT_CHECKED, "evidence_class": EVIDENCE_CLASS,
                               "reason": "ANCHORS_FILE_INVALID", "anchorsMeasured": 0, "anchorsContradicted": 0,
                               "tightAnchors": 0}
             _CACHE.update(key=key, at=now(), result=result)
     summary = public_summary(result)
-    return (None if result["status"] == STATUS_CONTRADICTED else vantage), summary
+    if result["status"] == STATUS_CONTRADICTED:
+        return None, summary
+    if result["status"] == STATUS_NOT_CHECKED and not _fail_open(environ):
+        return None, summary
+    return vantage, summary
 
 
 # --- command line --------------------------------------------------------------------------------------------
 
 def main(argv: Optional[List[str]] = None, environ: Optional[Mapping[str, str]] = None) -> int:
     environ = os.environ if environ is None else environ
-    parser = argparse.ArgumentParser(description="Check the configured probe vantage against anchors with known positions.")
+    parser = argparse.ArgumentParser(
+        description="Check the configured probe vantage against anchors with known positions. Sends one NTP "
+                    "request per NTP anchor (NIST allows one per server every 4 seconds): do not run it in a loop.")
     parser.add_argument("--anchors", default=environ.get("SCYTHE_PROBE_VANTAGE_ANCHORS"),
                         help="anchors JSON (default: SCYTHE_PROBE_VANTAGE_ANCHORS)")
     parser.add_argument("--json", action="store_true", help="print the full local result as JSON")

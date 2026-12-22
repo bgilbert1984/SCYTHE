@@ -559,7 +559,13 @@ conflicting pair is wrong, and a claim whose geo_check.basis is only PAIRWISE_BO
 cover selected, not a proven culprit. A claim whose basis includes VANTAGE_BOUND is farther from the probe than
 the speed of light allows in half its RTT (geo_check.vantage_bound.light_limit_km is that bound, ignoring slack
 and uncertainty): that is a finding about that claim alone, resting on the probe's configured position, which
-is never named and from which no distance to any hop is given. Do not use a flagged hop's location. NOT_REFUTED means only that no conflict was found, never
+is never named and from which no distance to any hop is given. Do not use a flagged hop's location.
+geoPhysics.vantageSelfTest, when present, reports whether anchors of known position contradicted the
+configured probe position: NOT_REFUTED means only that no anchor's RTT ruled the position out (the bound is
+loose, tightAnchors counts the anchors that constrain it, and 0 means the pass says almost nothing), never that
+the probe's location is verified or confirmed; CONTRADICTED or NOT_CHECKED with vantageBoundApplied false means
+the vantage bound was not used and only the pairwise check ran; NOT_CHECKED with reason NO_ANCHORS_CONFIGURED
+means the position was taken as configured and untested. Never state or imply where the probe is. NOT_REFUTED means only that no conflict was found, never
 that the location is confirmed; NOT_CHECKED means a located claim or an RTT was missing.
 The capsule does not say where the traceroute was run from: never name the probe's vantage, and the
 target host is the destination, not the source.

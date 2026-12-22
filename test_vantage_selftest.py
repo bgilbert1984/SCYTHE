@@ -47,6 +47,17 @@ class EvaluateTests(unittest.TestCase):
         near = {"name": "near", "lat": 42.9, "lon": -78.9, "accuracy_km": 5}
         self.assertEqual(evaluate(BUFFALO, [measured(near, 2.0)])["tightAnchors"], 1)
 
+    def test_tight_means_the_whole_admissible_bound_not_just_the_light_reach(self):
+        # 6.0 ms is 899 km of light reach: under 1,000. Slack (50) + anchor (30) + vantage (100) make the bound
+        # 1,079 km, so this anchor does not constrain the probe tightly and must not be counted as if it did.
+        anchor = {"name": "wide", "lat": 42.9, "lon": -78.9, "accuracy_km": 30}
+        vague = {**BUFFALO, "accuracy_km": 100}
+        detail = evaluate(vague, [measured(anchor, 6.0)])
+        self.assertLess(vs.geo_physics.C_KM_PER_RTT_MS * 6.0, vs.TIGHT_KM)
+        self.assertGreater(detail["details"][0]["max_km"], vs.TIGHT_KM)
+        self.assertEqual(detail["tightAnchors"], 0)
+        self.assertEqual(evaluate(BUFFALO, [measured({**anchor, "accuracy_km": 5}, 6.0)])["tightAnchors"], 1)
+
     def test_unusable_inputs_are_not_checked_not_passed(self):
         self.assertEqual(evaluate(None, [measured(GAITHERSBURG, 5.0)])["status"], STATUS_NOT_CHECKED)
         self.assertEqual(evaluate({"lat": 95, "lon": 0}, [measured(GAITHERSBURG, 5.0)])["status"], STATUS_NOT_CHECKED)
@@ -107,11 +118,15 @@ class AnchorFileTests(unittest.TestCase):
 
 
 class NtpProbeTests(unittest.TestCase):
+    def setUp(self):
+        vs._NTP_LAST_SENT.clear()
+
     def serve(self, reply):
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.bind(("127.0.0.1", 0))
-        sock.settimeout(3)
+        sock.settimeout(5)
         self.addCleanup(sock.close)
+        self.requests = []
 
         def loop():
             while True:
@@ -119,6 +134,7 @@ class NtpProbeTests(unittest.TestCase):
                     data, peer = sock.recvfrom(512)
                 except OSError:
                     return
+                self.requests.append(data)
                 answer = reply(data)
                 if answer is not None:
                     sock.sendto(answer, peer)
@@ -132,12 +148,38 @@ class NtpProbeTests(unittest.TestCase):
         out[24:32] = data[40:48]            # originate timestamp echoes the client's transmit timestamp
         return bytes(out)
 
-    def test_a_proper_reply_gives_a_small_positive_rtt(self):
+    def test_a_proper_reply_gives_a_small_positive_rtt_from_one_request(self):
         port = self.serve(self.proper)
-        rtt = vs.measure_ntp("127.0.0.1", count=3, timeout=1.0, port=port)
+        rtt = vs.measure_ntp("127.0.0.1", timeout=1.0, port=port, min_interval=0)
         self.assertIsNotNone(rtt)
         self.assertGreater(rtt, 0)
         self.assertLess(rtt, 500)
+        self.assertEqual(len(self.requests), 1)           # one request per anchor by default, not five
+
+    def test_silence_is_retried_once_and_never_more_often_than_the_nist_interval(self):
+        port = self.serve(lambda data: None)
+        waits, clock = [], [100.0]
+        sleeper = lambda seconds: (waits.append(seconds), clock.__setitem__(0, clock[0] + seconds))
+        self.assertIsNone(vs.measure_ntp("127.0.0.1", timeout=0.2, port=port, sleep=sleeper,
+                                         clock=lambda: clock[0]))
+        time_left = 2.0
+        deadline = time_left
+        while len(self.requests) < 2 and deadline > 0:
+            threading.Event().wait(0.05); deadline -= 0.05
+        self.assertEqual(len(self.requests), 2)           # the first try plus one retry, no more
+        self.assertEqual(len(waits), 1)
+        self.assertAlmostEqual(waits[0], vs.NTP_MIN_INTERVAL_SECONDS, places=3)
+
+    def test_two_calls_to_the_same_host_are_spaced_by_the_interval(self):
+        port = self.serve(self.proper)
+        waits, clock = [], [50.0]
+        sleeper = lambda seconds: (waits.append(seconds), clock.__setitem__(0, clock[0] + seconds))
+        for _ in range(2):
+            vs.measure_ntp("127.0.0.1", timeout=1.0, port=port, sleep=sleeper, clock=lambda: clock[0])
+        self.assertEqual(len(waits), 1)
+        self.assertGreaterEqual(waits[0], vs.NTP_MIN_INTERVAL_SECONDS - 0.001)
+        vs.measure_ntp("localhost", timeout=1.0, port=port, sleep=sleeper, clock=lambda: clock[0])   # another host name
+        self.assertEqual(len(waits), 1)
 
     def test_a_reply_that_does_not_echo_the_stamp_or_is_not_a_server_reply_is_ignored(self):
         def wrong_stamp(data):
@@ -146,11 +188,17 @@ class NtpProbeTests(unittest.TestCase):
         def wrong_mode(data):
             out = bytearray(self.proper(data)); out[0] = 0x1B; return bytes(out)
         for reply in (wrong_stamp, wrong_mode, lambda data: b"short", lambda data: None):
+            vs._NTP_LAST_SENT.clear()
             port = self.serve(reply)
-            self.assertIsNone(vs.measure_ntp("127.0.0.1", count=2, timeout=0.3, port=port))
+            self.assertIsNone(vs.measure_ntp("127.0.0.1", timeout=0.2, port=port, min_interval=0))
 
-    def test_an_unresolvable_host_is_none(self):
-        self.assertIsNone(vs.measure_ntp("no-such-host.invalid", count=1, timeout=0.2))
+    def test_an_unresolvable_host_is_none_and_sends_nothing(self):
+        self.assertIsNone(vs.measure_ntp("no-such-host.invalid", timeout=0.2, min_interval=0))
+
+    def test_the_defaults_respect_nist(self):
+        self.assertEqual(vs.NTP_SAMPLES, 1)
+        self.assertLessEqual(vs.NTP_MAX_ATTEMPTS, 2)
+        self.assertGreaterEqual(vs.NTP_MIN_INTERVAL_SECONDS, 4.0)
 
 
 class GateTests(unittest.TestCase):
@@ -193,11 +241,55 @@ class GateTests(unittest.TestCase):
         self.assertEqual(vantage["config_id"], "gate-test-v1")
         self.assertEqual(summary["status"], STATUS_NOT_REFUTED)
 
-    def test_anchors_that_do_not_answer_leave_the_vantage_in_use_but_unchecked(self):
+    def test_anchors_that_cannot_be_tested_fail_closed(self):
         env = {**self.ENV, "SCYTHE_PROBE_VANTAGE_ANCHORS": self.anchors}
         vantage, summary = vantage_with_selftest(env, probes=self.probes(None))
-        self.assertIsNotNone(vantage)
+        self.assertIsNone(vantage)                     # a firewall, DNS or an outage must not restore the risk
         self.assertEqual((summary["status"], summary["reason"]), (STATUS_NOT_CHECKED, "NO_ANCHOR_ANSWERED"))
+
+    def test_fail_open_is_an_explicit_choice_and_never_keeps_a_contradicted_vantage(self):
+        env = {**self.ENV, "SCYTHE_PROBE_VANTAGE_ANCHORS": self.anchors, vs.FAIL_OPEN_ENV: "1"}
+        vantage, summary = vantage_with_selftest(env, probes=self.probes(None))
+        self.assertIsNotNone(vantage)
+        self.assertEqual(summary["status"], STATUS_NOT_CHECKED)
+        vs._CACHE.update(key=None, at=0.0, result=None)
+        vantage, summary = vantage_with_selftest(env, probes=self.probes(1.0))
+        self.assertIsNone(vantage)
+        self.assertEqual(summary["status"], STATUS_CONTRADICTED)
+        for off in ("", "0", "no", "false", "maybe"):
+            vs._CACHE.update(key=None, at=0.0, result=None)
+            self.assertIsNone(vantage_with_selftest({**env, vs.FAIL_OPEN_ENV: off}, probes=self.probes(None))[0], off)
+
+    def test_a_test_that_could_not_run_is_retried_soon_and_a_good_one_is_kept_longer(self):
+        env = {**self.ENV, "SCYTHE_PROBE_VANTAGE_ANCHORS": self.anchors}
+        calls, clock = [], [1000.0]
+        vantage_with_selftest(env, now=lambda: clock[0], probes=self.probes(None, calls))
+        clock[0] += vs.UNCHECKED_TTL_SECONDS - 1
+        vantage_with_selftest(env, now=lambda: clock[0], probes=self.probes(None, calls))
+        self.assertEqual(len(calls), 1)
+        clock[0] += 2
+        vantage_with_selftest(env, now=lambda: clock[0], probes=self.probes(22.0, calls))
+        self.assertEqual(len(calls), 2)                # the unanswered result expired after a minute
+        clock[0] += vs.UNCHECKED_TTL_SECONDS + 1
+        vantage_with_selftest(env, now=lambda: clock[0], probes=self.probes(22.0, calls))
+        self.assertEqual(len(calls), 2)                # a real answer is still cached
+
+    def test_a_changed_route_invalidates_the_cache_at_once(self):
+        env = {**self.ENV, "SCYTHE_PROBE_VANTAGE_ANCHORS": self.anchors}
+        calls, state = [], ["route-a"]
+        for _ in range(2):
+            vantage_with_selftest(env, now=lambda: 1000.0, probes=self.probes(22.0, calls),
+                                  route_state=lambda: state[0])
+        self.assertEqual(len(calls), 1)
+        state[0] = "route-b"                           # a moved VM, a new VPN or default route
+        vantage_with_selftest(env, now=lambda: 1001.0, probes=self.probes(22.0, calls), route_state=lambda: state[0])
+        self.assertEqual(len(calls), 2)
+
+    def test_the_real_route_fingerprint_is_stable_and_carries_no_position(self):
+        first, second = vs.route_fingerprint(), vs.route_fingerprint()
+        self.assertEqual(first, second)
+        self.assertIsInstance(first, tuple)
+        self.assertLessEqual(vs.CACHE_TTL_SECONDS, 900)
 
     def test_a_broken_anchor_file_disables_the_bound_rather_than_passing(self):
         bad = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
@@ -287,6 +379,13 @@ class HostTraceEndToEndTests(unittest.TestCase):
         # no claim is refuted on the strength of a position that failed its own test
         for hop in result['traceroute']['hops']:
             self.assertNotIn('VANTAGE_BOUND', (hop.get('geo_check') or {}).get('basis', []))
+
+    def test_anchors_that_do_not_answer_turn_the_vantage_bound_off(self):
+        result, _resolved = self.run_trace(None, self.anchors_file())
+        physics = result['geoPhysics']
+        self.assertFalse(physics['vantageBoundApplied'])
+        self.assertEqual(physics['vantageSelfTest']['status'], STATUS_NOT_CHECKED)
+        self.assertEqual(physics['vantageContradictedHops'], [])
 
     def test_a_consistent_vantage_is_used_and_nothing_about_the_test_ranges_the_probe(self):
         from graphops_full_fidelity import build_full_fidelity_capsule
