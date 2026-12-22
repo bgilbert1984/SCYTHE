@@ -28,6 +28,7 @@ measures that exit's position, not the configured one. Without a vantage nothing
 from __future__ import annotations
 
 import math
+import re
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 C_KM_PER_MS = 299.792458                  # km per millisecond, vacuum
@@ -39,6 +40,7 @@ EVIDENCE_CLASS = "DERIVED_INFERENCE"
 STATUS_CONTRADICTED = "CONTRADICTED"
 STATUS_NOT_REFUTED = "NOT_REFUTED"
 STATUS_NOT_CHECKED = "NOT_CHECKED"
+VANTAGE_BOUND_DISCLOSED_KEYS = ("refuted", "light_limit_km")   # no probe-to-claim distance, no limit with slack
 BASIS_PAIRWISE = "PAIRWISE_BOUND"
 BASIS_VANTAGE = "VANTAGE_BOUND"
 DEFAULT_VANTAGE_ACCURACY_KM = 100.0       # metro-scale, used when the configured vantage names no accuracy
@@ -78,24 +80,43 @@ def _claim(hop: Dict[str, Any]) -> Optional[Tuple[float, float, float, float]]:
     return lat, lon, rtt, max(accuracy, 0.0)
 
 
-def vantage_from_env(environ: Mapping[str, str]) -> Optional[Dict[str, float]]:
-    """The probe's configured position, or None. SCYTHE_PROBE_VANTAGE_LAT / _LON (degrees) are both required;
-    _ACCURACY_KM is optional. Anything unusable disables the vantage bound rather than guessing."""
+_CONFIG_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
+
+
+def vantage_from_env(environ: Mapping[str, str]) -> Optional[Dict[str, Any]]:
+    """The probe's configured position, or None. SCYTHE_PROBE_VANTAGE_LAT / _LON (degrees) are both required.
+    _ACCURACY_KM may be left out (100 km is then assumed) but a value that is given and unusable disables the
+    bound. _ID is an opaque label for the configuration (for example ``dedirock-egress-v1``): it carries no
+    position and is recorded in the summary so a result can be tied to the configuration that produced it."""
     return _vantage({"lat": environ.get("SCYTHE_PROBE_VANTAGE_LAT"),
                      "lon": environ.get("SCYTHE_PROBE_VANTAGE_LON"),
-                     "accuracy_km": environ.get("SCYTHE_PROBE_VANTAGE_ACCURACY_KM")})
+                     "accuracy_km": environ.get("SCYTHE_PROBE_VANTAGE_ACCURACY_KM"),
+                     "config_id": environ.get("SCYTHE_PROBE_VANTAGE_ID")})
 
 
-def _vantage(value: Any) -> Optional[Dict[str, float]]:
+def _absent(value: Any) -> bool:
+    return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _vantage(value: Any) -> Optional[Dict[str, Any]]:
+    """Fail closed: a missing accuracy or id is a default, a malformed one disables the vantage bound."""
     if not isinstance(value, Mapping):
         return None
     lat, lon = _number(value.get("lat")), _number(value.get("lon"))
     if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
         return None
-    accuracy = _number(value.get("accuracy_km"))
-    if accuracy is None or accuracy < 0:
+    if _absent(value.get("accuracy_km")):
         accuracy = DEFAULT_VANTAGE_ACCURACY_KM
-    return {"lat": lat, "lon": lon, "accuracy_km": accuracy}
+    else:
+        accuracy = _number(value.get("accuracy_km"))
+        if accuracy is None or accuracy < 0:
+            return None
+    config_id = None
+    if not _absent(value.get("config_id")):
+        config_id = str(value.get("config_id")).strip()
+        if not _CONFIG_ID.match(config_id):
+            return None
+    return {"lat": lat, "lon": lon, "accuracy_km": accuracy, "config_id": config_id}
 
 
 def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
@@ -116,7 +137,10 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
             distance = haversine_km(origin["lat"], origin["lon"], lat, lon)
             limit = C_KM_PER_RTT_MS * rtt + slack_km + accuracy + origin["accuracy_km"]
             if distance > limit:
-                by_vantage[i] = {"distance_km": round(distance, 1), "max_km": round(limit, 1)}
+                # distance_km and max_km are local analytic evidence only: with the claim's own coordinates
+                # they would range-find the probe, so consumers outside this host project them away.
+                by_vantage[i] = {"refuted": True, "light_limit_km": round(C_KM_PER_RTT_MS * rtt, 1),
+                                 "distance_km": round(distance, 1), "max_km": round(limit, 1)}
 
     conflicts: Dict[int, Dict[int, Dict[str, Any]]] = {i: {} for i in checked}
     pairs = 0
@@ -159,7 +183,8 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
                               for j, detail in sorted(conflicts[i].items())],
             }
             if i in by_vantage:
-                # Distances only: the probe's own position is never copied into a hop or the summary.
+                # The probe's own position is never copied into a hop or the summary. The distances here are
+                # local-only; ``VANTAGE_BOUND_DISCLOSED_KEYS`` is what may leave the host.
                 hop["geo_check"]["vantage_bound"] = by_vantage[i]
         else:
             hop["geo_check"] = {"status": STATUS_NOT_REFUTED, "evidence_class": EVIDENCE_CLASS,
@@ -169,6 +194,7 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
         "method": ("PAIRWISE_AND_VANTAGE_SPEED_OF_LIGHT_BOUND" if origin is not None
                    else "PAIRWISE_SPEED_OF_LIGHT_BOUND"),
         "vantageBoundApplied": origin is not None,
+        "vantageConfigId": origin["config_id"] if origin is not None else None,
         "evidenceClass": EVIDENCE_CLASS,
         "boundKmPerRttMs": round(C_KM_PER_RTT_MS, 3),
         "slackKm": slack_km,

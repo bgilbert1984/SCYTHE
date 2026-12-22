@@ -124,8 +124,10 @@ class VantageBoundTests(unittest.TestCase):
                 hop(10, "c", 13.01, CEDAR_KNOLLS), hop(11, "d", 123.18, SAO_PAULO)]
 
     def test_the_observed_dedirock_traces_blame_the_dallas_hop_not_the_buffalo_one(self):
-        # Traces observed 2026-12-22 from dedirock (Buffalo). The pairwise check could not tell which of
-        # Buffalo (1.4 ms) and Dallas (3.8 ms) was wrong and picked Buffalo, the correct one.
+        # Two host traces from dedirock (Buffalo), whose tooltips list last-seen 2026-12-21T23:19Z and
+        # 2026-12-22T00:05Z (UTC; the pasted tooltips do not carry the trace's own time). The pairwise check
+        # could not tell which of Buffalo (1.4 ms) and Dallas (3.8 ms) was wrong and picked Buffalo, the
+        # correct one.
         first = [hop(7, "66.28.4.142", 1.43, BUFFALO), hop(8, "154.54.168.5", 3.83, DALLAS),
                  hop(9, "154.54.162.170", 12.95, DALLAS), hop(10, "154.54.0.142", 13.01, CEDAR_KNOLLS),
                  hop(11, "154.54.88.2", 123.18, SAO_PAULO), hop(19, "2.18.113.234", 136.76, NEW_YORK)]
@@ -204,10 +206,33 @@ class VantageBoundTests(unittest.TestCase):
         self.assertIsNone(vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78"}))
         self.assertIsNone(vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "999", "SCYTHE_PROBE_VANTAGE_LON": "1"}))
         found = vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78", "SCYTHE_PROBE_VANTAGE_LON": "-96.8"})
-        self.assertEqual(found, {"lat": 32.78, "lon": -96.8, "accuracy_km": 100.0})
+        self.assertEqual(found, {"lat": 32.78, "lon": -96.8, "accuracy_km": 100.0, "config_id": None})
         found = vantage_from_env({"SCYTHE_PROBE_VANTAGE_LAT": "32.78", "SCYTHE_PROBE_VANTAGE_LON": "-96.8",
                                   "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "30"})
         self.assertEqual(found["accuracy_km"], 30.0)
+
+    def test_a_missing_accuracy_defaults_but_a_malformed_one_disables_the_bound(self):
+        base = {"SCYTHE_PROBE_VANTAGE_LAT": "42.893", "SCYTHE_PROBE_VANTAGE_LON": "-78.873"}
+        for missing in ({}, {"SCYTHE_PROBE_VANTAGE_ACCURACY_KM": ""}, {"SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "  "}):
+            self.assertEqual(vantage_from_env({**base, **missing})["accuracy_km"], 100.0, missing)
+        for bad in ("garbage", "-1", "nan", "inf", "-inf", "1e999", "10 km"):
+            self.assertIsNone(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": bad}), bad)
+            annotated, summary = check_hops(self.trace(), vantage=vantage_from_env(
+                {**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": bad}))
+            self.assertFalse(summary["vantageBoundApplied"], bad)
+        for bad in ("garbage", -1, float("nan"), float("inf"), True):
+            self.assertFalse(check_hops(self.trace(), vantage={**BUFFALO_PROBE, "accuracy_km": bad})[1]
+                             ["vantageBoundApplied"], bad)
+        self.assertEqual(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ACCURACY_KM": "0"})["accuracy_km"], 0.0)
+
+    def test_the_config_id_ties_a_result_to_its_configuration_without_carrying_a_position(self):
+        base = {"SCYTHE_PROBE_VANTAGE_LAT": "42.893", "SCYTHE_PROBE_VANTAGE_LON": "-78.873"}
+        self.assertIsNone(check_hops(self.trace(), vantage=vantage_from_env(base))[1]["vantageConfigId"])
+        with_id = vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ID": "dedirock-egress-v1"})
+        self.assertEqual(check_hops(self.trace(), vantage=with_id)[1]["vantageConfigId"], "dedirock-egress-v1")
+        self.assertIsNone(check_hops(self.trace())[1]["vantageConfigId"])         # no vantage, no id
+        for bad in ("42.893,-78.873", "has space", "-leading-dash", "x" * 65, "a/b"):
+            self.assertIsNone(vantage_from_env({**base, "SCYTHE_PROBE_VANTAGE_ID": bad}), bad)
 
     def test_slack_is_applied_once_per_claim_to_the_vantage_bound(self):
         d = haversine_km(*DALLAS, *CLEVELAND)
