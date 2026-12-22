@@ -133,7 +133,7 @@ func extractEntities(raw map[string]interface{}) []*pb.Entity {
 		if val, ok := raw[field]; ok {
 			entities = append(entities, &pb.Entity{
 				Key:   field,
-				Value: fmt.Sprintf("%v", val),
+				Value: scalarText(val),
 			})
 		}
 	}
@@ -193,7 +193,7 @@ func nestedScalar(raw map[string]interface{}, path ...string) (string, bool) {
 	}
 	switch current.(type) {
 	case string, float64, bool, json.Number:
-		value := strings.TrimSpace(fmt.Sprintf("%v", current))
+		value := strings.TrimSpace(scalarText(current))
 		if value == "" {
 			return "", false
 		}

@@ -2,7 +2,9 @@ import unittest
 import json
 from unittest.mock import patch
 
-from eve_graph_ingest import EveIngestError, commit_eve_events, validate_eve_batch
+import eve_graph_ingest
+from eve_graph_ingest import (AGGREGATION_ENV, EveIngestError, _integral_text, aggregation_mode, commit_eve_events,
+                              validate_eve_batch)
 from graphops_graph_resolver import GraphSelectionResolver
 from hypergraph_engine import HypergraphEngine
 
@@ -166,6 +168,193 @@ class EveGraphIngestTests(unittest.TestCase):
         node = engine.nodes["host:10.0.0.1"].to_dict()
         self.assertNotIn("meta", node["metadata"])
         json.dumps(node)
+
+
+class _EngineBus:
+    """Applies committed graph ops to a real engine the way WriteBus does (EDGE_UPDATE replaces the edge),
+    with idempotency, and exposes it as `.hypergraph` like WriteBus does."""
+    def __init__(self):
+        self.hypergraph = HypergraphEngine(); self.seen = set(); self.commits = 0
+
+    def commit(self, **kwargs):
+        key = kwargs["idempotency_key"]
+        if key in self.seen:
+            return type("Dup", (), {"ok": True, "errors": [], "debug": {"idempotent_replay": True}})()
+        self.seen.add(key); self.commits += 1
+        for op in kwargs["graph_ops"]:
+            self.hypergraph.apply_graph_event({"event_type": op.event_type, "entity_id": op.entity_id,
+                                               "entity_data": op.entity_data})
+        return _Result()
+
+
+def flow_event(n, *, src="10.0.0.1", dst="8.8.8.8", sport=None, dport=443, proto="tcp", ts=None, kind="flow",
+               pkts=(1, 0), size=(60, 0), extra=()):
+    entities = [{"key": "src_ip", "value": src}, {"key": "dest_ip", "value": dst},
+                {"key": "src_port", "value": str(sport if sport is not None else 40000 + n)},
+                {"key": "dest_port", "value": str(dport)}, {"key": "proto", "value": proto}]
+    if kind == "flow":
+        entities += [{"key": "flow_pkts_toserver", "value": str(pkts[0])}, {"key": "flow_pkts_toclient", "value": str(pkts[1])},
+                     {"key": "flow_bytes_toserver", "value": str(size[0])}, {"key": "flow_bytes_toclient", "value": str(size[1])}]
+    entities += [{"key": k, "value": v} for k, v in extra]
+    return {"event_id": f"eve-{kind}-{n}", "type": kind, "entities": entities, "edges": [],
+            "timestamp": ts or f"2026-12-22T01:00:{n % 60:02d}Z"}
+
+
+def run(events, bus, aggregate):
+    env = {AGGREGATION_ENV: "host_pair_proto"} if aggregate else {}
+    with patch.dict("os.environ", env, clear=False):
+        if not aggregate:
+            import os; os.environ.pop(AGGREGATION_ENV, None)
+        return commit_eve_events(validate_eve_batch({"events": events}), bus)
+
+
+class IntegralFormattingTests(unittest.TestCase):
+    def test_scientific_notation_integers_are_restated_exactly(self):
+        self.assertEqual(_integral_text("1.43437136420112e+15"), "1434371364201120")
+        self.assertEqual(_integral_text("1.234567e+06"), "1234567")
+        self.assertEqual(_integral_text("5E3"), "5000")
+
+    def test_everything_else_is_left_alone(self):
+        for value in ("12", "0", "1.5e+00", "2.5e-3", "1e999999", "1e21", "abc", "", " 1e3", "1e3 ", "--1e3", None, 7):
+            self.assertEqual(_integral_text(value), value, value)
+
+    def test_only_the_integral_fields_are_rewritten(self):
+        from eve_graph_ingest import _entity_map
+        fields = _entity_map({"entities": [{"key": "flow_id", "value": "1.43437136420112e+15"},
+                                           {"key": "flow_bytes_toserver", "value": "2.5e+06"},
+                                           {"key": "tls_sni", "value": "1e3"}]})
+        self.assertEqual(fields["flow_id"], "1434371364201120")
+        self.assertEqual(fields["flow_bytes_toserver"], "2500000")
+        self.assertEqual(fields["tls_sni"], "1e3")                 # a name that merely looks numeric is untouched
+
+    def test_the_flow_id_label_is_the_integer_suricata_wrote(self):
+        bus = _Bus()
+        commit_eve_events(validate_eve_batch({"events": [flow_event(1, extra=[("flow_id", "1.43437136420112e+15")])]}), bus)
+        labels = bus.calls[0]["graph_ops"][-1].entity_data["labels"]
+        self.assertEqual(labels["flow_id"], "1434371364201120")
+
+
+class PacketAndByteLabelTests(unittest.TestCase):
+    def test_packets_and_bytes_are_the_flow_totals_not_an_empty_string(self):
+        bus = _Bus()
+        commit_eve_events(validate_eve_batch({"events": [flow_event(1, pkts=(3, 2), size=(180, 940))]}), bus)
+        labels = bus.calls[0]["graph_ops"][-1].entity_data["labels"]
+        self.assertEqual((labels["packets"], labels["bytes"]), ("5", "1120"))
+        self.assertEqual(labels["flow_pkts_toserver"], "3")             # the per-direction counts are still there
+
+    def test_an_event_without_counters_leaves_them_empty_rather_than_inventing_zero(self):
+        bus = _Bus()
+        commit_eve_events(validate_eve_batch({"events": [flow_event(1, kind="tls")]}), bus)
+        labels = bus.calls[0]["graph_ops"][-1].entity_data["labels"]
+        self.assertEqual((labels["packets"], labels["bytes"]), ("", ""))
+
+
+class HostPairAggregationTests(unittest.TestCase):
+    def test_the_mode_is_opt_in_and_unknown_values_are_off(self):
+        self.assertIsNone(aggregation_mode({}))
+        for value in ("", "off", "0", "bogus", "five_tuple", "host_pair"):
+            self.assertIsNone(aggregation_mode({AGGREGATION_ENV: value}), value)
+        for value in ("host_pair_proto", " HOST_PAIR_PROTO "):
+            self.assertEqual(aggregation_mode({AGGREGATION_ENV: value}), "host_pair_proto")
+
+    def test_off_by_default_keeps_one_edge_per_five_tuple(self):
+        bus = _EngineBus()
+        run([flow_event(n) for n in range(5)], bus, aggregate=False)
+        self.assertEqual(len(bus.hypergraph.edges), 5)
+        self.assertTrue(all(i.startswith("flow:tcp:") for i in bus.hypergraph.edges))
+
+    def test_scanner_traffic_collapses_to_one_edge_with_exact_totals(self):
+        bus = _EngineBus()
+        events = [flow_event(n, dport=(22, 80, 443)[n % 3], pkts=(1, 0) if n % 2 else (2, 1), size=(60, 0) if n % 2 else (120, 66))
+                  for n in range(200)]
+        run(events, bus, aggregate=True)
+        self.assertEqual(len(bus.hypergraph.edges), 1)
+        edge = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"]
+        L = edge.labels
+        self.assertEqual(edge.kind, "network_flow")
+        self.assertEqual((L["flow_records"], L["events_observed"]), ("200", "200"))
+        self.assertEqual(L["pkts_toserver_total"], str(100 * 1 + 100 * 2))
+        self.assertEqual(L["pkts_toclient_total"], str(100 * 0 + 100 * 1))
+        self.assertEqual(L["bytes_toserver_total"], str(100 * 60 + 100 * 120))
+        self.assertEqual(L["bytes_toclient_total"], str(100 * 0 + 100 * 66))
+        self.assertEqual((L["packets"], L["bytes"]), ("400", str(100 * 60 + 100 * (120 + 66))))
+        self.assertEqual(L["flows_single_packet"], "100")
+        self.assertEqual(L["flows_no_reply"], "100")
+        self.assertEqual((L["dest_ports"], L["dest_ports_distinct"]), ("22,80,443", "3"))
+        self.assertEqual(L["aggregation"], "HOST_PAIR_PROTO")
+        self.assertEqual(len(bus.hypergraph.nodes), 2)
+
+    def test_hosts_protocols_and_directions_stay_separate_edges(self):
+        bus = _EngineBus()
+        run([flow_event(1), flow_event(2, proto="udp"), flow_event(3, dst="1.1.1.1"),
+             flow_event(4, src="8.8.8.8", dst="10.0.0.1")], bus, aggregate=True)
+        self.assertEqual(sorted(bus.hypergraph.edges), [
+            "flowagg:tcp:10.0.0.1->1.1.1.1", "flowagg:tcp:10.0.0.1->8.8.8.8",
+            "flowagg:tcp:8.8.8.8->10.0.0.1", "flowagg:udp:10.0.0.1->8.8.8.8"])
+
+    def test_only_flow_records_feed_the_counters_so_a_flow_is_not_counted_twice(self):
+        bus = _EngineBus()
+        run([flow_event(1, kind="tls", extra=[("app_proto", "tls"), ("tls_sni", "example.org")]),
+             flow_event(2, pkts=(4, 3), size=(400, 300)),
+             flow_event(3, kind="http", extra=[("http_hostname", "example.org")])], bus, aggregate=True)
+        L = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels
+        self.assertEqual((L["flow_records"], L["events_observed"], L["packets"]), ("1", "3", "7"))
+
+    def test_a_non_flow_event_that_happens_to_carry_counters_still_does_not_feed_them(self):
+        # the guard is on the event type, not on the presence of counters: another record type that repeated a
+        # flow's counters would otherwise count the same flow twice
+        bus = _EngineBus()
+        run([flow_event(1, pkts=(4, 3), size=(400, 300)),
+             flow_event(2, kind="tls", extra=[("flow_pkts_toserver", "4"), ("flow_pkts_toclient", "3"),
+                                              ("flow_bytes_toserver", "400"), ("flow_bytes_toclient", "300")])],
+            bus, aggregate=True)
+        L = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels
+        self.assertEqual((L["flow_records"], L["events_observed"], L["packets"], L["bytes"]), ("1", "2", "7", "700"))
+
+    def test_the_latest_decoded_names_survive_a_later_event_that_has_none(self):
+        bus = _EngineBus()
+        run([flow_event(1, kind="tls", extra=[("app_proto", "tls"), ("tls_sni", "example.org")]),
+             flow_event(2)], bus, aggregate=True)                 # EDGE_UPDATE replaces the edge: carried by the ingest
+        L = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels
+        self.assertEqual((L["tls_sni"], L["app_proto"]), ("example.org", "tls"))
+        self.assertNotIn("flow_id", L); self.assertNotIn("flow_pkts_toserver", L)      # per-flow labels are not carried
+
+    def test_the_port_list_is_bounded_and_says_when_it_was_cut(self):
+        bus = _EngineBus()
+        with patch.object(eve_graph_ingest, "MAX_AGGREGATE_PORTS", 3):
+            run([flow_event(n, dport=1000 + n) for n in range(10)], bus, aggregate=True)
+        L = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels
+        self.assertEqual((L["dest_ports"], L["dest_ports_distinct"], L["dest_ports_truncated"]), ("1000,1001,1002", "3", "true"))
+        self.assertEqual(L["flow_records"], "10")                  # the counters are not bounded, only the port list
+
+    def test_a_replayed_event_is_not_counted_twice(self):
+        bus = _EngineBus()
+        run([flow_event(1)], bus, aggregate=True)
+        again = run([flow_event(1)], bus, aggregate=True)
+        self.assertEqual(again["deduplicated"], 1)
+        self.assertEqual(bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels["flow_records"], "1")
+
+    def test_first_and_last_seen_follow_the_event_time_not_the_arrival_order(self):
+        bus = _EngineBus()
+        run([flow_event(1, ts="2026-12-22T01:00:30Z"), flow_event(2, ts="2026-12-22T01:00:10Z"),
+             flow_event(3, ts="2026-12-22T01:00:50Z"), flow_event(4, ts="2026-12-22T01:00:20Z")], bus, aggregate=True)
+        L = bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels
+        self.assertEqual((L["first_seen_at"], L["last_seen_at"]), ("2026-12-22T01:00:10Z", "2026-12-22T01:00:50Z"))
+
+    def test_icmp_has_no_ports_and_synthetic_events_are_never_folded_into_observed_ones(self):
+        bus = _EngineBus()
+        run([flow_event(1, proto="icmp", dport=0), flow_event(2), flow_event(3, kind="synthetic_probe")], bus, aggregate=True)
+        self.assertEqual(bus.hypergraph.edges["flowagg:icmp:10.0.0.1->8.8.8.8"].labels["dest_ports"], "")
+        self.assertEqual(bus.hypergraph.edges["flowagg:tcp:10.0.0.1->8.8.8.8"].labels["events_observed"], "1")
+        synthetic = [i for i in bus.hypergraph.edges if i.startswith("flow:")]
+        self.assertEqual(len(synthetic), 1)                        # the synthetic one keeps its own five-tuple edge
+        self.assertEqual(bus.hypergraph.edges[synthetic[0]].metadata["evidence_class"], "SYNTHETIC")
+
+    def test_a_bus_without_an_engine_still_commits(self):
+        bus = _Bus()
+        result = run([flow_event(1)], bus, aggregate=True)
+        self.assertEqual(result["committed"], 1)
+        self.assertEqual(bus.calls[0]["graph_ops"][-1].entity_id, "flowagg:tcp:10.0.0.1->8.8.8.8")
 
 
 if __name__ == "__main__":
