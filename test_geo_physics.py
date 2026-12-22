@@ -17,6 +17,7 @@ LISBON = (38.7223, -9.1393)
 SAN_JOSE = (37.3382, -121.8863)
 SAO_PAULO = (-23.5505, -46.6333)
 DALLAS_VANTAGE = {"lat": DALLAS[0], "lon": DALLAS[1], "accuracy_km": 20}
+BUFFALO_PROBE = {"lat": 42.893, "lon": -78.873, "accuracy_km": 10}      # dedirock, BUF1 data center, Buffalo NY
 
 
 def hop(number, ip, rtt, place=None, **extra):
@@ -121,6 +122,23 @@ class VantageBoundTests(unittest.TestCase):
         """Hops from two observed traces, probed from a vantage near Dallas."""
         return [hop(7, "66.28.4.142", 1.43, BUFFALO), hop(8, "a", 3.83, DALLAS), hop(9, "b", 12.95, DALLAS),
                 hop(10, "c", 13.01, CEDAR_KNOLLS), hop(11, "d", 123.18, SAO_PAULO)]
+
+    def test_the_observed_dedirock_traces_blame_the_dallas_hop_not_the_buffalo_one(self):
+        # Traces observed 2026-12-22 from dedirock (Buffalo). The pairwise check could not tell which of
+        # Buffalo (1.4 ms) and Dallas (3.8 ms) was wrong and picked Buffalo, the correct one.
+        first = [hop(7, "66.28.4.142", 1.43, BUFFALO), hop(8, "154.54.168.5", 3.83, DALLAS),
+                 hop(9, "154.54.162.170", 12.95, DALLAS), hop(10, "154.54.0.142", 13.01, CEDAR_KNOLLS),
+                 hop(11, "154.54.88.2", 123.18, SAO_PAULO), hop(19, "2.18.113.234", 136.76, NEW_YORK)]
+        second = [hop(7, "66.28.4.142", 1.37, BUFFALO), hop(8, "154.54.169.181", 3.94, DALLAS),
+                  hop(9, "154.54.6.221", 10.19, CLEVELAND), hop(10, "154.54.166.73", 18.72, DALLAS),
+                  hop(16, "154.24.30.130", 57.89, TORONTO), hop(18, "185.226.198.23", 66.26, SAN_JOSE)]
+        for trace in (first, second):
+            self.assertEqual(check_hops(trace)[1]["contradictedHops"], [7])
+            annotated, summary = check_hops(trace, vantage=BUFFALO_PROBE)
+            self.assertEqual(summary["contradictedHops"], [8])
+            by_hop = {h["hop"]: h for h in annotated}
+            self.assertEqual(by_hop[7]["geo_check"]["status"], STATUS_NOT_REFUTED)
+            self.assertEqual(by_hop[8]["geo_check"]["basis"], [BASIS_VANTAGE, BASIS_PAIRWISE])
 
     def test_without_a_vantage_nothing_changes(self):
         annotated, summary = check_hops(self.trace())
