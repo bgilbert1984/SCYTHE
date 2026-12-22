@@ -178,7 +178,8 @@ class NtpProbeTests(unittest.TestCase):
             vs.measure_ntp("127.0.0.1", timeout=1.0, port=port, sleep=sleeper, clock=lambda: clock[0])
         self.assertEqual(len(waits), 1)
         self.assertGreaterEqual(waits[0], vs.NTP_MIN_INTERVAL_SECONDS - 0.001)
-        vs.measure_ntp("localhost", timeout=1.0, port=port, sleep=sleeper, clock=lambda: clock[0])   # another host name
+        # a different host has its own slot (checked on the spacing function: no network, no name resolution)
+        vs._space_ntp_request("another.example", vs.NTP_MIN_INTERVAL_SECONDS, sleeper, lambda: clock[0])
         self.assertEqual(len(waits), 1)
 
     def test_a_reply_that_does_not_echo_the_stamp_or_is_not_a_server_reply_is_ignored(self):
