@@ -141,7 +141,7 @@ def finish(a, head, rd, rows, cap, cap2, st2, ops):
         assert t.count(x) == 1, (x[:70], t.count(x)); return t.replace(x, y)
     def sub1(t, pat, f):
         m = list(re.finditer(pat, t)); assert len(m) == 1, (pat, len(m)); m = m[0]; return t[:m.start()] + f(m) + t[m.end():]
-    t = sub1(t, r"taken between 2026-11-14 and (\S+) at (\w+) addresses", lambda m: "taken between 2026-11-14 and %s at %s addresses" % (a.date, word(unword[m.group(2)] + 1)))
+    t = sub1(t, r"taken between 2026-11-14 and (\S+) at (\w+) addresses", lambda m: "taken between 2026-11-14 and %s at %s addresses" % (a.date, word(unword[m.group(2)] + (0 if a.same_site else 1))))
     t = rep(t, "(%s rows): set, condition" % format(len(cap), ","), "(%s rows): set, condition" % format(len(cap2), ","))
     t = sub1(t, r"one row per capture set or run \((\d+) rows\)", lambda m: "one row per capture set or run (%d rows)" % len(st2))
     t = sub1(t, r"\| (\d+) full 192-visit antenna-on observation runs", lambda m: "| %d full 192-visit antenna-on observation runs" % (int(m.group(1)) + 1))
@@ -149,17 +149,17 @@ def finish(a, head, rd, rows, cap, cap2, st2, ops):
     t = sub1(t, r"same seed and schedule in all ([a-z-]+),", lambda m: "same seed and schedule in all %s," % word(unword[m.group(1)] + 1))
     L = t.split("\n"); k = [n for n, l in enumerate(L) if l.startswith("- Observation runs: 192 scheduled visits")]; assert len(k) == 1 and L[k[0]].endswith(".")
     L[k[0]] = L[k[0]][:-1] + " and `%s`." % a.run_id; t = "\n".join(L)
-    bullet = ("- %s run with a %d mm antenna (%s, `%s`, set `%s`): run at %s (the declaration's site; a new address, `site_key` `%s`)%s. The operator stated %s, the antenna connected and the load off in the run confirmation; "
+    bullet = ("- %s run with a %d mm antenna (%s, `%s`, set `%s`): run at %s (the declaration's site; %s, `site_key` `%s`)%s. The operator stated %s, %s; "
               "these are the owner's statements and were not verified, and the declaration's antenna note says length and placement were not stated. Run declaration digest `%s`, frozen declaration `%s`. Spooled %s to %s PST. "
               "192 visits acquired and none refused; **%d of 192 passed the gate and %d of 64 tunings were scored** (%d visit(s) above the clipping limit, at most %.4f%% of samples; %d with the canary below the minimum excess; "
               "%d with the canary not detected on at least one side); the weaker canary side is %.1f dB median (%.1f to %.1f) over the %d visits where both sides were measured, and the sample std of the windows is %.2f LSB median "
               "(%d of the 192 windows exceed 2 LSB; not examined). %s Evidence class `ANTENNA_ON_OBSERVATION_ONLY`: no catalogue entries, classifications or promotions, and no processing of this run has been done."
-              % (a.address.split(",")[0], a.mm, a.date, a.run_id, a.set, a.address, a.site_key, a.lead_in, a.quotes[0], S["rd_digest"], S["frozen"], S["t0"], S["t1"], S["passed"], S["scored"], S["clipped_n"], S["clipped_max"],
+              % (a.address.split(",")[0], a.mm, a.date, a.run_id, a.set, a.address, ("an address already in this dataset" if a.same_site else "a new address"), a.site_key, a.lead_in, a.quotes[0], a.load_note, S["rd_digest"], S["frozen"], S["t0"], S["t1"], S["passed"], S["scored"], S["clipped_n"], S["clipped_max"],
                  S["low_n"], S["nd_n"], S["weak_med"], S["weak_lo"], S["weak_hi"], S["weak_n"], S["std_med"], S["std_over2"], a.launch_history))
     L = t.split("\n"); idx = [n for n, l in enumerate(L) if re.match(r"^- .* run with a \d+ mm antenna \(20", l)]; assert idx
     L.insert(idx[-1] + 1, bullet); t = "\n".join(L)
     t = sub1(t, r"([A-Za-z-]+) runs at ([a-z-]+) addresses give no rate", lambda m: "%d/192 (%d/64 tunings scored, 0 visits refused) at %s with a %d mm antenna on %s%s. %s runs at %s addresses give no rate"
-             % (S["passed"], S["scored"], a.address.split(",")[0], a.mm, a.date, a.gate_note, word(unword[m.group(1).lower()] + 1).capitalize(), word(unword[m.group(2)] + 1)))
+             % (S["passed"], S["scored"], a.address.split(",")[0], a.mm, a.date, a.gate_note, word(unword[m.group(1).lower()] + 1).capitalize(), word(unword[m.group(2)] + (0 if a.same_site else 1))))
     open(a.stage + "/README.md", "w").write(t)
     sums = open(os.path.join(a.base_stage, "SHA256SUMS") if a.base_stage else hf_hub_download(RID, "SHA256SUMS", repo_type="dataset", revision=head, force_download=True)).read().splitlines()
     chg = {"README.md": a.stage + "/README.md", "metadata/captures.parquet": a.stage + "/metadata/captures.parquet", "metadata/sets.parquet": a.stage + "/metadata/sets.parquet", "metadata/sets.json": a.stage + "/metadata/sets.json"}
@@ -183,7 +183,7 @@ def finish(a, head, rd, rows, cap, cap2, st2, ops):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("run_dir", nargs="?"); ap.add_argument("--set"); ap.add_argument("--run-id"); ap.add_argument("--site-key"); ap.add_argument("--address")
-    ap.add_argument("--launch-dir"); ap.add_argument("--stage"); ap.add_argument("--push", action="store_true"); ap.add_argument("--parent"); ap.add_argument("--base-stage"); ap.add_argument("--date"); ap.add_argument("--quotes", nargs="+"); ap.add_argument("--launch-history"); ap.add_argument("--lead-in"); ap.add_argument("--mm", type=int); ap.add_argument("--commit-prefix"); ap.add_argument("--gate-note", default=""); ap.add_argument("--selftest", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--same-site", action="store_true", help="the run is at an address already in the dataset: keep the address counts"); ap.add_argument("--load-note", default="the antenna connected and the load off in the run confirmation"); ap.add_argument("--launch-dir"); ap.add_argument("--stage"); ap.add_argument("--push", action="store_true"); ap.add_argument("--parent"); ap.add_argument("--base-stage"); ap.add_argument("--date"); ap.add_argument("--quotes", nargs="+"); ap.add_argument("--launch-history"); ap.add_argument("--lead-in"); ap.add_argument("--mm", type=int); ap.add_argument("--commit-prefix"); ap.add_argument("--gate-note", default=""); ap.add_argument("--selftest", action="store_true"); a = ap.parse_args()
     if a.selftest:
         return selftest()
     a.run_dir, a.stage, a.launch_dir = [os.path.abspath(x) for x in (a.run_dir, a.stage, a.launch_dir)]
