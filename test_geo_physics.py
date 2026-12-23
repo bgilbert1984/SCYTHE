@@ -1,6 +1,8 @@
-import importlib.util
 import json
+import sys
+import types
 import unittest
+from unittest import mock
 
 from geo_physics import (MIN_CLAIM_ACCURACY_ENV, min_claim_accuracy_from_env, BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
                          STATUS_NOT_CHECKED, STATUS_NOT_REFUTED, check_hops, haversine_km, vantage_from_env)
@@ -290,10 +292,28 @@ class MinAccuracyFloorTests(unittest.TestCase):
         self.assertEqual(min_claim_accuracy_from_env({MIN_CLAIM_ACCURACY_ENV: " 200 "}), 200.0)
 
 
-@unittest.skipUnless(importlib.util.find_spec("scipy"), "geo_inference imports scipy, which the platform CI job does not install")
 class RttDistanceLabelTests(unittest.TestCase):
+    @staticmethod
+    def _geo_inference():
+        """geo_inference imports scipy.optimize at module level for its trilateration; the platform CI job does
+        not install scipy and fails on skips. detect_relay_anomaly needs only numpy, so where scipy is missing
+        the import gets a stand-in for the duration of the import."""
+        try:
+            import geo_inference
+            return geo_inference
+        except ModuleNotFoundError as error:
+            if (error.name or "").split(".")[0] != "scipy":
+                raise
+        optimize = types.ModuleType("scipy.optimize")
+        optimize.least_squares = optimize.differential_evolution = None
+        scipy = types.ModuleType("scipy")
+        scipy.optimize = optimize
+        with mock.patch.dict(sys.modules, {"scipy": scipy, "scipy.optimize": optimize}):
+            import geo_inference
+        return geo_inference
+
     def test_bins_are_named_for_the_ratio_not_a_cause(self):
-        import geo_inference as gi
+        gi = self._geo_inference()
         bu, ch = BUFFALO, CHICAGO     # 727 km apart (fibre bound of the differential check, 0.66c)
         for rtt, expect in ((6.0, gi.RTT_DISTANCE_MINOR), (4.0, gi.RTT_DISTANCE_MAJOR), (2.0, gi.RTT_DISTANCE_SEVERE)):
             out = gi.detect_relay_anomaly(bu[0], bu[1], rtt, ch[0], ch[1], tolerance=1.0)
