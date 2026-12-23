@@ -157,6 +157,18 @@ def _address_node_kind(value: str) -> tuple[str, str]:
     return "network_host", "UNICAST_HOST"
 
 
+def temporal_ring_id(event: Dict[str, Any], mode: Optional[str] = None) -> str:
+    """The id of the edge an event's decoded tail belongs to: the five-tuple flow edge, or under host-pair
+    aggregation the aggregate edge (so selecting that edge finds its tail). Synthetic events keep their own."""
+    flow_id, record = temporal_dissection_for_event(event)
+    if mode != AGGREGATION_HOST_PAIR_PROTO or record["evidenceClass"] != "OBSERVED":
+        return flow_id
+    fields = _entity_map(event)
+    return aggregate_edge_id((fields.get("proto") or "unknown").lower()[:32],
+                             _ip(fields.get("src_ip", ""), "src_ip"),
+                             _ip(fields.get("dest_ip") or fields.get("dst_ip") or "", "dest_ip"))
+
+
 def temporal_dissection_for_event(event: Dict[str, Any]) -> tuple[str, Dict[str, Any]]:
     """Project one validated Eve event into a payload-free temporal record."""
     from graphops_flow_evidence import DISSECTION_LABELS

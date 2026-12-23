@@ -39,7 +39,8 @@ export function collectWorkbenchEntityIds(value, output = new Set(), depth = 0) 
 export function workbenchEntityKind(entityId) {
   const value = String(entityId ?? "").toLowerCase();
   if (value.startsWith("event:")) return "event";
-  if (value.startsWith("flow:") || value.startsWith("edge:") || value.startsWith("hyperedge:")) return "graph-edge";
+  // "flowagg:" is the host-pair aggregate edge (SCYTHE_EVE_EDGE_AGGREGATION), still a graph edge
+  if (value.startsWith("flow:") || value.startsWith("flowagg:") || value.startsWith("edge:") || value.startsWith("hyperedge:")) return "graph-edge";
   return "graph-node";
 }
 

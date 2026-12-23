@@ -87,6 +87,55 @@ class GraphOpsFlowEvidenceTests(unittest.TestCase):
         self.assertEqual(ring[0]["eventId"], "eve-ssdp-1")
         self.assertEqual(ring[0]["fields"]["flow_pkts_toserver"], "1")
 
+    def test_aggregate_edge_capsule_reports_totals_and_says_it_is_not_one_flow(self):
+        edge = {"id": "flowagg:tcp:10.0.0.1->8.8.8.8", "kind": "network_flow",
+                "nodes": ["host:10.0.0.1", "host:8.8.8.8"], "evidenceClass": "OBSERVED", "observedAt": 1770000000.5,
+                "labels": {"aggregation": "HOST_PAIR_PROTO", "aggregation_basis": "EVE_FLOW_RECORD_COUNTERS",
+                           "src_ip": "10.0.0.1", "dest_ip": "8.8.8.8", "proto": "tcp", "packets": "37", "bytes": "5000",
+                           "pkts_toserver_total": "30", "pkts_toclient_total": "7", "bytes_toserver_total": "4000",
+                           "bytes_toclient_total": "1000", "flow_records": "12", "events_observed": "15",
+                           "flows_single_packet": "5", "flows_no_reply": "4", "dest_ports": "22,80,443",
+                           "dest_ports_distinct": "3", "first_seen_at": "2026-12-22T01:00:00Z",
+                           "last_seen_at": "2026-12-22T01:05:00Z"},
+                "metadata": {"source": "eve-streamer", "evidence_class": "OBSERVED", "reinforcement_count": 1}}
+        resolved = {**resolved_flow(), "edge": edge}
+        result = prepare_flow_evidence({"kind": "graph-edge", "entityId": edge["id"], "graphRevision": "graph-flow"}, resolved)
+        counters = result["flow"]["counters"]
+        self.assertEqual((counters["packetsToServer"], counters["packetsToClient"]), (30, 7))
+        self.assertEqual((counters["bytesToServer"], counters["bytesToClient"]), (4000, 1000))
+        self.assertEqual(counters["observationCount"], 15)          # events absorbed, not the engine's reset count of 1
+        aggregation = result["flow"]["aggregation"]
+        self.assertEqual((aggregation["flowRecords"], aggregation["singlePacketFlows"], aggregation["noReplyFlows"]), (12, 5, 4))
+        self.assertEqual(aggregation["destinationPorts"], "22,80,443")
+        self.assertFalse(aggregation["destinationPortsTruncated"])
+        self.assertIn("not a single flow", aggregation["note"])
+        self.assertEqual(result["flow"]["firstObservedAt"], "2026-12-22T01:00:00Z")
+        self.assertIn("aggregates many flows", result["suggestedQuestion"])
+        self.assertNotIn("sequence and cadence inside", result["suggestedQuestion"])
+
+    def test_a_single_flow_capsule_has_no_aggregation_block_and_keeps_its_counters(self):
+        result = prepare_flow_evidence({"kind": "graph-edge", "entityId":
+            "flow:tcp:10.0.0.1:50000->8.8.8.8:443", "graphRevision": "graph-flow"}, resolved_flow())
+        self.assertNotIn("aggregation", result["flow"])
+        self.assertEqual(result["flow"]["counters"]["bytesToServer"], 2048)
+        self.assertEqual(result["flow"]["counters"]["observationCount"], 4)
+
+    @patch.dict("os.environ", {"SCYTHE_EVE_EDGE_AGGREGATION": "host_pair_proto"})
+    @patch("scythe_orchestrator._graphops_directive_authorized", return_value=True)
+    @patch("scythe_orchestrator._get_primary_instance_port", return_value=36501)
+    @patch("scythe_orchestrator._proxy_post")
+    def test_under_aggregation_the_decoded_tail_is_kept_on_the_aggregate_edge(self, proxy, _port, _authorized):
+        proxy.return_value = {"status": "ok", "committed": 1, "rejected": []}
+        entities = lambda n, port: [{"key": "src_ip", "value": "10.0.40.162"}, {"key": "dest_ip", "value": "8.8.8.8"},
+                                    {"key": "src_port", "value": str(port)}, {"key": "dest_port", "value": "443"},
+                                    {"key": "proto", "value": "tcp"}, {"key": "app_proto", "value": "tls"}]
+        events = [{"event_id": f"eve-agg-{n}", "type": "flow", "timestamp": f"2026-08-15T01:02:0{n}Z",
+                   "entities": entities(n, 40000 + n), "edges": []} for n in (1, 2)]
+        self.assertEqual(app.test_client().post("/api/graphops/eve/events", json={"events": events}).status_code, 200)
+        ring = temporal_dissections("flowagg:tcp:10.0.40.162->8.8.8.8")
+        self.assertEqual([item["eventId"] for item in ring], ["eve-agg-1", "eve-agg-2"])   # two different source ports, one tail
+        self.assertEqual(temporal_dissections("flow:tcp:10.0.40.162:40001->8.8.8.8:443"), [])
+
     def test_cloud_validator_removes_definitive_maliciousness_verdict(self):
         selection = {"kind": "graph-edge", "entityId":
                      "flow:tcp:10.0.0.1:50000->8.8.8.8:443", "graphRevision": "graph-flow"}

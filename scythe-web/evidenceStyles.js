@@ -181,15 +181,20 @@ export function flowMotion(edge) {
   // Production Suricata commonly emits one terminal flow record rather than
   // two cumulative observations. Its directional totals still support a
   // traversal tracer, but not a rate or temporal-delta claim.
-  const summaryForwardPackets = Math.max(0, Number(labels.flow_pkts_toserver) || 0);
-  const summaryReversePackets = Math.max(0, Number(labels.flow_pkts_toclient) || 0);
+  // A host-pair aggregate edge stands for many flows and carries running totals instead of one flow's
+  // counters. The tracer may still use them for direction and weight, but they are a sum, not one flow.
+  const aggregated = labels.aggregation === "HOST_PAIR_PROTO";
+  const flowRecords = aggregated ? Math.max(0, Number(labels.flow_records) || 0) : 0;
+  const summaryForwardPackets = Math.max(0, Number(aggregated ? labels.pkts_toserver_total : labels.flow_pkts_toserver) || 0);
+  const summaryReversePackets = Math.max(0, Number(aggregated ? labels.pkts_toclient_total : labels.flow_pkts_toclient) || 0);
   const observedSummary = !measured &&
     (summaryForwardPackets > 0 || summaryReversePackets > 0);
   const forwardPackets = measured ? deltaForwardPackets : summaryForwardPackets;
   const reversePackets = measured ? deltaReversePackets : summaryReversePackets;
   const basis = measured ? "OBSERVED_SURICATA_COUNTER_DELTA" : observedSummary
-    ? "OBSERVED_SURICATA_FLOW_SUMMARY" : "INSUFFICIENT_TEMPORAL_COUNTERS";
-  return {measured, observedSummary, animatable: measured || observedSummary,
+    ? (aggregated ? "OBSERVED_SURICATA_FLOW_TOTALS" : "OBSERVED_SURICATA_FLOW_SUMMARY")
+    : "INSUFFICIENT_TEMPORAL_COUNTERS";
+  return {measured, observedSummary, aggregated, flowRecords, animatable: measured || observedSummary,
     forwardPackets, reversePackets, intervalMilliseconds,
     durationSeconds: measured
       ? Math.min(3, Math.max(.6, intervalMilliseconds / 1000 || 1.5))
@@ -198,7 +203,9 @@ export function flowMotion(edge) {
     label: measured
       ? `${forwardPackets} FORWARD · ${reversePackets} REVERSE PACKETS / ${intervalMilliseconds} ms`
       : observedSummary
-        ? `${forwardPackets} FORWARD · ${reversePackets} REVERSE PACKETS · OBSERVED FLOW SUMMARY · NOT A LIVE RATE`
+        ? (aggregated
+          ? `${forwardPackets} FORWARD · ${reversePackets} REVERSE PACKETS · TOTAL OF ${flowRecords} FLOWS · NOT A LIVE RATE`
+          : `${forwardPackets} FORWARD · ${reversePackets} REVERSE PACKETS · OBSERVED FLOW SUMMARY · NOT A LIVE RATE`)
         : "STATIC · INSUFFICIENT DIRECTIONAL PACKET COUNTERS"};
 }
 

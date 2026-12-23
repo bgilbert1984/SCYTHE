@@ -3615,14 +3615,16 @@ def orchestrator_graphops_eve_events():
     # child accepted the batch. This sidecar avoids inflating every graph edge
     # and is attached only when that flow is explicitly selected.
     try:
-        from eve_graph_ingest import validate_eve_batch, temporal_dissection_for_event
+        from eve_graph_ingest import (aggregation_mode, validate_eve_batch, temporal_dissection_for_event,
+                                      temporal_ring_id)
         from graphops_flow_evidence import record_temporal_dissection
+        mode = aggregation_mode()
         rejected = {str(item.get('eventId')) for item in (result.get('rejected') or [])}
         for event in validate_eve_batch(payload):
             if event['event_id'] in rejected:
                 continue
-            flow_id, temporal_record = temporal_dissection_for_event(event)
-            record_temporal_dissection(flow_id, temporal_record)
+            _, temporal_record = temporal_dissection_for_event(event)
+            record_temporal_dissection(temporal_ring_id(event, mode), temporal_record)
     except Exception as exc:
         log.warning('[eve] Temporal dissection sidecar rejected a batch projection: %s',
                     type(exc).__name__)
