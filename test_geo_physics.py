@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import unittest
 
@@ -289,6 +290,7 @@ class MinAccuracyFloorTests(unittest.TestCase):
         self.assertEqual(min_claim_accuracy_from_env({MIN_CLAIM_ACCURACY_ENV: " 200 "}), 200.0)
 
 
+@unittest.skipUnless(importlib.util.find_spec("scipy"), "geo_inference imports scipy, which the platform CI job does not install")
 class RttDistanceLabelTests(unittest.TestCase):
     def test_bins_are_named_for_the_ratio_not_a_cause(self):
         import geo_inference as gi
