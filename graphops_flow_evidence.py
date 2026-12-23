@@ -170,15 +170,35 @@ def prepare_flow_evidence(selection: Dict[str, Any], resolved: Dict[str, Any]) -
     temporal = [item for item in all_temporal if selection_cutoff is None or
                 item.get("observedAtEpoch") is None or item["observedAtEpoch"] <= selection_cutoff]
     events_excluded_after_selection = len(all_temporal) - len(temporal)
+    # A host-pair aggregate edge stands for many flows: its totals live under other label names, and its
+    # observation count is the number of events it has absorbed (the graph engine replaces the edge on each
+    # update, so the reinforcement count restarts at one).
+    aggregated = labels.get("aggregation") == "HOST_PAIR_PROTO"
     counters = {key: value for key, value in {
         "packets": _number(labels.get("packets")),
         "bytes": _number(labels.get("bytes")),
-        "packetsToServer": _number(labels.get("flow_pkts_toserver")),
-        "packetsToClient": _number(labels.get("flow_pkts_toclient")),
-        "bytesToServer": _number(labels.get("flow_bytes_toserver")),
-        "bytesToClient": _number(labels.get("flow_bytes_toclient")),
-        "observationCount": _number(metadata.get("reinforcement_count")),
+        "packetsToServer": _number(labels.get("pkts_toserver_total" if aggregated else "flow_pkts_toserver")),
+        "packetsToClient": _number(labels.get("pkts_toclient_total" if aggregated else "flow_pkts_toclient")),
+        "bytesToServer": _number(labels.get("bytes_toserver_total" if aggregated else "flow_bytes_toserver")),
+        "bytesToClient": _number(labels.get("bytes_toclient_total" if aggregated else "flow_bytes_toclient")),
+        "observationCount": _number(labels.get("events_observed") if aggregated
+                                    else metadata.get("reinforcement_count")),
     }.items() if value is not None}
+    aggregation = ({key: value for key, value in {
+        "kind": "HOST_PAIR_PROTO",
+        "basis": _text(labels.get("aggregation_basis"), 64),
+        "flowRecords": _number(labels.get("flow_records")),
+        "eventsObserved": _number(labels.get("events_observed")),
+        "singlePacketFlows": _number(labels.get("flows_single_packet")),
+        "noReplyFlows": _number(labels.get("flows_no_reply")),
+        "destinationPorts": _text(labels.get("dest_ports"), 1024),
+        "destinationPortsDistinct": _number(labels.get("dest_ports_distinct")),
+        "destinationPortsTruncated": labels.get("dest_ports_truncated") == "true",
+        "firstSeenAt": _text(labels.get("first_seen_at"), 64),
+        "lastSeenAt": _text(labels.get("last_seen_at"), 64),
+        "note": "This edge is the running total of many flows between one source host and one destination host "
+                "over one protocol. It is not a single flow, and its ports are a bounded list.",
+    }.items() if value not in (None, "")} if aggregated else None)
     evidence_class = str(edge.get("evidenceClass") or metadata.get("evidence_class") or
                          "INFERRED").upper()
     if evidence_class not in {"OBSERVED", "SYNTHETIC", "INFERRED", "MEASURED"}:
@@ -220,7 +240,8 @@ def prepare_flow_evidence(selection: Dict[str, Any], resolved: Dict[str, Any]) -
                           ("src_ip", "src_port", "dest_ip", "dest_port", "proto")
                           if labels.get(key) not in (None, "")},
             "counters": counters,
-            "firstObservedAt": metadata.get("first_seen"),
+            **({"aggregation": aggregation} if aggregation else {}),
+            "firstObservedAt": (labels.get("first_seen_at") if aggregated else None) or metadata.get("first_seen"),
             "lastObservedAt": observed_at,
             "evidenceClass": evidence_class,
         },
@@ -245,7 +266,14 @@ def prepare_flow_evidence(selection: Dict[str, Any], resolved: Dict[str, Any]) -
             "packetSequenceRetained": False,
             "rawPacketPayloadsRetained": False,
         },
-        "suggestedQuestion": ((
+        "suggestedQuestion": (
+            "This edge aggregates many flows between one source host and one destination host over one "
+            "protocol; it is not a single flow. Using the flow counts, the single-packet and no-reply shares, "
+            "the bounded destination-port list and the bounded decoded-event tail, classify the activity "
+            "pattern. Separate observed counts and decoded protocol facts from inferred intent, identify "
+            "plausible alternatives (for example scanning, a service, or a retrying client), and name the "
+            "next observation that would falsify the leading interpretation."
+        ) if aggregated else ((
             "Classify the activity represented by this flow and analyze sequence and cadence inside "
             "the bounded temporal dissection ring. Separate observed transport and decoded protocol "
             "facts from inferred application intent, identify plausible alternatives, and name the "

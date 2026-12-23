@@ -249,6 +249,17 @@ class PacketAndByteLabelTests(unittest.TestCase):
         self.assertEqual((labels["packets"], labels["bytes"]), ("", ""))
 
 
+class TemporalRingIdTests(unittest.TestCase):
+    def test_the_ring_follows_the_edge_the_event_lands_on(self):
+        from eve_graph_ingest import temporal_ring_id
+        normalised = validate_eve_batch({"events": [flow_event(1, sport=40001), flow_event(2, kind="synthetic_probe")]})
+        observed, synthetic = normalised
+        self.assertEqual(temporal_ring_id(observed), "flow:tcp:10.0.0.1:40001->8.8.8.8:443")
+        self.assertEqual(temporal_ring_id(observed, "host_pair_proto"), "flowagg:tcp:10.0.0.1->8.8.8.8")
+        self.assertTrue(temporal_ring_id(synthetic, "host_pair_proto").startswith("flow:"))   # synthetic is never folded in
+        self.assertEqual(temporal_ring_id(observed, None), temporal_ring_id(observed, "bogus"))
+
+
 class HostPairAggregationTests(unittest.TestCase):
     def test_the_mode_is_opt_in_and_unknown_values_are_off(self):
         self.assertIsNone(aggregation_mode({}))

@@ -17,6 +17,8 @@ test("workbench extracts selectable entities from bounded MCP results", () => {
   assert.deepEqual(ids, ["host:1.2.3.4", "event:burst-1"]);
   assert.equal(workbenchEntityKind("event:burst-1"), "event");
   assert.equal(workbenchEntityKind("flow:a-b"), "graph-edge");
+  assert.equal(workbenchEntityKind("flowagg:tcp:10.0.0.1->8.8.8.8"), "graph-edge");
+  assert.equal(workbenchEntityKind("flowaggregate"), "graph-node"); // the prefix needs its colon
 });
 
 test("workbench output states live MCP and retained selection revision separately", () => {
