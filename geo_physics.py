@@ -44,6 +44,7 @@ VANTAGE_BOUND_DISCLOSED_KEYS = ("refuted", "light_limit_km")   # no probe-to-cla
 BASIS_PAIRWISE = "PAIRWISE_BOUND"
 BASIS_VANTAGE = "VANTAGE_BOUND"
 DEFAULT_VANTAGE_ACCURACY_KM = 100.0       # metro-scale, used when the configured vantage names no accuracy
+MIN_CLAIM_ACCURACY_ENV = "SCYTHE_GEO_MIN_ACCURACY_KM"
 BOUNDARY = ("A CONTRADICTED GEOIP CLAIM CONFLICTS WITH ANOTHER HOP'S CLAIM, OR WITH THE PROBE'S CONFIGURED "
             "POSITION, UNDER THE SPEED-OF-LIGHT BOUND ON THE MEASURED RTTS; AT LEAST ONE CLAIM OF EACH "
             "CONFLICTING PAIR IS WRONG. NOT_REFUTED IS NOT CONFIRMED; THIS NEVER ESTABLISHES WHERE A ROUTER IS")
@@ -119,13 +120,31 @@ def _vantage(value: Any) -> Optional[Dict[str, Any]]:
     return {"lat": lat, "lon": lon, "accuracy_km": accuracy, "config_id": config_id}
 
 
+def min_claim_accuracy_from_env(environ: Mapping[str, str]) -> float:
+    """SCYTHE_GEO_MIN_ACCURACY_KM, or 0.0 (no floor). Fails closed: a value that is missing, not a finite
+    number or negative is no floor, never a guess."""
+    value = _number(environ.get(MIN_CLAIM_ACCURACY_ENV))
+    return value if value is not None and value > 0 else 0.0
+
+
 def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
-               vantage: Optional[Mapping[str, Any]] = None) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+               vantage: Optional[Mapping[str, Any]] = None,
+               min_accuracy_km: float = 0.0) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Return (annotated copies of the hops, summary). Input hops are not modified.
 
-    ``vantage`` is the probe's own position as {"lat", "lon", "accuracy_km"}; see the module docstring."""
+    ``vantage`` is the probe's own position as {"lat", "lon", "accuracy_km"}; see the module docstring.
+
+    ``min_accuracy_km`` is a floor on each claim's own accuracy radius (default 0: off). A GeoIP database that
+    reports a small radius for a block it has placed at a city centroid understates its error; a floor makes
+    the limit at least that generous. It only widens a limit by a fixed distance, so it cannot rescue a claim
+    that is far outside what the RTT allows (a 3.9 ms hop claimed 1,900 km away stays refuted at any floor
+    below about 1,200 km), and it is applied to the claims, not to the vantage."""
+    floor = min_accuracy_km if isinstance(min_accuracy_km, (int, float)) and not isinstance(min_accuracy_km, bool) \
+        and math.isfinite(min_accuracy_km) and min_accuracy_km > 0 else 0.0
     annotated = [dict(hop) for hop in hops]
     claims = {i: _claim(hop) for i, hop in enumerate(annotated)}
+    if floor:
+        claims = {i: (None if c is None else (c[0], c[1], c[2], max(c[3], floor))) for i, c in claims.items()}
     checked = [i for i, c in claims.items() if c is not None]
     origin = _vantage(vantage)
 
@@ -198,6 +217,7 @@ def check_hops(hops: List[Dict[str, Any]], *, slack_km: float = SLACK_KM,
         "evidenceClass": EVIDENCE_CLASS,
         "boundKmPerRttMs": round(C_KM_PER_RTT_MS, 3),
         "slackKm": slack_km,
+        "minClaimAccuracyKm": floor,
         "checkedHops": len(checked),
         "conflictingPairs": pairs,
         "contradictedHops": sorted(annotated[i].get("hop") for i in flagged if annotated[i].get("hop") is not None),

@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from geo_physics import (BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
+from geo_physics import (MIN_CLAIM_ACCURACY_ENV, min_claim_accuracy_from_env, BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
                          STATUS_NOT_CHECKED, STATUS_NOT_REFUTED, check_hops, haversine_km, vantage_from_env)
 
 BUFFALO = (42.8864, -78.8784)
@@ -244,3 +244,63 @@ class VantageBoundTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MinAccuracyFloorTests(unittest.TestCase):
+    """The floor is off by default and only widens limits by a fixed distance."""
+    def _pair(self, km_apart_claim, rtt=1.0):
+        near = hop(1, "a", rtt, BUFFALO)
+        far = hop(2, "b", rtt, km_apart_claim)
+        return [near, far]
+
+    def test_default_is_no_floor_and_changes_nothing(self):
+        hops = self._pair(CHICAGO)          # 727 km apart, 2 ms of round trip allows 300 km + slack
+        base = check_hops(hops)
+        self.assertEqual(base[1]["contradictedHops"], check_hops(hops, min_accuracy_km=0.0)[1]["contradictedHops"])
+        self.assertEqual(base[1]["minClaimAccuracyKm"], 0.0)
+
+    def test_a_floor_rescues_a_near_miss_but_not_a_gross_one(self):
+        near_miss = [hop(1, "a", 2.0, BUFFALO), hop(2, "b", 2.0, CHICAGO)]   # 599.6 + 50 = 650 < 727
+        self.assertEqual(check_hops(near_miss)[1]["contradictedHops"] != [], True)
+        self.assertEqual(check_hops(near_miss, min_accuracy_km=40.0)[1]["contradictedHops"], [])
+        gross = [hop(1, "a", 1.0, BUFFALO), hop(2, "b", 1.0, DALLAS)]
+        self.assertNotEqual(check_hops(gross, min_accuracy_km=250.0)[1]["contradictedHops"], [])
+
+    def test_the_hop_8_dallas_claim_stays_refuted_by_the_vantage_bound_at_a_250_km_floor(self):
+        hops = [hop(7, "chi", 12.61, CHICAGO), hop(8, "dal", 3.941, DALLAS)]
+        vantage = {"lat": BUFFALO[0], "lon": BUFFALO[1], "accuracy_km": 100.0}
+        summary = check_hops(hops, vantage=vantage, min_accuracy_km=250.0)[1]
+        self.assertEqual(summary["vantageContradictedHops"], [8])
+        self.assertEqual(summary["minClaimAccuracyKm"], 250.0)
+
+    def test_the_floor_never_lowers_a_larger_reported_accuracy(self):
+        a = hop(1, "a", 1.0, BUFFALO)
+        b = hop(2, "b", 1.0, DALLAS)
+        b["geo"]["accuracy_km"] = 5000
+        self.assertEqual(check_hops([a, b], min_accuracy_km=10.0)[1]["contradictedHops"], [])
+
+    def test_a_bad_floor_is_no_floor(self):
+        hops = [hop(1, "a", 2.0, BUFFALO), hop(2, "b", 2.0, CHICAGO)]
+        for bad in (-5.0, float("nan"), float("inf"), True, "250", None):
+            self.assertEqual(check_hops(hops, min_accuracy_km=bad)[1]["minClaimAccuracyKm"], 0.0, bad)
+        for bad in (None, "", "abc", "-3", "nan", "0"):
+            env = {} if bad is None else {MIN_CLAIM_ACCURACY_ENV: bad}
+            self.assertEqual(min_claim_accuracy_from_env(env), 0.0, bad)
+        self.assertEqual(min_claim_accuracy_from_env({MIN_CLAIM_ACCURACY_ENV: " 200 "}), 200.0)
+
+
+class RttDistanceLabelTests(unittest.TestCase):
+    def test_bins_are_named_for_the_ratio_not_a_cause(self):
+        import geo_inference as gi
+        bu, ch = BUFFALO, CHICAGO     # 727 km apart (fibre bound of the differential check, 0.66c)
+        for rtt, expect in ((6.0, gi.RTT_DISTANCE_MINOR), (4.0, gi.RTT_DISTANCE_MAJOR), (2.0, gi.RTT_DISTANCE_SEVERE)):
+            out = gi.detect_relay_anomaly(bu[0], bu[1], rtt, ch[0], ch[1], tolerance=1.0)
+            self.assertFalse(out["plausible"], rtt)
+            self.assertEqual(out["anomaly"], expect, (rtt, out))
+        ok = gi.detect_relay_anomaly(bu[0], bu[1], 100.0, ch[0], ch[1])
+        self.assertTrue(ok["plausible"]); self.assertIsNone(ok["anomaly"])
+        for name in (gi.RTT_DISTANCE_MINOR, gi.RTT_DISTANCE_MAJOR, gi.RTT_DISTANCE_SEVERE):
+            for cause in ("spoof", "relay", "vpn", "tunnel"):
+                self.assertNotIn(cause, name)
+        self.assertEqual(set(gi.LEGACY_ANOMALY_NAMES.values()),
+                         {gi.RTT_DISTANCE_MINOR, gi.RTT_DISTANCE_MAJOR, gi.RTT_DISTANCE_SEVERE})

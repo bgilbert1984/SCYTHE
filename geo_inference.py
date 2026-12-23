@@ -103,6 +103,13 @@ def is_physically_plausible(anchor_lat: float, anchor_lon: float,
     return actual_km <= max_km
 
 
+RTT_DISTANCE_MINOR = 'rtt_distance_minor'      # ratio over 1.0, up to 1.5 of the widened bound
+RTT_DISTANCE_MAJOR = 'rtt_distance_major'      # over 1.5, up to 2.5
+RTT_DISTANCE_SEVERE = 'rtt_distance_severe'    # over 2.5
+LEGACY_ANOMALY_NAMES = {'spoofed_topology': RTT_DISTANCE_MINOR, 'vpn_tunnel': RTT_DISTANCE_MAJOR,
+                        'relay_chain': RTT_DISTANCE_SEVERE}
+
+
 def detect_relay_anomaly(anchor_lat: float, anchor_lon: float,
                           rtt_ms: float, candidate_lat: float, candidate_lon: float,
                           tolerance: float = 1.15) -> dict:
@@ -114,8 +121,14 @@ def detect_relay_anomaly(anchor_lat: float, anchor_lon: float,
           'actual_km': float,
           'max_km': float,
           'ratio': float,          # actual / max (>1 = anomalous)
-          'anomaly': str | None    # 'relay_chain' | 'vpn_tunnel' | 'spoofed_topology'
+          'anomaly': str | None    # RTT_DISTANCE_MINOR | _MAJOR | _SEVERE (ratio bins, not causes)
         }
+
+    The names say how far the claimed distance is beyond the (tolerance-widened) RTT bound and nothing about
+    why: one hop's GeoIP claim compared with a differential or single RTT cannot tell a relay, a tunnel or a
+    spoofed topology from a wrong GeoIP label, ECMP, or an ICMP reply from another interface. Earlier versions
+    named the bins 'spoofed_topology' (<= 1.5), 'vpn_tunnel' (<= 2.5) and 'relay_chain' (> 2.5); stored
+    results that carry those names map to the new ones through LEGACY_ANOMALY_NAMES.
     """
     actual_km = haversine_km(anchor_lat, anchor_lon, candidate_lat, candidate_lon)
     max_km    = rtt_max_distance_km(rtt_ms) * tolerance
@@ -124,11 +137,11 @@ def detect_relay_anomaly(anchor_lat: float, anchor_lon: float,
 
     anomaly = None
     if ratio > 2.5:
-        anomaly = 'relay_chain'
+        anomaly = RTT_DISTANCE_SEVERE
     elif ratio > 1.5:
-        anomaly = 'vpn_tunnel'
+        anomaly = RTT_DISTANCE_MAJOR
     elif not plausible:
-        anomaly = 'spoofed_topology'
+        anomaly = RTT_DISTANCE_MINOR
 
     return {
         'plausible':  plausible,

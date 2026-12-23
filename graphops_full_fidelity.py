@@ -544,7 +544,8 @@ observation most capable of falsifying your interpretation.
 ICMP RTTs at different TTLs are independent control-plane response samples, not additive
 segment delays. A slower intermediate response followed by a faster destination is common
 and does not establish a route change, load balancing, congestion, or misidentified target.
-differential_rtt_anomaly values (types such as relay_chain or vpn_tunnel, with actual_km, max_km
+differential_rtt_anomaly values (types rtt_distance_minor, rtt_distance_major or rtt_distance_severe, which only bin how far the
+claimed distance is beyond the RTT bound and name no cause; older results say spoofed_topology, vpn_tunnel or relay_chain, with actual_km, max_km
 and a from hop) are DERIVED_INFERENCE consistency warnings that compare one hop's GeoIP and ICMP
 RTT with the previous located hop; they never prove physical distance, a long-haul leg, relay, or
 VPN. They are a different check from geoPhysics, which is the pairwise speed-of-light check
@@ -758,7 +759,7 @@ _GEO_HOP_PAIR = re.compile(
 _GEO_CLAIM_CONTEXT = re.compile(
     r"speed[- ]of[- ]light|geo[- ]?ip|geolocat|location claim|geo_physic|contradiction", re.IGNORECASE)
 _DIFFERENTIAL_CONTEXT = re.compile(
-    r"differential|relay_chain|vpn_tunnel|differential_rtt", re.IGNORECASE)
+    r"differential|rtt_distance_(?:minor|major|severe)|relay_chain|vpn_tunnel|spoofed_topology|differential_rtt", re.IGNORECASE)
 _SENTENCE_BREAK = re.compile(r"(?<=[.;])\s+(?=[A-Z0-9])")
 _NOT_REFUTED = re.compile(r"NOT[_ ]REFUTED", re.IGNORECASE)
 _NOT_REFUTED_MEANS = re.compile(
@@ -956,7 +957,7 @@ def validate_cloud_report(report: Dict[str, Any], capsule: Dict[str, Any]) -> Di
             normalized[key] = (
                 "GEO-PHYSICS ATTRIBUTION REMOVED — a GeoIP conflict between hops was stated that the "
                 f"speed-of-light check (geoPhysics) does not list. It lists: {listed}. Differential-RTT "
-                "anomalies (relay_chain, vpn_tunnel) are a separate check."
+                "anomalies (rtt_distance_*, formerly relay_chain, vpn_tunnel, spoofed_topology) are a separate check."
             )
             geo_pair_fields.append(key.upper())
     if geo_status_fields:
