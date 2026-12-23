@@ -103,6 +103,10 @@ def is_physically_plausible(anchor_lat: float, anchor_lon: float,
     return actual_km <= max_km
 
 
+# Smallest RTT difference between consecutive located hops that the differential check will evaluate.
+# A judgement, not a calibrated value: ICMP generation and queueing jitter between two hops is of the order
+# of a millisecond, below which a difference carries no distance information. See check_path_anomalies.
+MIN_DIFFERENTIAL_RTT_DELTA_MS = 1.0
 RTT_DISTANCE_MINOR = 'rtt_distance_minor'      # ratio over 1.0, up to 1.5 of the widened bound
 RTT_DISTANCE_MAJOR = 'rtt_distance_major'      # over 1.5, up to 2.5
 RTT_DISTANCE_SEVERE = 'rtt_distance_severe'    # over 2.5
@@ -786,11 +790,20 @@ class GeoInferenceEngine:
             'violations':     anomaly_result['violations']
         }
 
-    def check_path_anomalies(self, hops: list[dict]) -> list[dict]:
+    def check_path_anomalies(self, hops: list[dict], *,
+                             min_delta_rtt_ms: float = MIN_DIFFERENTIAL_RTT_DELTA_MS,
+                             skipped: Optional[list] = None) -> list[dict]:
         """Scan a traceroute hop list for physically impossible RTT segments.
 
         hops: list of {lat, lon, rtt_ms} in path order.
         Returns list of anomaly dicts for suspicious hops.
+
+        A pair whose RTT difference is under ``min_delta_rtt_ms`` is not evaluated: the bound is the
+        difference times a propagation speed, so a difference of a few tenths of a millisecond allows a few
+        tens of kilometres and any two differing GeoIP claims exceed it. A difference that small is inside
+        the jitter of ICMP generation and queueing, and says nothing about distance. When ``skipped`` is a
+        list, a dict {'hop', 'from', 'delta_rtt_ms'} (subset indices) is appended for each such pair, so the
+        caller can report that the pair was not checked rather than that it passed.
         """
         anomalies = []
         for i in range(1, len(hops)):
@@ -799,6 +812,10 @@ class GeoInferenceEngine:
                 continue
             delta_rtt = curr['rtt_ms'] - prev['rtt_ms']
             if delta_rtt <= 0:
+                continue
+            if delta_rtt < min_delta_rtt_ms:
+                if skipped is not None:
+                    skipped.append({'hop': i, 'from': i - 1, 'delta_rtt_ms': round(delta_rtt, 3)})
                 continue
             chk = detect_relay_anomaly(prev['lat'], prev['lon'], delta_rtt,
                                         curr['lat'], curr['lon'])
