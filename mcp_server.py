@@ -22,6 +22,8 @@ from typing import Any, Dict, Optional
 from mcp_registry import CapabilityUnsupported
 
 logger = logging.getLogger(__name__)
+import log_redaction
+log_redaction.install()
 
 # JSON-RPC reserves -32000..-32099 for the server; this one says "the engine lacks the capability".
 CAPABILITY_UNSUPPORTED_CODE = -32001

@@ -257,6 +257,8 @@ logging.basicConfig(
     datefmt='%H:%M:%S'
 )
 log = logging.getLogger('scythe_orchestrator')
+import log_redaction
+log_redaction.install()   # session tokens in URLs stay out of the access log (#550)
 
 # ---------------------------------------------------------------------------
 # Flask App

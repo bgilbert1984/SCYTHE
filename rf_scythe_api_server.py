@@ -124,6 +124,8 @@ def _parse_ping_measurement(output):
 # getLogger has no side effects; logging.basicConfig below still sets the
 # handlers and format, so records emitted before it use the last-resort handler.
 logger = logging.getLogger('rf_scythe_server')
+import log_redaction
+log_redaction.install()   # session tokens in URLs stay out of the access log (#550)
 
 try:
     import network_ingress_aggregator
@@ -21610,7 +21612,9 @@ def main():
 
     # Run the server with WebSocket support if available
     if SOCKETIO_AVAILABLE and socketio:
-        socketio.run(app, host=args.host, port=args.port, debug=args.debug, allow_unsafe_werkzeug=True)
+        # eventlet writes its own request log to a stream, past the logging filter.
+        server_log = {'log': log_redaction.RedactingStream()} if socketio.async_mode == 'eventlet' else {}
+        socketio.run(app, host=args.host, port=args.port, debug=args.debug, allow_unsafe_werkzeug=True, **server_log)
     else:
         app.run(host=args.host, port=args.port, debug=args.debug, threaded=True)
 

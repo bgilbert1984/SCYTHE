@@ -41,6 +41,8 @@ except ImportError:
 # Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+import log_redaction
+log_redaction.install()
 
 # Try to import QuestDB
 try:
