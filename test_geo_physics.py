@@ -395,3 +395,45 @@ class DifferentialNumberingAndAnchorTests(unittest.TestCase):
         hops[0]["physics_anomaly"] = {"hop": 9, "from": 123, "type": "x"}
         annotated, _ = check_hops(hops)
         self.assertEqual(mark_contradicted_anchors(annotated), [])
+
+
+class DifferentialMinimumDeltaTests(unittest.TestCase):
+    @staticmethod
+    def _pair(rtt_a, rtt_b, place_a=BUFFALO, place_b=CHICAGO):
+        return [{"lat": place_a[0], "lon": place_a[1], "rtt_ms": rtt_a},
+                {"lat": place_b[0], "lon": place_b[1], "rtt_ms": rtt_b}]
+
+    def setUp(self):
+        self.gi = RttDistanceLabelTests._geo_inference()
+        self.check = lambda hops, **kw: self.gi.GeoInferenceEngine.check_path_anomalies(None, hops, **kw)
+
+    def test_a_tenth_of_a_millisecond_difference_is_not_evaluated_and_is_reported_as_skipped(self):
+        # the 2026-12-23 dedirock trace: hops 9 and 10 answered in 10.355 and 10.45 ms
+        hops = self._pair(10.355, 10.45)
+        self.assertEqual([a["anomaly"] for a in self.check(hops, min_delta_rtt_ms=0.0)],
+                         [self.gi.RTT_DISTANCE_SEVERE])          # what it used to flag
+        skipped = []
+        self.assertEqual(self.check(hops, skipped=skipped), [])
+        self.assertEqual(skipped, [{"hop": 1, "from": 0, "delta_rtt_ms": 0.095}])
+
+    def test_the_boundary_and_larger_differences_are_still_evaluated(self):
+        floor = self.gi.MIN_DIFFERENTIAL_RTT_DELTA_MS
+        at = self._pair(10.0, 10.0 + floor)
+        skipped = []
+        self.assertEqual(len(self.check(at, skipped=skipped)), 1)
+        self.assertEqual(skipped, [])
+        below = self._pair(10.0, 10.0 + floor - 0.001)
+        self.assertEqual(self.check(below, skipped=skipped), [])
+        self.assertEqual(len(skipped), 1)
+
+    def test_the_hop_8_to_9_pair_of_the_104_233_0_10_trace_is_still_evaluated(self):
+        # Dallas claim at 3.94 ms then Chicago at 13.79 ms: 9.85 ms is well above the floor
+        found = self.check(self._pair(3.94, 13.79, DALLAS, CHICAGO))
+        self.assertEqual([a["anomaly"] for a in found], [self.gi.RTT_DISTANCE_MINOR])
+
+    def test_no_or_negative_difference_is_silent_as_before_and_skipped_is_optional(self):
+        skipped = []
+        self.assertEqual(self.check(self._pair(10.0, 10.0), skipped=skipped), [])
+        self.assertEqual(self.check(self._pair(12.0, 10.0), skipped=skipped), [])
+        self.assertEqual(skipped, [])
+        self.assertEqual(self.check(self._pair(10.0, 10.2)), [])      # skipped=None works

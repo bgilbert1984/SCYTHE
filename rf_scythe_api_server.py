@@ -10227,6 +10227,7 @@ if FLASK_AVAILABLE:
         # Physics-layer anomaly scan — detect relay chains / VPN tunnels in hop path
         _gi = _get_geo_infer_engine()
         physics_anomalies = []
+        differential_skipped = []   # located-hop pairs whose RTT difference was too small to evaluate
         if _gi is not None:
             # Retain the original traceroute index.  The physics helper operates
             # on a compact geolocated subset, so applying its subset index to the
@@ -10239,7 +10240,11 @@ if FLASK_AVAILABLE:
                 if h.get('geo') and h['geo'].get('lat') is not None and h.get('rtt_ms')
             ]
             if len(_geo_hops) >= 2:
-                _subset_anomalies = _gi.check_path_anomalies(_geo_hops)
+                _subset_skipped = []
+                _subset_anomalies = _gi.check_path_anomalies(_geo_hops, skipped=_subset_skipped)
+                differential_skipped = [
+                    {'hop': _geo_hops[item['hop']]['_ttl'], 'from': _geo_hops[item['from']]['_ttl'],
+                     'delta_rtt_ms': item['delta_rtt_ms']} for item in _subset_skipped]
                 physics_anomalies = []
                 from geo_physics import differential_records
                 for mapped in differential_records(_subset_anomalies, _geo_hops):
@@ -10265,6 +10270,7 @@ if FLASK_AVAILABLE:
             'total_hops':           len(hops),
             'anomalous_hops':       anomalous_hops,
             'physics_anomalies':    physics_anomalies,
+            'physics_anomalies_skipped_small_delta': differential_skipped,
             'clean_hop_count':      len(clean_hops),
             'total_rtt_ms':         hops[-1]['rtt_ms'] if hops else None,
             'estimated_total_km':   hops[-1].get('estimated_km') if hops else None,
