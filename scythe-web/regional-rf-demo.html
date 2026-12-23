@@ -481,6 +481,8 @@
               title="Show or hide the Cesium geographic graph overlay">OVERLAY</button>
             <button type="button" data-live-geo-vantage aria-pressed="false"
               title="Explicitly anchor private and multicast entities at this browser's measured location">⌖ VANTAGE</button>
+            <button type="button" data-live-gps-horizon aria-pressed="false"
+              title="Check traceroute locations against this device's GPS. Only when this browser is on the device that runs the probes. The position stays in the browser">◯ RTT HORIZON</button>
             <button type="button" data-live-geo="hosts" aria-pressed="true">HOSTS</button>
             <button type="button" data-live-geo="flows" aria-pressed="true">FLOWS</button>
             <button type="button" data-live-geo="uncertainty" aria-pressed="true">UNCERTAINTY</button>
@@ -614,6 +616,7 @@
     import { GraphResultTabs } from "./graphResultTabs.js";
     import { WorldStack } from "./worldStack.js";
     import { formatHostTracePrompt, geoPathPoints, runHostTrace } from "./hostTraceWorkflow.js";
+    import { assessHorizon, circlePoints } from "./gpsHorizon.js";
     import { formatFlowEvidencePrompt, prepareFlowEvidence } from "./flowEvidenceWorkflow.js";
     import { formatAddressContextPrompt, prepareAddressContext } from "./addressContextWorkflow.js";
     import { graphTransportNotice } from "./graphOpsTransportStatus.js";
@@ -819,6 +822,23 @@
         vantageButton.textContent = "⌖ REFUSED"; vantageButton.title = error.message;
         vantageButton.dataset.state = "error"; vantageButton.disabled = false;
       }, {enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000});
+    });
+    // Separate from VANTAGE on purpose: refuting locations is only right when this browser is the probe's own device.
+    const horizonButton = liveRoot.querySelector("[data-live-gps-horizon]");
+    let horizonPosition = null;
+    const showHorizonState = (label, pressed) => {
+      horizonButton.textContent = label; horizonButton.setAttribute("aria-pressed", String(pressed));
+      horizonButton.disabled = false;
+    };
+    horizonButton.addEventListener("click", () => {
+      if (horizonPosition) { horizonPosition = null; showHorizonState("◯ RTT HORIZON", false); return; }
+      if (!navigator.geolocation) { showHorizonState("◯ NO GPS", false); return; }
+      horizonButton.textContent = "◯ …"; horizonButton.disabled = true;
+      navigator.geolocation.getCurrentPosition((position) => {
+        horizonPosition = {latitude: position.coords.latitude, longitude: position.coords.longitude,
+          accuracyMeters: position.coords.accuracy};
+        showHorizonState("◯ HORIZON ON", true);
+      }, () => showHorizonState("◯ GPS REFUSED", false), {enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000});
     });
     const livePanelResize = new ResizablePanel({panel: liveRoot,
       handle: liveRoot.querySelector("[data-live-graph-resize]")}).start();
@@ -1107,10 +1127,21 @@
       return entity && currentRevision ? {...selection, graphRevision: currentRevision} : selection;
     }
 
-    function renderHostGeoPath(result) {
+    function renderHostGeoPath(result, horizon = null) {
       for (const id of hostTraceEntityIds) viewer.entities.removeById(id);
       hostTraceEntityIds = [];
-      const points = geoPathPoints(result);
+      const points = geoPathPoints(horizon?.marked ?? result);
+      const rings = horizon ? [["limit", horizon.limitKm, Cesium.Color.ORANGE], ["typical", horizon.typicalKm,
+        Cesium.Color.ORANGE.withAlpha(.45)]] : [];
+      for (const [name, radiusKm, color] of rings) {
+        const ring = circlePoints(horizonPosition, radiusKm);
+        if (!ring.length) continue;
+        const id = `scythe-web:host-trace:horizon:${name}`;
+        viewer.entities.add({id, name: name === "limit" ? "RTT light limit // the answer came from inside"
+          : "Typical fibre reach // estimate", polyline: {width: 2, material: color,
+          positions: ring.map((point) => Cesium.Cartesian3.fromDegrees(point.longitude, point.latitude, 40_000))}});
+        hostTraceEntityIds.push(id);
+      }
       for (const point of points) {
         const id = `scythe-web:host-trace:hop:${point.hop}`;
         viewer.entities.add({id, name: `Traceroute hop ${point.hop} // INFERRED GEOIP`,
@@ -1145,10 +1176,12 @@
       try {
         const result = await runHostTrace(selection);
         if (sequence !== hostTraceSequence && !investigationTabs.get(key)) return;
+        const horizon = assessHorizon(result, horizonPosition);
         patchInvestigation(key, {traceEvidence: result?.evidenceId ? result : null, outputHidden: false,
-          output: formatHostTracePrompt(result, {entityContext: selectedEntityContext(selection)}),
+          output: [formatHostTracePrompt(horizon?.marked ?? result, {entityContext: selectedEntityContext(selection)}),
+            ...(horizon ? ["", ...horizon.lines] : [])].join("\n"),
           status: `GRAPHOPS // HOST TRACE // ${result.status.toUpperCase()}`});
-        if (investigationTabs.activeKey === key) renderHostGeoPath(result);
+        if (investigationTabs.activeKey === key) renderHostGeoPath(result, horizon);
         updateInvestigation();
       } catch (error) {
         if (sequence !== hostTraceSequence && !investigationTabs.get(key)) return;
