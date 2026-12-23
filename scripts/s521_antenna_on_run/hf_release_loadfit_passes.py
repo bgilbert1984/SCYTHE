@@ -28,6 +28,7 @@ SITE_KEY, SITE_ADDR = "muk621", "621 Front St, Mukilteo, WA 98275"
 SET_FMT = "mukilteo621_load_20261218_p%d"
 DATE, QUOTES = "2026-12-18", ["Load-On at 621 Front St, Mukilteo, WA 98275 for 5.21 Baseline", "Capture the Load Fitted Baseline at current venue"]
 PREFIX_PARA_END = None
+SAME_SITE_TEXT = "a new address"   # --same-site: an address already in the dataset
 CAP_S = 1.5 + 8 * 0.256
 
 
@@ -177,20 +178,26 @@ def build(run_dir, stage, parent=None, base_stage=None):
     pref = SET_FMT.replace("_p%d", "")
     p1, p2, p3 = (SET_FMT % k for k in (1, 2, 3))
     para = (" `%s`, `_p2` and `_p3` are the three passes of one load-fitted run at %s on %s (venue and load state stated by the operator, "
-            "who stated %s; `site_key` `%s`, a new address; `site_label_basis` `stated`). Each pass is one set in the 88-capture layout, "
+            "who stated %s; `site_key` `%s`, %s; `site_label_basis` `stated`). Each pass is one set in the 88-capture layout, "
             "with the 88 jobs in a random order drawn from one recorded seed (the order is in each set's `capture_log.json`), about 3 minutes between passes, and a 1.5 s discard after each retune instead of the "
             "sequencer's 0.3 s (the file format is unchanged: 8 windows of 256 ms, 8,388,608 bytes). The start of a set is the completion time of its first capture minus the settle and window time. They were evaluated with "
             "the same gate and floor method (`gate_recomputed_uniform` false, not in the pooled reference) by `gate_eval.py` in each set, and passed %s each."
-            % (p1, SITE_ADDR, DATE, " and ".join('"%s"' % q for q in QUOTES), SITE_KEY, "88/88"))
+            % (p1, SITE_ADDR, DATE, " and ".join('"%s"' % q for q in QUOTES), SITE_KEY, SAME_SITE_TEXT, "88/88"))
     assert all(r["passed"] for r in gate_all) and all(sum(1 for r in gate_all if r["pass_number"] == k) == 88 for k in (1, 2, 3)), "the README says 88/88 each; the gate results differ"
-    anchor = "and passed 88/88 each." if "mukilteo621_load_20261218_p1" in readme else "and Suricata was running on the Windows host during it."
-    assert readme.count(anchor) == 1; readme = readme.replace(anchor, anchor + para)
-    prev = "`mukilteo621_load_20261218_p1`, `_p2` and `_p3` passed 88/88 each." if "`mukilteo621_load_20261218_p1`, `_p2` and `_p3` passed 88/88 each." in readme else "and `lynnwood840_load_20261208` passed 88/88."
-    readme = rep(readme, prev, prev[:-1] + " and `%s`, `_p2` and `_p3` passed 88/88 each." % p1)
-    prev2 = "of each pass of `mukilteo621_load_20261218` (not" if "of each pass of `mukilteo621_load_20261218` (not" in readme else "and of `lynnwood840_load_20261208` (not"
-    readme = rep(readme, prev2, prev2.replace(" (not", " and of each pass of `%s` (not" % pref))
+    # the new paragraph goes after the newest load-fitted paragraph, i.e. right before the observation-runs bullet that follows the load-fitted ones
+    anchor = "and passed 88/88 each.\n- Observation runs"
+    if readme.count(anchor) != 1:
+        anchor = "and Suricata was running on the Windows host during it.\n- Observation runs"   # before any baseline paragraph existed
+    assert readme.count(anchor) == 1, "cannot find the end of the load-fitted paragraphs"
+    readme = readme.replace(anchor, anchor.replace("\n- Observation runs", "") + para + "\n- Observation runs")
+    # the sentence that lists which sets passed, then the one that lists which sets have a floor-rise row: each ends with the previous release's entry
+    prev = "passed 88/88 each.\nAll 23 sets with the 8-tuning" if "passed 88/88 each.\nAll 23 sets with the 8-tuning" in readme else "and `lynnwood840_load_20261208` passed 88/88.\nAll 23 sets with the 8-tuning"
+    readme = rep(readme, prev, prev.replace(".\nAll 23 sets", " and `%s`, `_p2` and `_p3` passed 88/88 each.\nAll 23 sets" % p1))
+    prev2 = [m.group(0) for m in re.finditer(r"of (?:each pass of )?`[a-z0-9_]+` \(not `edmonds456_load_20261205`", readme)]
+    assert len(prev2) == 1, "cannot find the floor-rise list"
+    readme = rep(readme, prev2[0], prev2[0].replace(" (not", " and of each pass of `%s` (not" % pref))
     fl_txt = "; ".join("`%s` is at %+.2f dB (lower band) and %+.2f dB (upper), with a sample std of %.2f LSB" % (sid, r["lower_band_floor_rise_db"], r["upper_band_floor_rise_db"], r["sample_std_median_lsb"]) for sid, r in fr.items())
-    k = readme.rfind("`mukilteo621_load_20261218_p3` is at"); k = k if k > 0 else readme.rfind("`lynnwood840_load_20261208` is at")
+    k = readme.rfind("_p3` is at"); k = k if k > 0 else readme.rfind("`lynnwood840_load_20261208` is at")
     j = readme.find(" LSB.", k); assert k > 0 and j > 0
     readme = readme[:j + 4] + "; " + fl_txt + "." + readme[j + 5:]
     open(stage + "/README.md", "w").write(readme)
@@ -231,9 +238,11 @@ def push(head, commit_ops, stage):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("run_dir", nargs="?"); ap.add_argument("--stage"); ap.add_argument("--push", action="store_true"); ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--site-key"); ap.add_argument("--address"); ap.add_argument("--set-prefix", help="e.g. everett4thave_load_20261219"); ap.add_argument("--date"); ap.add_argument("--quotes", nargs="+")
-    ap.add_argument("--parent"); ap.add_argument("--base-stage")
+    ap.add_argument("--parent"); ap.add_argument("--base-stage"); ap.add_argument("--same-site", action="store_true", help="the address is already in the dataset: do not say it is new")
     a = ap.parse_args()
-    global SITE_KEY, SITE_ADDR, SET_FMT, DATE, QUOTES, MSG
+    global SITE_KEY, SITE_ADDR, SET_FMT, DATE, QUOTES, MSG, SAME_SITE_TEXT
+    if a.same_site:
+        SAME_SITE_TEXT = "an address already in this dataset"
     if a.site_key:
         SITE_KEY, SITE_ADDR, SET_FMT, DATE, QUOTES = a.site_key, a.address, a.set_prefix + "_p%d", a.date, a.quotes
         MSG = "Add the load-fitted baseline %s_p1..p3 (%s, %s, three passes, gate 88/88 each)" % (a.set_prefix, SITE_ADDR, DATE)
