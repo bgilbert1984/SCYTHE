@@ -30,6 +30,13 @@ channel SNR that `rf_detector_contract.snr_stratum` bins (`BELOW_0 … ABOVE_30`
 plus `UNRESOLVED`). Those are different quantities; do not reuse the strata
 names for this axis.
 
+**Which excess.** The grid's excess axis is the **on-bin excess**: the excess the
+same tone would have at offset 0 (see the calibration in §4). At a nonzero
+offset the tone's *measured* excess is lower, because a Hann window loses about
+1.4 dB at half a bin. Every cell therefore records both the nominal on-bin
+excess (the axis) and the measured excess (the estimator's own value), and
+failure is judged against the **measured** value relative to the margin (§5).
+
 The second axis is the tone's **offset from the nearest bin centre**, 0–0.5 bin
 (bin = 3.90625 Hz at 2.048 MS/s, 0.256 s windows). It belongs in the diagnostic
 because the existing write-up (`hann_half_a_bin_blog_post.md`) already found it
@@ -69,7 +76,8 @@ finding.
 
 Excess is calibrated through the estimator's own floor: generate, measure the
 on-bin excess at offset 0, and scale until the measured value hits the target.
-Do not trust a nominal amplitude.
+Do not trust a nominal amplitude. The calibrated value labels the axis; the
+measured excess at each offset is recorded per cell, not assumed equal to it.
 
 **Per cell, record:** detection rate (a candidate within ±1 bin of truth);
 persistent rate (from `measure_persistence`'s own verdict, not re-derived);
@@ -89,14 +97,33 @@ FuseAMC's useful habit was fixing margins before the final run and reporting the
 miss. Proposed, not decided:
 
 - **Failure region:** any contiguous set of cells where the persistent rate is
-  below `P_FAIL` (proposed 0.95) at a tone the generator placed above the
-  10 dB margin.
+  below `P_FAIL` (proposed 0.95) at a tone whose **measured** excess is at least
+  `PLAN_PERSISTENCE_MARGIN_DB + K·σ`. σ is the scatter of the measured excess
+  across trials in that cell, and `K` is proposed at 2 (owner to fix). Cells
+  nearer the margin are reported as a separate **threshold-edge band**, not as
+  failures: a tone at 10.5 dB against a 10 dB margin falls below 0.95 from noise
+  scatter alone, so counting it would flag the whole edge by construction.
+- **Resolution floor for `Δ_MIN`:** with 200 trials a cell near 0.95 carries
+  about ±3 points of binomial error, so `Δ_MIN` below that is not resolvable
+  per cell (pooling over a region narrows it). Proposed `Δ_MIN`: 5 points.
 - **Second-estimator win:** it must raise the persistent rate inside the failure
   region by at least `Δ_MIN` points with a paired-bootstrap 95% lower bound
   above zero, **and** must not raise the noise-only false-positive rate above
   the baseline's.
 - A miss is reported with its numbers, as FuseAMC reported its one seed at
   +0.0497.
+
+## 5a. Synthetic versus real noise (limit on comparing false-positive rates)
+
+The terminated-input captures are 8-bit uint8 I/Q at an undeclared gain and hold
+real lines (the ~100.8 MHz feature, the +825 kHz line). The synthetic grid is
+float complex Gaussian noise with no lines and no quantization. The
+noise-only false-positive rate from the synthetic grid and the one from the
+real set are therefore **not directly comparable**, and a gap between them is
+not by itself a finding. Either quantize the synthetic noise to 8 bits at a
+stated level and say so, or report the two rates side by side with this caveat.
+The real set's false-positive count should also exclude the known lines
+explicitly, by frequency, not by eye.
 
 ## 6. Candidate second estimator (offline comparison only)
 
