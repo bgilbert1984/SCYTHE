@@ -40,6 +40,9 @@ msgpack>=1.0.8
 fastapi>=0.109.0
 uvicorn>=0.27.0
 
+# ── Authentication ─────────────────────────────────────────────────────────────
+PyJWT>=2.6.0       # imported at startup by the orchestrator and the API server
+
 # ── Utilities ─────────────────────────────────────────────────────────────────
 python-dateutil>=2.9.0
 pytz>=2024.1
