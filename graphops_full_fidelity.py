@@ -548,7 +548,9 @@ differential_rtt_anomaly values (types rtt_distance_minor, rtt_distance_major or
 claimed distance is beyond the RTT bound and name no cause; older results say spoofed_topology, vpn_tunnel or relay_chain, with actual_km, max_km
 and a from hop) are DERIVED_INFERENCE consistency warnings that compare one hop's GeoIP and ICMP
 RTT with the previous located hop; they never prove physical distance, a long-haul leg, relay, or
-VPN. They are a different check from geoPhysics, which is the pairwise speed-of-light check
+VPN. When one carries anchor_contradicted, it compares against a GeoIP claim geoPhysics has already
+contradicted: it is that same error again, not an independent anomaly, and must not be reported as one. hop and from
+in it are hop numbers like every other hop in the trace (trace_index is a list position, not a hop). They are a different check from geoPhysics, which is the pairwise speed-of-light check
 (geo_physically_impossible and geo_check). Never present one check's hops, distances or limits as
 the other's: a hop-pair conflict exists only if geoPhysics or geo_check.conflicts lists it. A city sequence
 from interface GeoIP must never be narrated as a physical itinerary without independent

@@ -57,6 +57,53 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * EARTH_RADIUS_KM * math.asin(min(1.0, math.sqrt(a)))
 
 
+def differential_records(subset_anomalies: List[Dict[str, Any]],
+                         geo_hops: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Map the differential-RTT check's anomalies, which index a compact subset of located hops, onto the
+    traceroute. ``geo_hops`` items carry ``_trace_index`` (position in the full hop list) and ``_ttl`` (the hop
+    number the operator sees). ``hop`` and ``from`` in the result are TTL hop numbers, the same numbering as
+    every other hop reference in a trace; the list positions are kept as ``trace_index`` and
+    ``from_trace_index``. (``hop`` used to be the list position while ``ttl`` held the hop number, so a trace
+    that starts at hop 3 had its differential anomaly on hop 9 reported as hop 6.) A subset index that does
+    not exist is skipped."""
+    records = []
+    for anomaly in subset_anomalies:
+        to, frm = int(anomaly["hop"]), int(anomaly["from"])
+        if not (0 <= frm < len(geo_hops) and 0 <= to < len(geo_hops)):
+            continue
+        records.append({**anomaly,
+                        "hop": geo_hops[to]["_ttl"], "from": geo_hops[frm]["_ttl"],
+                        "trace_index": geo_hops[to]["_trace_index"],
+                        "from_trace_index": geo_hops[frm]["_trace_index"],
+                        "ttl": geo_hops[to]["_ttl"], "from_ttl": geo_hops[frm]["_ttl"]})
+    return records
+
+
+def mark_contradicted_anchors(hops: List[Dict[str, Any]]) -> List[int]:
+    """Flag each differential-RTT anomaly that compares against a GeoIP claim the speed-of-light check has
+    already contradicted. The differential check measures the distance between two claims against the RTT
+    difference; if either claim is the wrong one, the anomaly is the same error counted again, not a second
+    finding. The record is kept and gets ``anchor_contradicted`` with the hop numbers involved, and the
+    returned list is the hop numbers of the anomalies so marked. Call it on the output of ``check_hops``;
+    a hop whose number cannot be found is left alone."""
+    by_number = {hop.get("hop"): hop for hop in hops if hop.get("hop") is not None}
+    marked = []
+    for hop in hops:
+        anomaly = hop.get("physics_anomaly")
+        if not isinstance(anomaly, dict):
+            continue
+        origin = anomaly.get("from_ttl", anomaly.get("from"))
+        involved = [number for number, member in ((hop.get("hop"), hop), (origin, by_number.get(origin)))
+                    if member is not None and member.get("geo_physically_impossible")]
+        if involved:
+            hop["physics_anomaly"] = {**anomaly, "anchor_contradicted": True,
+                                      "contradicted_hops": sorted(involved),
+                                      "note": ("COMPARES AGAINST A GEOIP CLAIM THE SPEED-OF-LIGHT CHECK HAS "
+                                               "CONTRADICTED; THE SAME ERROR, NOT AN INDEPENDENT ANOMALY")}
+            marked.append(hop.get("hop"))
+    return marked
+
+
 def _number(value: Any) -> Optional[float]:
     if isinstance(value, bool):
         return None
