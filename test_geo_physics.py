@@ -4,7 +4,7 @@ import types
 import unittest
 from unittest import mock
 
-from geo_physics import (MIN_CLAIM_ACCURACY_ENV, min_claim_accuracy_from_env, BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
+from geo_physics import (differential_records, mark_contradicted_anchors, MIN_CLAIM_ACCURACY_ENV, min_claim_accuracy_from_env, BASIS_PAIRWISE, BASIS_VANTAGE, BOUNDARY, C_KM_PER_RTT_MS, STATUS_CONTRADICTED,
                          STATUS_NOT_CHECKED, STATUS_NOT_REFUTED, check_hops, haversine_km, vantage_from_env)
 
 BUFFALO = (42.8864, -78.8784)
@@ -326,3 +326,72 @@ class RttDistanceLabelTests(unittest.TestCase):
                 self.assertNotIn(cause, name)
         self.assertEqual(set(gi.LEGACY_ANOMALY_NAMES.values()),
                          {gi.RTT_DISTANCE_MINOR, gi.RTT_DISTANCE_MAJOR, gi.RTT_DISTANCE_SEVERE})
+
+
+def trace_104_233_0_10():
+    """The 104.233.0.10 trace pasted on 2026-12-23: hops start at 3, hop 8 is a Dallas claim at 3.94 ms."""
+    rows = [(3, "10.8.12.17", 1.23, None), (4, "10.8.3.129", 1.94, None), (5, "10.8.5.101", 0.59, None),
+            (6, "62.115.43.198", 3.18, BUFFALO), (7, "62.115.141.183", 12.61, CHICAGO),
+            (8, "154.54.168.5", 3.94, DALLAS), (9, "62.115.208.11", 13.79, CHICAGO),
+            (10, "154.54.45.18", 10.72, CHICAGO), (11, "38.104.103.73", 14.65, CHICAGO)]
+    return [hop(n, ip, rtt, place) for n, ip, rtt, place in rows]
+
+
+class DifferentialNumberingAndAnchorTests(unittest.TestCase):
+    def _subset(self, hops):
+        return [{"lat": h["geo"]["lat"], "lon": h["geo"]["lon"], "rtt_ms": h["rtt_ms"],
+                 "_trace_index": i, "_ttl": h["hop"]} for i, h in enumerate(hops) if h.get("geo")]
+
+    def test_hop_and_from_are_hop_numbers_not_list_positions(self):
+        hops = trace_104_233_0_10()
+        subset = self._subset(hops)
+        records = differential_records([{"hop": 3, "from": 2, "anomaly": "x", "ratio": 1.2}], subset)
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual((record["hop"], record["from"]), (9, 8))             # hop numbers
+        self.assertEqual((record["trace_index"], record["from_trace_index"]), (6, 5))   # list positions
+        self.assertEqual((record["ttl"], record["from_ttl"]), (9, 8))
+        self.assertEqual(hops[record["trace_index"]]["hop"], 9)
+
+    def test_a_subset_index_that_does_not_exist_is_skipped(self):
+        subset = self._subset(trace_104_233_0_10())
+        self.assertEqual(differential_records([{"hop": 99, "from": 1}, {"hop": 2, "from": -1}], subset), [])
+
+    def test_the_hop_9_flag_is_the_hop_8_dallas_claim_counted_again(self):
+        gi = RttDistanceLabelTests._geo_inference()
+        hops = trace_104_233_0_10()
+        subset = self._subset(hops)
+        found = gi.GeoInferenceEngine.check_path_anomalies(None, subset)
+        records = differential_records(found, subset)
+        self.assertEqual([(r["hop"], r["from"]) for r in records], [(9, 8)])
+        for record in records:
+            hops[record["trace_index"]]["physics_anomaly"] = {**record, "type": record["anomaly"]}
+        annotated, summary = check_hops(hops, vantage={"lat": BUFFALO[0], "lon": BUFFALO[1], "accuracy_km": 100})
+        self.assertEqual(summary["contradictedHops"], [8])
+        marked = mark_contradicted_anchors(annotated)
+        self.assertEqual(marked, [9])
+        flag = next(h for h in annotated if h["hop"] == 9)["physics_anomaly"]
+        self.assertTrue(flag["anchor_contradicted"])
+        self.assertEqual(flag["contradicted_hops"], [8])
+        self.assertEqual(flag["type"], gi.RTT_DISTANCE_MINOR)       # the record is kept, not deleted
+        self.assertIn("SAME ERROR", flag["note"])
+
+    def test_an_anomaly_between_uncontradicted_claims_is_left_alone(self):
+        hops = [hop(6, "a", 3.0, BUFFALO), hop(7, "b", 12.0, CHICAGO)]
+        hops[1]["physics_anomaly"] = {"hop": 7, "from": 6, "type": "rtt_distance_minor"}
+        annotated, _ = check_hops(hops)
+        before = json.dumps(annotated, sort_keys=True)
+        self.assertEqual(mark_contradicted_anchors(annotated), [])
+        self.assertEqual(json.dumps(annotated, sort_keys=True), before)
+
+    def test_the_contradicted_hop_itself_being_the_anomalous_one_is_also_marked(self):
+        hops = [hop(6, "a", 3.0, BUFFALO), hop(8, "b", 3.94, DALLAS)]
+        hops[1]["physics_anomaly"] = {"hop": 8, "from": 6, "type": "rtt_distance_severe"}
+        annotated, _ = check_hops(hops, vantage={"lat": BUFFALO[0], "lon": BUFFALO[1], "accuracy_km": 100})
+        self.assertEqual(mark_contradicted_anchors(annotated), [8])
+
+    def test_the_legacy_from_without_from_ttl_is_read_as_a_hop_number_and_missing_hops_are_ignored(self):
+        hops = [hop(9, "a", 3.0, BUFFALO)]
+        hops[0]["physics_anomaly"] = {"hop": 9, "from": 123, "type": "x"}
+        annotated, _ = check_hops(hops)
+        self.assertEqual(mark_contradicted_anchors(annotated), [])

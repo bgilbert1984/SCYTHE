@@ -3253,7 +3253,7 @@ def orchestrator_graphops_host_trace():
     if route_is_measured:
         # Derived consistency check, never a measurement: a GeoIP claim that cannot coexist with another
         # hop's claim under the speed-of-light bound on the measured RTTs is flagged and kept off the map path.
-        from geo_physics import check_hops, min_claim_accuracy_from_env
+        from geo_physics import check_hops, mark_contradicted_anchors, min_claim_accuracy_from_env
         from vantage_selftest import vantage_with_selftest
         # Optional: SCYTHE_PROBE_VANTAGE_LAT/LON (and _ACCURACY_KM) say where this host's probes leave from,
         # which lets the check refute a claim on its own. Unset, only the pairwise check runs. With
@@ -3263,6 +3263,7 @@ def orchestrator_graphops_host_trace():
         # Optional SCYTHE_GEO_MIN_ACCURACY_KM: a floor on each GeoIP claim's accuracy radius (default: none).
         hops, geo_physics = check_hops(hops, vantage=vantage,
                                        min_accuracy_km=min_claim_accuracy_from_env(os.environ))
+        geo_physics['differentialAnchoredOnContradicted'] = mark_contradicted_anchors(hops)
         if vantage_selftest is not None:
             geo_physics['vantageSelfTest'] = vantage_selftest
     geo_path = [{key: hop.get(key) for key in
