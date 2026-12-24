@@ -21,6 +21,7 @@ Physics constants match fusion_engine.py:
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import time
 import logging
@@ -103,10 +104,31 @@ def is_physically_plausible(anchor_lat: float, anchor_lon: float,
     return actual_km <= max_km
 
 
+def hop_ip_is_non_public(hop: dict) -> bool:
+    """True when the hop carries an IP that is not globally routable.
+
+    Classification matches IP enrichment's PUBLIC scope: ``ipaddress.ip_address(...).is_global``. That
+    covers RFC1918, CGNAT (100.64.0.0/10, which is not ``is_private`` on this interpreter), loopback,
+    link-local, multicast, and reserved space, including IPv6 ULA and link-local. A hop with no IP, a
+    timeout marker, or a hostname cannot be classified and is left eligible.
+    """
+    raw = hop.get('ip') if isinstance(hop, dict) else None
+    if raw is None:
+        return False
+    text = str(raw).strip()
+    if not text or text == '*':
+        return False
+    try:
+        return not ipaddress.ip_address(text).is_global
+    except ValueError:
+        return False
+
+
 # Smallest RTT difference between consecutive located hops that the differential check will evaluate.
-# A judgement, not a calibrated value: ICMP generation and queueing jitter between two hops is of the order
-# of a millisecond, below which a difference carries no distance information. See check_path_anomalies.
-MIN_DIFFERENTIAL_RTT_DELTA_MS = 1.0
+# Calibrated from 120 repeated single-probe tracepath runs (60 cycles to 1.1.1.1 and 8.8.8.8): the p95
+# run-to-run noise floor on clean public-to-public router pairs was 2.85 ms. A 3.0 ms floor hides 95.1% of
+# that clean public jitter and 99.2% of same-carrier jitter. See check_path_anomalies.
+MIN_DIFFERENTIAL_RTT_DELTA_MS = 3.0
 RTT_DISTANCE_MINOR = 'rtt_distance_minor'      # ratio over 1.0, up to 1.5 of the widened bound
 RTT_DISTANCE_MAJOR = 'rtt_distance_major'      # over 1.5, up to 2.5
 RTT_DISTANCE_SEVERE = 'rtt_distance_severe'    # over 2.5
@@ -795,30 +817,43 @@ class GeoInferenceEngine:
                              skipped: Optional[list] = None) -> list[dict]:
         """Scan a traceroute hop list for physically impossible RTT segments.
 
-        hops: list of {lat, lon, rtt_ms} in path order.
+        hops: list of {lat, lon, rtt_ms} in path order. An optional ``ip`` is used to skip private and
+        other non-public hops so they are neither differential anchors nor targets.
         Returns list of anomaly dicts for suspicious hops.
 
         A pair whose RTT difference is under ``min_delta_rtt_ms`` is not evaluated: the bound is the
         difference times a propagation speed, so a difference of a few tenths of a millisecond allows a few
         tens of kilometres and any two differing GeoIP claims exceed it. A difference that small is inside
-        the jitter of ICMP generation and queueing, and says nothing about distance. When ``skipped`` is a
-        list, a dict {'hop', 'from', 'delta_rtt_ms'} (subset indices) is appended for each such pair, so the
-        caller can report that the pair was not checked rather than that it passed.
+        the calibrated run-to-run noise floor, and says nothing about distance. A non-positive difference
+        (equal or decreasing RTT) is likewise not evaluated: the later hop answering sooner is queueing or
+        a different return path, not a distance. When ``skipped`` is a list, a dict {'hop', 'from',
+        'delta_rtt_ms'} (subset indices) is appended for each pair whose positive difference is under the
+        floor, so the caller can report that the pair was not checked rather than that it passed.
+        Non-positive differences stay silent, as they were before the floor existed.
         """
         anomalies = []
-        for i in range(1, len(hops)):
-            prev, curr = hops[i - 1], hops[i]
-            if not all(k in prev and k in curr for k in ('lat', 'lon', 'rtt_ms')):
+        prev_i = None
+        for i, curr in enumerate(hops):
+            if hop_ip_is_non_public(curr):
                 continue
+            if not all(k in curr for k in ('lat', 'lon', 'rtt_ms')):
+                prev_i = None
+                continue
+            if prev_i is None:
+                prev_i = i
+                continue
+            prev = hops[prev_i]
             delta_rtt = curr['rtt_ms'] - prev['rtt_ms']
+            from_i = prev_i
+            prev_i = i
             if delta_rtt <= 0:
                 continue
             if delta_rtt < min_delta_rtt_ms:
                 if skipped is not None:
-                    skipped.append({'hop': i, 'from': i - 1, 'delta_rtt_ms': round(delta_rtt, 3)})
+                    skipped.append({'hop': i, 'from': from_i, 'delta_rtt_ms': round(delta_rtt, 3)})
                 continue
             chk = detect_relay_anomaly(prev['lat'], prev['lon'], delta_rtt,
                                         curr['lat'], curr['lon'])
             if not chk['plausible']:
-                anomalies.append({'hop': i, 'from': i - 1, **chk})
+                anomalies.append({'hop': i, 'from': from_i, **chk})
         return anomalies
