@@ -416,6 +416,9 @@ class DifferentialMinimumDeltaTests(unittest.TestCase):
         self.assertEqual(self.check(hops, skipped=skipped), [])
         self.assertEqual(skipped, [{"hop": 1, "from": 0, "delta_rtt_ms": 0.095}])
 
+    def test_the_floor_is_the_calibrated_3_ms(self):
+        self.assertEqual(self.gi.MIN_DIFFERENTIAL_RTT_DELTA_MS, 3.0)
+
     def test_the_boundary_and_larger_differences_are_still_evaluated(self):
         floor = self.gi.MIN_DIFFERENTIAL_RTT_DELTA_MS
         at = self._pair(10.0, 10.0 + floor)
@@ -425,6 +428,14 @@ class DifferentialMinimumDeltaTests(unittest.TestCase):
         below = self._pair(10.0, 10.0 + floor - 0.001)
         self.assertEqual(self.check(below, skipped=skipped), [])
         self.assertEqual(len(skipped), 1)
+
+    def test_a_2_ms_difference_that_cleared_the_old_1_ms_floor_is_now_skipped(self):
+        hops = self._pair(10.0, 12.0)
+        self.assertEqual([a["anomaly"] for a in self.check(hops, min_delta_rtt_ms=1.0)],
+                         [self.gi.RTT_DISTANCE_SEVERE])
+        skipped = []
+        self.assertEqual(self.check(hops, skipped=skipped), [])
+        self.assertEqual(skipped, [{"hop": 1, "from": 0, "delta_rtt_ms": 2.0}])
 
     def test_the_hop_8_to_9_pair_of_the_104_233_0_10_trace_is_still_evaluated(self):
         # Dallas claim at 3.94 ms then Chicago at 13.79 ms: 9.85 ms is well above the floor
@@ -437,3 +448,63 @@ class DifferentialMinimumDeltaTests(unittest.TestCase):
         self.assertEqual(self.check(self._pair(12.0, 10.0), skipped=skipped), [])
         self.assertEqual(skipped, [])
         self.assertEqual(self.check(self._pair(10.0, 10.2)), [])      # skipped=None works
+
+    def test_a_negative_delta_does_not_flag_even_when_the_absolute_difference_would(self):
+        # Buffalo at 14 ms then Dallas at 10 ms: a 4 ms drop. Using abs() or swapping the hops would
+        # put 3,500 km against a 4 ms fibre bound and flag rtt_distance_severe.
+        hops = self._pair(14.0, 10.0, BUFFALO, DALLAS)
+        self.assertEqual([a["anomaly"] for a in self.check(hops, min_delta_rtt_ms=0.0)], [])
+        skipped = []
+        self.assertEqual(self.check(hops, skipped=skipped), [])
+        self.assertEqual(skipped, [])
+        swapped = self._pair(10.0, 14.0, DALLAS, BUFFALO)
+        self.assertEqual([a["anomaly"] for a in self.check(swapped)], [self.gi.RTT_DISTANCE_SEVERE])
+
+
+class DifferentialPrivateHopTests(unittest.TestCase):
+    NON_PUBLIC = (
+        "10.8.12.17", "172.16.4.1", "192.168.1.1", "100.64.0.1",
+        "127.0.0.1", "169.254.1.1", "::1", "fc00::1", "fe80::1",
+    )
+
+    @staticmethod
+    def _located(ip, rtt, place):
+        return {"ip": ip, "lat": place[0], "lon": place[1], "rtt_ms": rtt}
+
+    def setUp(self):
+        self.gi = RttDistanceLabelTests._geo_inference()
+        self.check = lambda hops, **kw: self.gi.GeoInferenceEngine.check_path_anomalies(None, hops, **kw)
+
+    def test_non_public_addresses_are_classified_as_ineligible(self):
+        for ip in self.NON_PUBLIC:
+            self.assertTrue(self.gi.hop_ip_is_non_public({"ip": ip}), ip)
+        for ip in ("1.1.1.1", "8.8.8.8", "62.115.43.198"):
+            self.assertFalse(self.gi.hop_ip_is_non_public({"ip": ip}), ip)
+        self.assertFalse(self.gi.hop_ip_is_non_public({"lat": 1, "lon": 2, "rtt_ms": 3}))
+        self.assertFalse(self.gi.hop_ip_is_non_public({"ip": "*"}))
+        self.assertFalse(self.gi.hop_ip_is_non_public({"ip": "router.example"}))
+
+    def test_a_private_hop_is_neither_anchor_nor_target(self):
+        public_pair = [self._located("1.1.1.1", 3.94, DALLAS),
+                       self._located("8.8.8.8", 13.79, CHICAGO)]
+        self.assertEqual([a["anomaly"] for a in self.check(public_pair)], [self.gi.RTT_DISTANCE_MINOR])
+        for ip in self.NON_PUBLIC:
+            as_target = [self._located("1.1.1.1", 3.94, DALLAS),
+                         self._located(ip, 13.79, CHICAGO)]
+            as_anchor = [self._located(ip, 3.94, DALLAS),
+                         self._located("8.8.8.8", 13.79, CHICAGO)]
+            self.assertEqual(self.check(as_target), [], ip)
+            self.assertEqual(self.check(as_anchor), [], ip)
+
+    def test_a_private_hop_between_two_public_hops_is_bridged(self):
+        hops = [self._located("1.1.1.1", 3.94, DALLAS),
+                self._located("10.8.12.17", 8.0, BUFFALO),
+                self._located("8.8.8.8", 13.79, CHICAGO)]
+        found = self.check(hops)
+        self.assertEqual([(a["hop"], a["from"], a["anomaly"]) for a in found],
+                         [(2, 0, self.gi.RTT_DISTANCE_MINOR)])
+
+    def test_cgnat_is_skipped_even_though_it_is_not_is_private_on_this_interpreter(self):
+        hops = [self._located("1.1.1.1", 3.94, DALLAS),
+                self._located("100.64.12.8", 13.79, CHICAGO)]
+        self.assertEqual(self.check(hops), [])

@@ -10237,7 +10237,7 @@ if FLASK_AVAILABLE:
             # intervening hop has no GeoIP estimate.
             _geo_hops = [
                 {'lat': h['geo']['lat'], 'lon': h['geo']['lon'], 'rtt_ms': h.get('rtt_ms', 0),
-                 '_trace_index': i, '_ttl': h.get('hop')}
+                 'ip': h.get('ip'), '_trace_index': i, '_ttl': h.get('hop')}
                 for i, h in enumerate(hops)
                 if h.get('geo') and h['geo'].get('lat') is not None and h.get('rtt_ms')
             ]
