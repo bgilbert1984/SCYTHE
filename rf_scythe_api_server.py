@@ -77,7 +77,11 @@ def _parse_tracepath_output(output):
         if not match:
             continue
         hop_number, address, rtt = int(match.group(1)), match.group(2), float(match.group(3))
-        if address.upper() == 'LOCALHOST':
+        # IPv6 tracepath prints `[LOCALHOST]` with an RTT; IPv4 often omits the RTT.
+        # Either form is local MTU metadata, not a network hop, and its near-zero
+        # RTT would otherwise become the rtt_spike baseline for every later hop.
+        host = address[1:-1] if address.startswith('[') and address.endswith(']') else address
+        if host.upper() == 'LOCALHOST':
             continue
         candidate = {'hop': hop_number, 'ip': address, 'rtt_ms': rtt}
         previous = by_hop.get(hop_number)
