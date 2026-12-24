@@ -1,5 +1,6 @@
 import unittest
 
+from fusion_engine import RTTAnalyzer
 from rf_scythe_api_server import (_parse_ping_measurement, _parse_tracepath_output,
                                   _ping_permission_failure)
 
@@ -17,6 +18,51 @@ class NetworkMeasurementParsingTests(unittest.TestCase):
             {'hop': 1, 'ip': '172.28.208.1', 'rtt_ms': 0.262},
             {'hop': 2, 'ip': '172.16.101.254', 'rtt_ms': 7.215},
         ])
+
+    def test_tracepath_parser_ignores_ipv6_localhost_rtt_and_keeps_real_hop(self):
+        # IPv6 tracepath reports LOCALHOST with a sub-millisecond RTT. Keeping
+        # that line would both hide the real hop-1 reply (lower RTT wins) and
+        # feed a near-zero baseline into rtt_spike classification.
+        output = """ 1?: [LOCALHOST]                        0.011ms pmtu 1500
+ 1:  2605:6f01:ffff:ffff:2::13                              1.370ms
+ 3:  2605:6f01:ffff:ffff:2::13                              1.370ms
+ 4:  2605:6f01:ffff:ffff:1::2                               4.540ms
+ 5:  2605:6f01:ffff:ffff:1::                                0.750ms
+ 6:  2001:550:2:40::32:22                                   1.180ms
+"""
+        self.assertEqual(_parse_tracepath_output(output), [
+            {'hop': 1, 'ip': '2605:6f01:ffff:ffff:2::13', 'rtt_ms': 1.37},
+            {'hop': 3, 'ip': '2605:6f01:ffff:ffff:2::13', 'rtt_ms': 1.37},
+            {'hop': 4, 'ip': '2605:6f01:ffff:ffff:1::2', 'rtt_ms': 4.54},
+            {'hop': 5, 'ip': '2605:6f01:ffff:ffff:1::', 'rtt_ms': 0.75},
+            {'hop': 6, 'ip': '2001:550:2:40::32:22', 'rtt_ms': 1.18},
+        ])
+
+    def test_parsed_ipv6_trace_does_not_blanket_flag_rtt_spike(self):
+        output = """ 1?: [LOCALHOST]                        0.011ms pmtu 1500
+ 1:  2605:6f01:ffff:ffff:2::13                              1.370ms
+ 3:  2605:6f01:ffff:ffff:2::13                              1.370ms
+ 4:  2605:6f01:ffff:ffff:1::2                               4.540ms
+ 5:  2605:6f01:ffff:ffff:1::                                0.750ms
+ 6:  2001:550:2:40::32:22                                   1.180ms
+ 7:  2001:550:0:1000::421c:48e                              1.460ms
+ 8:  2001:550:0:1000::9a36:a9b5                             4.000ms
+ 9:  2001:550:0:1000::9a36:781                             11.000ms
+10:  2001:550:0:1000::9a36:ad81                            23.880ms
+11:  2001:550:0:1000::9a36:ad79                            28.420ms
+13:  2001:550:0:1000::9a36:a7b9                            49.620ms
+14:  2001:550:2:4a::10:2                                   49.550ms reached
+     Resume: pmtu 1500 hops 14 back 12
+"""
+        hops = RTTAnalyzer().filter_hops(_parse_tracepath_output(output))
+        self.assertEqual([hop['ip'] for hop in hops if 'LOCALHOST' in hop['ip']], [])
+        self.assertEqual(
+            [hop['hop'] for hop in hops if hop.get('anomaly') == 'rtt_spike'],
+            [],
+        )
+        by_hop = {hop['hop']: hop for hop in hops}
+        self.assertNotEqual(by_hop[5]['anomaly'], 'rtt_spike')
+        self.assertIsNone(by_hop[14]['anomaly'])
 
     def test_ping_permission_failure_is_not_mislabeled_as_unreachable(self):
         self.assertTrue(_ping_permission_failure(

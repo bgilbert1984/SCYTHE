@@ -122,6 +122,23 @@ def _is_private_ip(ip: str) -> bool:
     )
 
 
+def _hop_address_token(ip: str) -> str:
+    token = str(ip or "").strip()
+    if len(token) >= 2 and token[0] == "[" and token[-1] == "]":
+        return token[1:-1]
+    return token
+
+
+def _is_loopback_hop(ip: str) -> bool:
+    token = _hop_address_token(ip)
+    return (
+        token in ("*", "")
+        or token.startswith("127.")
+        or token == "::1"
+        or token.upper() == "LOCALHOST"
+    )
+
+
 class MimoAwareHopClassifier:
     """
     Classifies each traceroute hop into one of nine semantic classes that
@@ -406,8 +423,9 @@ class RTTAnalyzer:
             rtt = hop.get("rtt_ms") or 0.0
             anomaly = None
 
-            # Private / loopback detection
-            if ip in ("*", "") or ip.startswith("127.") or ip == "::1":
+            # Private / loopback detection. `[LOCALHOST]` is tracepath metadata,
+            # not a measured router, and must not become the clean-RTT baseline.
+            if _is_loopback_hop(ip):
                 anomaly = ANOMALY_LOOPBACK
             elif (ip.startswith("10.") or
                   ip.startswith("192.168.") or
