@@ -2,7 +2,7 @@ import unittest
 
 from fusion_engine import RTTAnalyzer
 from rf_scythe_api_server import (_parse_ping_measurement, _parse_tracepath_output,
-                                  _ping_permission_failure)
+                                  _parse_traceroute_line, _ping_permission_failure)
 
 
 class NetworkMeasurementParsingTests(unittest.TestCase):
@@ -15,8 +15,10 @@ class NetworkMeasurementParsingTests(unittest.TestCase):
      Too many hops: pmtu 1500
 """
         self.assertEqual(_parse_tracepath_output(output), [
-            {'hop': 1, 'ip': '172.28.208.1', 'rtt_ms': 0.262},
-            {'hop': 2, 'ip': '172.16.101.254', 'rtt_ms': 7.215},
+            {'hop': 1, 'ip': '172.28.208.1', 'rtt_ms': 0.262,
+             'rtt_min_ms': 0.262, 'rtt_max_ms': 0.362, 'probe_count': 2},
+            {'hop': 2, 'ip': '172.16.101.254', 'rtt_ms': 7.215,
+             'rtt_min_ms': 7.215, 'rtt_max_ms': 7.215, 'probe_count': 1},
         ])
 
     def test_tracepath_parser_ignores_ipv6_localhost_rtt_and_keeps_real_hop(self):
@@ -30,13 +32,11 @@ class NetworkMeasurementParsingTests(unittest.TestCase):
  5:  2605:6f01:ffff:ffff:1::                                0.750ms
  6:  2001:550:2:40::32:22                                   1.180ms
 """
-        self.assertEqual(_parse_tracepath_output(output), [
-            {'hop': 1, 'ip': '2605:6f01:ffff:ffff:2::13', 'rtt_ms': 1.37},
-            {'hop': 3, 'ip': '2605:6f01:ffff:ffff:2::13', 'rtt_ms': 1.37},
-            {'hop': 4, 'ip': '2605:6f01:ffff:ffff:1::2', 'rtt_ms': 4.54},
-            {'hop': 5, 'ip': '2605:6f01:ffff:ffff:1::', 'rtt_ms': 0.75},
-            {'hop': 6, 'ip': '2001:550:2:40::32:22', 'rtt_ms': 1.18},
-        ])
+        self.assertEqual(
+            [(h['hop'], h['ip'], h['rtt_ms']) for h in _parse_tracepath_output(output)],
+            [(1, '2605:6f01:ffff:ffff:2::13', 1.37), (3, '2605:6f01:ffff:ffff:2::13', 1.37),
+             (4, '2605:6f01:ffff:ffff:1::2', 4.54), (5, '2605:6f01:ffff:ffff:1::', 0.75),
+             (6, '2001:550:2:40::32:22', 1.18)])
 
     def test_parsed_ipv6_trace_does_not_blanket_flag_rtt_spike(self):
         output = """ 1?: [LOCALHOST]                        0.011ms pmtu 1500
@@ -63,6 +63,38 @@ class NetworkMeasurementParsingTests(unittest.TestCase):
         by_hop = {hop['hop']: hop for hop in hops}
         self.assertNotEqual(by_hop[5]['anomaly'], 'rtt_spike')
         self.assertIsNone(by_hop[14]['anomaly'])
+
+    def test_tracepath_spread_is_kept_for_the_reported_address_only(self):
+        output = """ 5:  10.0.0.1  4.000ms
+ 5:  10.0.0.1  9.500ms
+ 5:  10.0.0.1  4.600ms
+ 5:  10.0.0.2  3.000ms
+ 6:  10.0.0.9  1.000ms
+"""
+        hops = {h['hop']: h for h in _parse_tracepath_output(output)}
+        # lowest-RTT reply wins, as before; its spread is its own address's replies
+        self.assertEqual(hops[5], {'hop': 5, 'ip': '10.0.0.2', 'rtt_ms': 3.0, 'rtt_min_ms': 3.0,
+                                   'rtt_max_ms': 3.0, 'probe_count': 1, 'other_address_probes': 3})
+        self.assertNotIn('other_address_probes', hops[6])
+        three = _parse_tracepath_output(output.replace('10.0.0.2  3.000', '10.0.0.1  5.200'))[0]
+        self.assertEqual((three['ip'], three['rtt_ms'], three['rtt_min_ms'], three['rtt_max_ms'],
+                          three['probe_count']), ('10.0.0.1', 4.0, 4.0, 9.5, 4))
+
+    def test_traceroute_line_keeps_first_probe_and_the_run_of_probes_after_it(self):
+        line = ' 4  62.115.43.198  12.401 ms  11.900 ms  15.250 ms'
+        self.assertEqual(_parse_traceroute_line(line), {
+            'hop': 4, 'ip': '62.115.43.198', 'rtt_ms': 12.401,
+            'rtt_min_ms': 11.9, 'rtt_max_ms': 15.25, 'probe_count': 3})
+
+    def test_traceroute_line_run_ends_at_a_timeout_or_another_address(self):
+        starred = _parse_traceroute_line(' 7  10.1.1.1  2.0 ms * 2.5 ms')
+        self.assertEqual((starred['rtt_ms'], starred['rtt_min_ms'], starred['rtt_max_ms'],
+                          starred['probe_count']), (2.0, 2.0, 2.0, 1))
+        split = _parse_traceroute_line(' 8  10.1.1.1  2.0 ms  2.2 ms 10.1.1.2  9.0 ms')
+        self.assertEqual((split['rtt_min_ms'], split['rtt_max_ms'], split['probe_count']), (2.0, 2.2, 2))
+        named = _parse_traceroute_line(' 9  core1.example.net (203.0.113.9)  3.1 ms  3.3 ms')
+        self.assertEqual((named['ip'], named['probe_count']), ('203.0.113.9', 2))
+        self.assertIsNone(_parse_traceroute_line(' 10  * * *'))
 
     def test_ping_permission_failure_is_not_mislabeled_as_unreachable(self):
         self.assertTrue(_ping_permission_failure(

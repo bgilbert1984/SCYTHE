@@ -69,8 +69,20 @@ from network_tool_policy import (
 )
 
 
+def _probe_stats(rtts):
+    """min/max/count of the probe RTTs behind one reported hop (milliseconds)."""
+    return {'rtt_min_ms': min(rtts), 'rtt_max_ms': max(rtts), 'probe_count': len(rtts)}
+
+
 def _parse_tracepath_output(output):
-    """Parse numeric tracepath output into one bounded observation per hop."""
+    """Parse numeric tracepath output into one bounded observation per hop.
+
+    tracepath can print several lines for one TTL. The reported ``ip``/``rtt_ms`` is the lowest-RTT
+    reply, as before. ``rtt_min_ms``, ``rtt_max_ms`` and ``probe_count`` describe every reply from that
+    same address, so the spread of the probes behind the reported value is kept. Replies from a
+    different address at the same TTL (a load-balanced hop) are counted in ``other_address_probes``,
+    not mixed into the spread.
+    """
     by_hop = {}
     for line in str(output or '').splitlines():
         match = re.match(r'^\s*(\d+)\??:\s+(\S+)\s+([\d.]+)ms\b', line)
@@ -83,11 +95,41 @@ def _parse_tracepath_output(output):
         host = address[1:-1] if address.startswith('[') and address.endswith(']') else address
         if host.upper() == 'LOCALHOST':
             continue
-        candidate = {'hop': hop_number, 'ip': address, 'rtt_ms': rtt}
-        previous = by_hop.get(hop_number)
-        if previous is None or rtt < previous['rtt_ms']:
-            by_hop[hop_number] = candidate
-    return [by_hop[number] for number in sorted(by_hop)]
+        by_hop.setdefault(hop_number, {}).setdefault(address, []).append(rtt)
+    parsed = []
+    for number in sorted(by_hop):
+        replies = by_hop[number]
+        address = min(replies, key=lambda a: min(replies[a]))
+        rtts = replies[address]
+        observation = {'hop': number, 'ip': address, 'rtt_ms': min(rtts), **_probe_stats(rtts)}
+        other = sum(len(v) for a, v in replies.items() if a != address)
+        if other:
+            observation['other_address_probes'] = other
+        parsed.append(observation)
+    return parsed
+
+
+def _parse_traceroute_line(line):
+    """Parse one numeric traceroute line into a hop dict, or None.
+
+    ``rtt_ms`` is the first probe, as before. ``rtt_min_ms``/``rtt_max_ms``/``probe_count`` cover the
+    run of RTTs printed straight after that first one for the same address; a ``*`` or another address
+    ends the run, so ``probe_count`` can be lower than the probes sent.
+    """
+    m = re.match(r'^\s*(\d+)\s+(?:([a-zA-Z0-9._\-]+)\s+\(([0-9.]+)\)|([0-9.]+))\s+([\d.]+)\s+ms', line)
+    if m:
+        hop = int(m.group(1))
+        ip = m.group(3) or m.group(4) or m.group(2) or '*'
+        rtt = float(m.group(5))
+    else:
+        # Simpler: "  2  192.168.1.1  1.234 ms"
+        m = re.match(r'^\s*(\d+)\s+([\d.]+)\s+([\d.]+)\s+ms', line)
+        if not m:
+            return None
+        hop, ip, rtt = int(m.group(1)), m.group(2), float(m.group(3))
+    run = re.match(r'(?:\s+\d+(?:\.\d+)?\s+ms)*', line[m.end():]).group(0)
+    rtts = [rtt] + [float(v) for v in re.findall(r'(\d+(?:\.\d+)?)\s+ms', run)]
+    return {'hop': hop, 'ip': ip, 'rtt_ms': rtt, **_probe_stats(rtts)}
 
 
 def _ping_permission_failure(output):
@@ -9965,20 +10007,6 @@ if FLASK_AVAILABLE:
 
         max_hops = max(5, min(max_hops, 30))
 
-        def _parse_traceroute_line(line):
-            """Return (hop_num, ip, rtt_ms) or None."""
-            m = re.match(r'^\s*(\d+)\s+(?:([a-zA-Z0-9._\-]+)\s+\(([0-9.]+)\)|([0-9.]+))\s+([\d.]+)\s+ms', line)
-            if m:
-                hop = int(m.group(1))
-                ip = m.group(3) or m.group(4) or m.group(2) or '*'
-                rtt = float(m.group(5))
-                return hop, ip, rtt
-            # Simpler: "  2  192.168.1.1  1.234 ms"
-            m2 = re.match(r'^\s*(\d+)\s+([\d.]+)\s+([\d.]+)\s+ms', line)
-            if m2:
-                return int(m2.group(1)), m2.group(2), float(m2.group(3))
-            return None
-
         hops = []
         used_tool = None
         attempts = []
@@ -10040,12 +10068,8 @@ if FLASK_AVAILABLE:
                                    [parsed for line in res.stdout.splitlines()
                                     if (parsed := _parse_traceroute_line(line))])
                     for parsed in parsed_hops:
-                        if isinstance(parsed, dict):
-                            hop_n, ip, rtt_ms = parsed['hop'], parsed['ip'], parsed['rtt_ms']
-                        else:
-                            hop_n, ip, rtt_ms = parsed
-                        hops.append({'hop': hop_n, 'ip': ip, 'rtt_ms': rtt_ms,
-                                     'estimated_km': round(rtt_ms * _RTT_EFFECTIVE_KM_PER_MS, 1)})
+                        hops.append({**parsed,
+                                     'estimated_km': round(parsed['rtt_ms'] * _RTT_EFFECTIVE_KM_PER_MS, 1)})
                     if hops:
                         used_tool = tool_name
                     else:
