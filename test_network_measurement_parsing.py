@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from fusion_engine import RTTAnalyzer
 from rf_scythe_api_server import (_parse_ping_measurement, _parse_tracepath_output,
                                   _parse_traceroute_line, _ping_permission_failure,
-                                  run_pooled_tracepath, tracepath_runs_from_env)
+                                  _select_tracepath_address, run_pooled_tracepath,
+                                  tracepath_runs_from_env)
 
 
 class NetworkMeasurementParsingTests(unittest.TestCase):
@@ -166,23 +167,84 @@ class PooledTracepathTests(unittest.TestCase):
         calls = []
         out, completed = run_pooled_tracepath(['t'], 2, runner=self.runner([self.RUN_A, self.RUN_B], calls))
         self.assertEqual((completed, len(calls)), (2, 2))
-        hops = {h['hop']: h for h in _parse_tracepath_output(out)}
+        hops = {h['hop']: h for h in _parse_tracepath_output(out, runs=2)}
         self.assertEqual((hops[1]['rtt_ms'], hops[1]['rtt_min_ms'], hops[1]['rtt_max_ms'],
                           hops[1]['probe_count']), (1.0, 1.0, 1.4, 2))
         self.assertEqual((hops[2]['rtt_ms'], hops[2]['rtt_max_ms'], hops[2]['probe_count']), (10.0, 11.5, 2))
 
     def test_a_load_balanced_hop_is_counted_not_mixed_into_the_spread(self):
         out, _ = run_pooled_tracepath(['t'], 2, runner=self.runner([self.RUN_A, self.RUN_B]))
-        hop3 = {h['hop']: h for h in _parse_tracepath_output(out)}[3]
+        hop3 = {h['hop']: h for h in _parse_tracepath_output(out, runs=2)}[3]
         self.assertEqual((hop3['ip'], hop3['probe_count'], hop3['other_address_probes']),
                          ('203.0.113.2', 1, 1))
         self.assertEqual((hop3['rtt_min_ms'], hop3['rtt_max_ms']), (12.0, 12.0))
+
+    def test_pooled_majority_count_beats_a_faster_one_probe_address(self):
+        # Live calibration shape: two runs reply from the majority branch, one faster
+        # reply from another ECMP address must not become the representative hop.
+        output = """ 7:  62.115.141.183  12.290ms
+ 7:  62.115.141.183  12.510ms
+ 7:  141.136.106.30  8.100ms
+"""
+        hop = _parse_tracepath_output(output, runs=3)[0]
+        self.assertEqual(hop, {'hop': 7, 'ip': '62.115.141.183', 'rtt_ms': 12.29,
+                               'rtt_min_ms': 12.29, 'rtt_max_ms': 12.51, 'probe_count': 2,
+                               'other_address_probes': 1})
+        # Single-run parsing of the same lines still prefers the lowest RTT.
+        single = _parse_tracepath_output(output)[0]
+        self.assertEqual((single['ip'], single['rtt_ms'], single['probe_count'],
+                          single['other_address_probes']),
+                         ('141.136.106.30', 8.1, 1, 2))
+
+    def test_two_run_majority_beats_a_faster_one_probe_address(self):
+        output = """ 9:  62.115.137.29  14.000ms
+ 9:  62.115.137.29  14.800ms
+ 9:  142.250.161.186  6.200ms
+"""
+        hop = _parse_tracepath_output(output, runs=2)[0]
+        self.assertEqual((hop['ip'], hop['rtt_min_ms'], hop['rtt_max_ms'], hop['probe_count'],
+                          hop['other_address_probes']),
+                         ('62.115.137.29', 14.0, 14.8, 2, 1))
+
+    def test_pooled_equal_count_falls_back_to_lowest_rtt_min(self):
+        one_each = """ 4:  203.0.113.1  11.000ms
+ 4:  203.0.113.2  9.500ms
+ 4:  203.0.113.3  10.250ms
+"""
+        hop = _parse_tracepath_output(one_each, runs=3)[0]
+        self.assertEqual((hop['ip'], hop['rtt_ms'], hop['rtt_min_ms'], hop['rtt_max_ms'],
+                          hop['probe_count'], hop['other_address_probes']),
+                         ('203.0.113.2', 9.5, 9.5, 9.5, 1, 2))
+        two_each = """ 5:  198.51.100.1  12.000ms
+ 5:  198.51.100.1  13.400ms
+ 5:  198.51.100.2  11.100ms
+ 5:  198.51.100.2  14.800ms
+"""
+        tied = _parse_tracepath_output(two_each, runs=2)[0]
+        self.assertEqual(tied, {'hop': 5, 'ip': '198.51.100.2', 'rtt_ms': 11.1,
+                                'rtt_min_ms': 11.1, 'rtt_max_ms': 14.8, 'probe_count': 2,
+                                'other_address_probes': 2})
+
+    def test_pooled_majority_does_not_mix_rtts_across_addresses(self):
+        output = """ 8:  192.0.2.10  20.000ms
+ 8:  192.0.2.10  21.500ms
+ 8:  192.0.2.10  20.750ms
+ 8:  192.0.2.99  4.000ms
+"""
+        hop = _parse_tracepath_output(output, runs=3)[0]
+        self.assertEqual((hop['ip'], hop['rtt_ms'], hop['rtt_min_ms'], hop['rtt_max_ms'],
+                          hop['probe_count'], hop['other_address_probes']),
+                         ('192.0.2.10', 20.0, 20.0, 21.5, 3, 1))
+        self.assertEqual(
+            _select_tracepath_address({'192.0.2.10': [20.0, 21.5, 20.75], '192.0.2.99': [4.0]},
+                                      runs=3),
+            '192.0.2.10')
 
     def test_a_failed_run_is_dropped_and_the_others_are_used(self):
         err = subprocess.TimeoutExpired('tracepath', 60)
         out, completed = run_pooled_tracepath(['t'], 3, runner=self.runner([err, self.RUN_A, self.RUN_B]))
         self.assertEqual(completed, 2)
-        self.assertEqual({h['hop']: h['probe_count'] for h in _parse_tracepath_output(out)}[1], 2)
+        self.assertEqual({h['hop']: h['probe_count'] for h in _parse_tracepath_output(out, runs=2)}[1], 2)
 
     def test_every_run_failing_raises_the_first_error(self):
         errs = [OSError('a'), OSError('b')]

@@ -91,9 +91,10 @@ def run_pooled_tracepath(cmd, runs, timeout=60, runner=None):
     """Run ``cmd`` ``runs`` times at once; return (joined stdout, runs completed).
 
     The runs are concurrent, so the wall time stays that of one trace. Their output is joined, and
-    _parse_tracepath_output pools the repeated TTL lines, so the per-hop spread covers all runs. A run
-    that raises (timeout, spawn failure) is dropped and the others are used; if every run raises, the
-    first exception propagates, as a single run's would. ``runs`` of 1 is one direct call.
+    _parse_tracepath_output pools the repeated TTL lines, so the per-hop spread covers all runs.
+    When more than one run completes, the representative address at each TTL is the majority reply.
+    A run that raises (timeout, spawn failure) is dropped and the others are used; if every run
+    raises, the first exception propagates, as a single run's would. ``runs`` of 1 is one direct call.
     """
     runner = runner or subprocess.run
 
@@ -120,14 +121,28 @@ def _probe_stats(rtts):
     return {'rtt_min_ms': min(rtts), 'rtt_max_ms': max(rtts), 'probe_count': len(rtts)}
 
 
-def _parse_tracepath_output(output):
+def _select_tracepath_address(replies, runs=1):
+    """Pick the representative address for one TTL from ``{address: [rtt, ...]}``.
+
+    A single run keeps the historical lowest-RTT reply. Pooled runs (``runs`` > 1) prefer the
+    address with the most replies, then the lowest RTT among those. Equal RTT keeps the first
+    address seen, matching ``min``.
+    """
+    if runs > 1:
+        return min(replies, key=lambda address: (-len(replies[address]), min(replies[address])))
+    return min(replies, key=lambda address: min(replies[address]))
+
+
+def _parse_tracepath_output(output, runs=1):
     """Parse numeric tracepath output into one bounded observation per hop.
 
-    tracepath can print several lines for one TTL. The reported ``ip``/``rtt_ms`` is the lowest-RTT
-    reply, as before. ``rtt_min_ms``, ``rtt_max_ms`` and ``probe_count`` describe every reply from that
-    same address, so the spread of the probes behind the reported value is kept. Replies from a
-    different address at the same TTL (a load-balanced hop) are counted in ``other_address_probes``,
-    not mixed into the spread.
+    tracepath can print several lines for one TTL. For a single run, the reported ``ip``/``rtt_ms``
+    is the lowest-RTT reply, as before. When ``runs`` is greater than 1, the representative address
+    is the one with the most replies at that TTL; equal counts fall back to the lowest RTT.
+    ``rtt_min_ms``, ``rtt_max_ms`` and ``probe_count`` describe every reply from that same address,
+    so the spread of the probes behind the reported value is kept. Replies from a different address
+    at the same TTL (a load-balanced hop) are counted in ``other_address_probes``, not mixed into
+    the spread.
     """
     by_hop = {}
     for line in str(output or '').splitlines():
@@ -145,7 +160,7 @@ def _parse_tracepath_output(output):
     parsed = []
     for number in sorted(by_hop):
         replies = by_hop[number]
-        address = min(replies, key=lambda a: min(replies[a]))
+        address = _select_tracepath_address(replies, runs=runs)
         rtts = replies[address]
         observation = {'hop': number, 'ip': address, 'rtt_ms': min(rtts), **_probe_stats(rtts)}
         other = sum(len(v) for a, v in replies.items() if a != address)
@@ -10112,7 +10127,7 @@ if FLASK_AVAILABLE:
                     if tool_name == 'tracepath':
                         runs_requested = tracepath_runs_from_env(os.environ)
                         pooled_stdout, runs_completed = run_pooled_tracepath(cmd, runs_requested)
-                        parsed_hops = _parse_tracepath_output(pooled_stdout)
+                        parsed_hops = _parse_tracepath_output(pooled_stdout, runs=runs_completed)
                     else:
                         res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
                         parsed_hops = [parsed for line in res.stdout.splitlines()
