@@ -1,8 +1,12 @@
+import subprocess
+import threading
 import unittest
+from types import SimpleNamespace
 
 from fusion_engine import RTTAnalyzer
 from rf_scythe_api_server import (_parse_ping_measurement, _parse_tracepath_output,
-                                  _parse_traceroute_line, _ping_permission_failure)
+                                  _parse_traceroute_line, _ping_permission_failure,
+                                  run_pooled_tracepath, tracepath_runs_from_env)
 
 
 class NetworkMeasurementParsingTests(unittest.TestCase):
@@ -116,3 +120,80 @@ class NetworkMeasurementParsingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PooledTracepathTests(unittest.TestCase):
+    RUN_A = " 1:  10.0.0.1  1.000ms\n 2:  203.0.113.1  10.000ms\n 3:  203.0.113.2  12.000ms\n"
+    RUN_B = " 1:  10.0.0.1  1.400ms\n 2:  203.0.113.1  11.500ms\n 3:  203.0.113.9  12.500ms\n"
+
+    @staticmethod
+    def runner(outputs, calls=None):
+        queue = list(outputs)
+        lock = threading.Lock()
+
+        def run(cmd, **kwargs):
+            with lock:
+                item = queue.pop(0)
+                if calls is not None:
+                    calls.append((cmd, kwargs))
+            if isinstance(item, Exception):
+                raise item
+            return SimpleNamespace(stdout=item)
+        return run
+
+    def test_runs_env_defaults_to_one_and_is_clamped(self):
+        for value in (None, '', '  ', 'abc', '0', '-2', '1.5', '1'):
+            env = {} if value is None else {'SCYTHE_TRACEROUTE_RUNS': value}
+            self.assertEqual(tracepath_runs_from_env(env), 1, value)
+        self.assertEqual(tracepath_runs_from_env({'SCYTHE_TRACEROUTE_RUNS': '2'}), 2)
+        self.assertEqual(tracepath_runs_from_env({'SCYTHE_TRACEROUTE_RUNS': ' 3 '}), 3)
+        self.assertEqual(tracepath_runs_from_env({'SCYTHE_TRACEROUTE_RUNS': '50'}), 3)
+        self.assertEqual(tracepath_runs_from_env(None), 1)
+
+    def test_one_run_is_one_direct_call_with_unchanged_arguments(self):
+        calls = []
+        out, completed = run_pooled_tracepath(['tracepath', '-n', 'x'], 1, runner=self.runner([self.RUN_A], calls))
+        self.assertEqual((out, completed), (self.RUN_A, 1))
+        self.assertEqual(calls, [(['tracepath', '-n', 'x'],
+                                  {'capture_output': True, 'text': True, 'timeout': 60})])
+
+    def test_one_run_failure_propagates_as_before(self):
+        err = subprocess.TimeoutExpired('tracepath', 60)
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_pooled_tracepath(['t'], 1, runner=self.runner([err]))
+
+    def test_pooled_runs_give_a_spread_for_the_reported_address(self):
+        calls = []
+        out, completed = run_pooled_tracepath(['t'], 2, runner=self.runner([self.RUN_A, self.RUN_B], calls))
+        self.assertEqual((completed, len(calls)), (2, 2))
+        hops = {h['hop']: h for h in _parse_tracepath_output(out)}
+        self.assertEqual((hops[1]['rtt_ms'], hops[1]['rtt_min_ms'], hops[1]['rtt_max_ms'],
+                          hops[1]['probe_count']), (1.0, 1.0, 1.4, 2))
+        self.assertEqual((hops[2]['rtt_ms'], hops[2]['rtt_max_ms'], hops[2]['probe_count']), (10.0, 11.5, 2))
+
+    def test_a_load_balanced_hop_is_counted_not_mixed_into_the_spread(self):
+        out, _ = run_pooled_tracepath(['t'], 2, runner=self.runner([self.RUN_A, self.RUN_B]))
+        hop3 = {h['hop']: h for h in _parse_tracepath_output(out)}[3]
+        self.assertEqual((hop3['ip'], hop3['probe_count'], hop3['other_address_probes']),
+                         ('203.0.113.2', 1, 1))
+        self.assertEqual((hop3['rtt_min_ms'], hop3['rtt_max_ms']), (12.0, 12.0))
+
+    def test_a_failed_run_is_dropped_and_the_others_are_used(self):
+        err = subprocess.TimeoutExpired('tracepath', 60)
+        out, completed = run_pooled_tracepath(['t'], 3, runner=self.runner([err, self.RUN_A, self.RUN_B]))
+        self.assertEqual(completed, 2)
+        self.assertEqual({h['hop']: h['probe_count'] for h in _parse_tracepath_output(out)}[1], 2)
+
+    def test_every_run_failing_raises_the_first_error(self):
+        errs = [OSError('a'), OSError('b')]
+        with self.assertRaises(OSError):
+            run_pooled_tracepath(['t'], 2, runner=self.runner(errs))
+
+    def test_runs_are_concurrent_not_serial(self):
+        barrier = threading.Barrier(3, timeout=5)
+
+        def run(cmd, **kwargs):
+            barrier.wait()          # only returns if all three runs are in flight together
+            return SimpleNamespace(stdout=PooledTracepathTests.RUN_A)
+        out, completed = run_pooled_tracepath(['t'], 3, runner=run)
+        self.assertEqual(completed, 3)
