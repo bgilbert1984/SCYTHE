@@ -69,6 +69,52 @@ from network_tool_policy import (
 )
 
 
+TRACEPATH_RUNS_ENV = 'SCYTHE_TRACEROUTE_RUNS'
+TRACEPATH_RUNS_MAX = 3
+
+
+def tracepath_runs_from_env(environ):
+    """How many tracepath runs to pool per trace: 1 (default) to TRACEPATH_RUNS_MAX.
+
+    Unset, blank, non-numeric or below 1 gives 1, the single-run behaviour. Above the cap is clamped,
+    because every run is another full set of probes sent to the target.
+    """
+    raw = str((environ or {}).get(TRACEPATH_RUNS_ENV) or '').strip()
+    try:
+        runs = int(raw)
+    except ValueError:
+        return 1
+    return max(1, min(runs, TRACEPATH_RUNS_MAX))
+
+
+def run_pooled_tracepath(cmd, runs, timeout=60, runner=None):
+    """Run ``cmd`` ``runs`` times at once; return (joined stdout, runs completed).
+
+    The runs are concurrent, so the wall time stays that of one trace. Their output is joined, and
+    _parse_tracepath_output pools the repeated TTL lines, so the per-hop spread covers all runs. A run
+    that raises (timeout, spawn failure) is dropped and the others are used; if every run raises, the
+    first exception propagates, as a single run's would. ``runs`` of 1 is one direct call.
+    """
+    runner = runner or subprocess.run
+
+    def one(_index):
+        return runner(cmd, capture_output=True, text=True, timeout=timeout).stdout or ''
+
+    if runs <= 1:
+        return one(0), 1
+    from concurrent.futures import ThreadPoolExecutor
+    outputs, first_error = [], None
+    with ThreadPoolExecutor(max_workers=runs, thread_name_prefix='tracepath-run') as pool:
+        for future in [pool.submit(one, i) for i in range(runs)]:
+            try:
+                outputs.append(future.result())
+            except Exception as exc:
+                first_error = first_error or exc
+    if not outputs:
+        raise first_error
+    return '\n'.join(outputs), len(outputs)
+
+
 def _probe_stats(rtts):
     """min/max/count of the probe RTTs behind one reported hop (milliseconds)."""
     return {'rtt_min_ms': min(rtts), 'rtt_max_ms': max(rtts), 'probe_count': len(rtts)}
@@ -10010,6 +10056,7 @@ if FLASK_AVAILABLE:
         hops = []
         used_tool = None
         attempts = []
+        runs_requested = runs_completed = None
 
         # Try nmap traceroute first
         if nmap_scanner.check_nmap_available():
@@ -10062,11 +10109,14 @@ if FLASK_AVAILABLE:
                     cmd = ([tr_bin, '-n', '-m', str(max_hops), target]
                            if tool_name == 'tracepath' else
                            [tr_bin, '-n', '-m', str(max_hops), '-w', '2', target])
-                    res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-                    parsed_hops = (_parse_tracepath_output(res.stdout)
-                                   if tool_name == 'tracepath' else
-                                   [parsed for line in res.stdout.splitlines()
-                                    if (parsed := _parse_traceroute_line(line))])
+                    if tool_name == 'tracepath':
+                        runs_requested = tracepath_runs_from_env(os.environ)
+                        pooled_stdout, runs_completed = run_pooled_tracepath(cmd, runs_requested)
+                        parsed_hops = _parse_tracepath_output(pooled_stdout)
+                    else:
+                        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                        parsed_hops = [parsed for line in res.stdout.splitlines()
+                                       if (parsed := _parse_traceroute_line(line))]
                     for parsed in parsed_hops:
                         hops.append({**parsed,
                                      'estimated_km': round(parsed['rtt_ms'] * _RTT_EFFECTIVE_KM_PER_MS, 1)})
@@ -10307,6 +10357,8 @@ if FLASK_AVAILABLE:
             'distance_estimate_km': best_total_km,
             'path_summary':         path_summary,
             'tool_used':            used_tool,
+            'probe_runs':           ({'requested': runs_requested, 'completed': runs_completed}
+                                     if used_tool == 'tracepath' else None),
             'measurement_produced': True,
             'evidence_class':       'MEASURED',
             'simulated':            False,
